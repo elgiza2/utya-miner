@@ -3,31 +3,47 @@ import { useQuery, useQueryClient } from '@tanstack/react-query';
 import { useServerFn } from '@tanstack/react-start';
 import { useTonConnectUI, useTonAddress } from '@tonconnect/ui-react';
 import { useState } from 'react';
-import { ArrowRight, BadgeCheck, Bolt, Hourglass, KeyRound, LoaderCircle, RotateCw, TicketCheck } from 'lucide-react';
+import { ArrowRight, BadgeCheck, Bolt, Check, Gift, Hourglass, KeyRound, LoaderCircle, RotateCw, ShieldCheck, TicketCheck, Wallet } from 'lucide-react';
 import { toast } from 'sonner';
 import { FlintShell } from '@/components/flint/FlintShell';
 import { Chip, FlintKicker } from '@/components/flint/primitives';
 import { Button } from '@/components/ui/button';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
-import { createShopOrder, verifyShopOrder, verifyLuckOrderFn, readShopOrders, grantShopTicketsFn } from '@/lib/shop.functions';
-import { SHOP_PRODUCTS, LUCK_PRODUCTS, isLuckProduct, type ProductId } from '@/lib/shop';
+import { createShopOrder, verifyShopOrder, verifyLuckOrderFn, verifyCustomOrderFn, readShopOrders, grantShopTicketsFn } from '@/lib/shop.functions';
+import { SHOP_PRODUCTS, LUCK_PRODUCTS, isBoostProduct, isCustomProduct, isLuckProduct, productTicketCount, type LuckProductId, type ProductId } from '@/lib/shop';
 import shopMystery from '@/assets/shop/shop-mystery.webp';
 import shopTickets from '@/assets/shop/shop-tickets.webp';
+import shopTickets20 from '@/assets/shop/shop-tickets-20.webp';
 import shopBoost from '@/assets/shop/shop-boost.webp';
-import ticketArt from '@/assets/ticket.webp';
+import shopBoost48h from '@/assets/shop/shop-boost-48h.webp';
+import shopGoldBundle from '@/assets/shop/shop-gold-bundle.webp';
+import shopStarter from '@/assets/shop/shop-starter.webp';
+import '../styles-shop8.css';
 
-/** Bundled product art — square 1:1, tiger cast, red-poster style. */
-const media = {
-  box: { img: shopMystery, tag: 'MYSTERY / 01', benefit: '5–20 tickets', detail: '5 tickets: 70% · 10 tickets: 25% · 20 tickets: 5%. No cash prizes.' },
-  tickets: { img: shopTickets, tag: 'TICKETS / 02', benefit: '5 tickets', detail: 'Straight into your ticket wallet. Open boxes right away.' },
-  boost: { img: shopBoost, tag: 'MINING / 03', benefit: '2× mining · 24 hours', detail: '2× base mining for 24 hours · daily cap unchanged.' },
+/**
+ * STORE v8 — a shelf, not a poster. v7 was one big hero + one featured pack
+ * + a 2-column grid; v8 is a compact header, one featured deal, then
+ * horizontal snap-scroll shelves per category (Tickets / Boosts / Bundles),
+ * each card with its own art, a clear value line and a per-unit price.
+ * Every product is bought with TON and delivered after verified payment.
+ */
+const media: Record<ProductId, { img: string; tag: string; benefit: string; detail: string; per?: string; save?: string }> = {
+  box: { img: shopMystery, tag: 'MYSTERY', benefit: '5–20 tickets', detail: 'One pack: 5 tickets (70%), 10 (25%) or 20 (5%). No cash prizes.', per: 'as low as 0.01 TON per ticket' },
+  tickets: { img: shopTickets, tag: 'TICKETS', benefit: '5 tickets', detail: 'Straight into your ticket wallet. Open boxes right away.' , per: '0.02 TON per ticket' },
+  'tickets-2': { img: shopTickets, tag: 'TICKETS', benefit: '2 tickets', detail: 'Just enough for one more vault. Tops up your wallet instantly.', per: '0.025 TON per ticket' },
+  'tickets-20': { img: shopTickets20, tag: 'TICKETS', benefit: '20 tickets', detail: 'A full vault of tickets. Open boxes all week without stopping.', per: '0.0175 TON per ticket · cheapest' },
+  boost: { img: shopBoost, tag: 'MINING', benefit: '2× mining · 24 hours', detail: '2× base mining for 24 hours · daily cap unchanged.' },
+  'boost-12h': { img: shopBoost, tag: 'MINING', benefit: '2× mining · 12 hours', detail: 'A half-day of double mining. Daily cap unchanged.' },
+  'boost-48h': { img: shopBoost48h, tag: 'MINING', benefit: '2× mining · 48 hours', detail: 'Two full days of double mining. Daily cap unchanged.', save: 'BEST VALUE' },
+  starter: { img: shopStarter, tag: 'BUNDLE', benefit: '10 tickets + 12h boost + 1 Silver open', detail: 'Everything a new player needs in one box.', save: 'SAVE 0.13 TON' },
 };
+
 export const Route = createFileRoute('/shop')({
   head: () => ({ meta: [
-    { title: 'TON store — Ducky' }, { name: 'description', content: 'Mystery ticket packs, ticket packs and 24-hour mining boosts, purchased with TON.' },
+    { title: 'TON store — Ducky' }, { name: 'description', content: 'Ticket packs, mystery packs, mining boosts and box bundles, purchased with TON.' },
     { property: 'og:title', content: 'TON store — Ducky' },
-    { property: 'og:description', content: 'Browse Ducky ticket packs and mining boosts. Delivery follows verified TON payment.' },
+    { property: 'og:description', content: 'Browse Ducky ticket packs, boosts and bundles. Delivery follows verified TON payment.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ] }), component: ShopPage,
@@ -35,7 +51,7 @@ export const Route = createFileRoute('/shop')({
 
 function ShopPage() {
   const { state, now } = useMining(), client = useQueryClient();
-  const create = useServerFn(createShopOrder), verify = useServerFn(verifyShopOrder), verifyLuck = useServerFn(verifyLuckOrderFn), read = useServerFn(readShopOrders), grantTickets = useServerFn(grantShopTicketsFn);
+  const create = useServerFn(createShopOrder), verify = useServerFn(verifyShopOrder), verifyLuck = useServerFn(verifyLuckOrderFn), verifyCustom = useServerFn(verifyCustomOrderFn), read = useServerFn(readShopOrders), grantTickets = useServerFn(grantShopTicketsFn);
   const [ton] = useTonConnectUI(), address = useTonAddress(), [busy, setBusy] = useState<string | null>(null);
   const initData = now > 0 ? getWebApp()?.initData ?? '' : '';
   const boosted = now > 0 && (state.boostUntil ?? 0) > now;
@@ -45,15 +61,20 @@ function ShopPage() {
     setBusy(id);
     try {
       const order = orders.data?.find((o) => o.id === id);
-      // Luck orders (TON boxes / spins) use their own verify path — the frozen
-      // shop RPC only understands attempts/hours and must never see them.
+      // Luck orders (TON boxes / spins) and custom orders (12h/48h boosts,
+      // starter bundle) each use their own verify path — the frozen shop RPC
+      // only understands attempts and a hardcoded 24h boost and must never
+      // see them.
       const result = order && isLuckProduct(order.product)
         ? await verifyLuck({ data: { initData, orderId: id } })
-        : await verify({ data: { initData, orderId: id } });
+        : order && isCustomProduct(order.product)
+          ? await verifyCustom({ data: { initData, orderId: id } })
+          : await verify({ data: { initData, orderId: id } });
       if (result.paid) {
         // Ticket orders need one extra step: the on-chain RPC still grants
         // legacy attempts, so convert them into state.tickets server-side.
-        if (order && (order.product === 'box' || order.product === 'tickets')) {
+        // Custom orders (starter bundle) already grant their tickets.
+        if (order && (order.product === 'box' || productTicketCount(order.product) > 0)) {
           try {
             const granted = await grantTickets({ data: { initData, orderId: id } });
             if (granted.granted > 0) toast.success(`+${granted.granted} tickets added to your balance.`);
@@ -67,7 +88,7 @@ function ShopPage() {
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Purchase not completed'); }
     finally { setBusy(null); }
   };
-  const buy = async (product: ProductId) => {
+  const buy = async (product: ProductId | LuckProductId) => {
     setBusy(product);
     try {
       if (!address) { await ton.openModal(); return; }
@@ -81,82 +102,134 @@ function ShopPage() {
     finally { setBusy(null); }
   };
 
-  const featured = SHOP_PRODUCTS.find((p) => p.id === 'box')!;
-  const rest = SHOP_PRODUCTS.filter((p) => p.id !== 'box');
+  const starter = SHOP_PRODUCTS.find((p) => p.id === 'starter')!;
+  const ticketIds: ProductId[] = ['tickets-2', 'tickets', 'tickets-20', 'box'];
+  const tickets = ticketIds.map((id) => SHOP_PRODUCTS.find((p) => p.id === id)!);
+  const boostIds: ProductId[] = ['boost-12h', 'boost', 'boost-48h'];
+  const boosts = boostIds.map((id) => SHOP_PRODUCTS.find((p) => p.id === id)!);
+  const goldBundle = LUCK_PRODUCTS.find((p) => p.id === 'gold-bundle')!;
 
-  const buyButton = (product: ProductId, active: boolean) => (
-    <Button disabled={busy !== null || active} onClick={() => buy(product)} className="flint-big-button flint-big-button-red h-12 text-base">
+  const buyButton = (product: ProductId | LuckProductId, active: boolean, variant: 'red' | 'cream' = 'red') => (
+    <Button disabled={busy !== null || active} onClick={() => buy(product)} className={`flint-big-button flint-big-button-${variant} h-12 text-base`}>
       {busy === product ? <LoaderCircle className="animate-spin" /> : active ? <BadgeCheck /> : <KeyRound />}
       {busy === product ? 'Waiting…' : active ? 'Boost active' : !address ? 'Connect wallet' : 'Buy now'}
       {!active && busy !== product && <ArrowRight className="ml-auto" />}
     </Button>
   );
 
-  return <FlintShell>
-    {/* ===== HERO v7 — poster stage with the mystery stack ===== */}
-    <section className="flint-poster shop7-hero" data-flint-enter>
-      <div className="shop7-hero-top">
-        <div>
-          <FlintKicker>DUCKY / TON STORE</FlintKicker>
-          <h1 className="mt-2 font-display text-4xl">STOCK UP.<br />WIN BIG.</h1>
-          <p className="mt-2 max-w-xs text-sm opacity-85">Ticket packs, mystery packs and mining boosts — paid with TON, delivered after verified payment.</p>
+  const packCard = (product: (typeof SHOP_PRODUCTS)[number]) => {
+    const item = media[product.id];
+    const active = isBoostProduct(product.id) && boosted;
+    return (
+      <article key={product.id} className="shop8-card">
+        <div className="shop8-card-art">
+          <img src={item.img} alt={product.name} />
+          {product.id === 'box' && <span className="shop8-stamp">BEST SELLER</span>}
+          {product.id === 'tickets-20' && <span className="shop8-stamp">BEST VALUE</span>}
+          {product.id === 'boost-48h' && <span className="shop8-stamp">BEST VALUE</span>}
+          {active && <span className="shop8-stamp"><Bolt className="size-3" />ACTIVE · {boostHours}h</span>}
         </div>
-        <img src={ticketArt} alt="Ticket" className="shop7-hero-ticket" />
-      </div>
-      <div className="shop7-hero-art">
-        <img src={shopMystery} alt="Mystery pack — stack of gift boxes with the tiger" className="flint-float" />
-        <span className="shop7-hero-stamp">BEST SELLER</span>
-      </div>
-      <div className="mt-4 flex flex-wrap gap-2">
-        <Chip><TicketCheck className="size-3 text-accent" />{state.tickets ?? 0} tickets</Chip>
-        <Chip tone={boosted ? 'green' : 'plain'}><Bolt className="size-3" />{boosted ? `2× boost · ${boostHours}h left` : 'Boost not active'}</Chip>
-        {address && <Chip><KeyRound className="size-3" />{address.slice(0, 5)}…{address.slice(-5)}</Chip>}
-      </div>
-    </section>
+        <div className="shop8-card-body">
+          <p className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">{item.tag}</p>
+          <h3 className="font-display mt-1">{product.name}</h3>
+          <p className="shop8-value">{item.benefit}</p>
+          <p className="shop8-detail">{item.detail}</p>
+          {item.per && <p className="shop8-per">{item.per}</p>}
+          <div className="shop8-card-foot">
+            <span className="shop8-price-sm font-display">{product.ton}<small>TON</small></span>
+            <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><BadgeCheck className="size-3" />Verified</span>
+          </div>
+          {buyButton(product.id, active)}
+        </div>
+      </article>
+    );
+  };
 
-    {/* ===== FEATURED — mystery pack, full width ===== */}
-    <article className="shop7-featured" data-flint-enter>
-      <div className="shop7-featured-art"><img src={media.box.img} alt="Mystery pack" /></div>
-      <div className="shop7-featured-body">
-        <p className="flex items-center justify-between text-[10px] font-bold tracking-[0.2em] text-muted-foreground"><span>{media.box.tag}</span><span className="shop7-stamp">BEST SELLER</span></p>
-        <h2 className="font-display mt-1 text-3xl">{featured.name}</h2>
-        <p className="mt-1 text-sm font-bold text-accent">{media.box.benefit}</p>
-        <p className="mt-2 text-xs leading-relaxed text-muted-foreground">{featured.detail}</p>
-        <p className="mt-2 text-[11px] leading-relaxed text-muted-foreground">{media.box.detail}</p>
-        <div className="mb-4 mt-auto flex items-baseline justify-between gap-2 pt-5">
-          <span className="shop7-price">{featured.ton}<span className="ml-1 font-sans text-xs font-bold text-muted-foreground">TON</span></span>
-          <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><BadgeCheck className="size-3" />Verified delivery</span>
+  return <FlintShell>
+    {/* ===== HEADER v8 — compact strip, no poster hero ===== */}
+    <header className="shop8-head" data-flint-enter>
+      <div>
+        <FlintKicker>DUCKY / TON STORE</FlintKicker>
+        <h1 className="font-display mt-2">STOCK UP.<br />WIN BIG.</h1>
+      </div>
+      <p className="max-w-[140px] text-right text-xs leading-relaxed text-muted-foreground">Paid with TON.<br />Delivered after verified payment.</p>
+    </header>
+    <div className="shop8-chips" data-flint-enter>
+      <Chip><TicketCheck className="size-3 text-accent" />{state.tickets ?? 0} tickets</Chip>
+      <Chip tone={boosted ? 'green' : 'plain'}><Bolt className="size-3" />{boosted ? `2× boost · ${boostHours}h left` : 'Boost not active'}</Chip>
+      {address && <Chip><KeyRound className="size-3" />{address.slice(0, 5)}…{address.slice(-5)}</Chip>}
+    </div>
+
+    {/* ===== FEATURED DEAL — starter bundle, horizontal ===== */}
+    <article className="shop8-deal" data-flint-enter>
+      <div className="shop8-deal-art">
+        <img src={media.starter.img} alt="Starter bundle — tiger with tickets and a gift box" />
+      </div>
+      <div className="shop8-deal-body">
+        <p className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-[0.2em] opacity-85"><span>DEAL OF THE WEEK</span><span className="shop8-save">{media.starter.save}</span></p>
+        <h2 className="font-display mt-1">{starter.name}</h2>
+        <ul className="shop8-deal-list">
+          <li><Check />10 tickets — open boxes right away</li>
+          <li><Check />2× mining for 12 hours</li>
+          <li><Check />1 Silver box open included</li>
+        </ul>
+        <div className="shop8-deal-foot">
+          <span className="shop8-price font-display">{starter.ton}<small>TON</small></span>
+          <span className="text-[11px] opacity-75">worth 0.58 TON separately</span>
         </div>
-        {buyButton(featured.id, false)}
+        <div className="mt-3">{buyButton(starter.id, boosted, 'cream')}</div>
       </div>
     </article>
 
-    {/* ===== THE REST — 2-column pack grid ===== */}
-    <div className="shop7-grid" data-flint-enter>
-      {rest.map((product) => {
-        const item = media[product.id];
-        const active = product.id === 'boost' && boosted;
-        return (
-          <article key={product.id} className={`shop7-pack ${product.id === 'boost' ? 'shop7-pack-dark' : ''}`}>
-            <div className="shop7-pack-art">
-              <img src={item.img} alt={product.name} />
-              {active && <span className="shop7-stamp shop7-stamp-on"><Bolt className="size-3" />ACTIVE · {boostHours}h</span>}
-            </div>
-            <div className="shop7-pack-body">
-              <p className="text-[10px] font-bold tracking-[0.2em] text-muted-foreground">{item.tag}</p>
-              <h2 className="font-display mt-1 text-2xl">{product.name}</h2>
-              <p className="mt-0.5 text-sm font-bold text-accent">{item.benefit}</p>
-              <p className="mt-1.5 text-xs leading-relaxed text-muted-foreground">{item.detail}</p>
-              <div className="mb-3 mt-auto flex items-baseline justify-between gap-2 pt-4">
-                <span className="shop7-price-sm">{product.ton}<span className="ml-1 font-sans text-[11px] font-bold text-muted-foreground">TON</span></span>
-                <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><BadgeCheck className="size-3" />Verified</span>
-              </div>
-              {buyButton(product.id, active)}
-            </div>
-          </article>
-        );
-      })}
-    </div>
+    {/* ===== TICKETS shelf ===== */}
+    <section className="shop8-section" data-flint-enter>
+      <div className="shop8-section-head">
+        <h2 className="font-display">TICKETS</h2>
+        <p>Feed the vaults · swipe →</p>
+      </div>
+      <div className="shop8-rail">{tickets.map(packCard)}</div>
+    </section>
+
+    {/* ===== BOOSTS shelf ===== */}
+    <section className="shop8-section" data-flint-enter>
+      <div className="shop8-section-head">
+        <h2 className="font-display">BOOSTS</h2>
+        <p>2× mining · cap unchanged</p>
+      </div>
+      <div className="shop8-rail">{boosts.map(packCard)}</div>
+    </section>
+
+    {/* ===== BOX BUNDLES shelf ===== */}
+    <section className="shop8-section" data-flint-enter>
+      <div className="shop8-section-head">
+        <h2 className="font-display">BOX BUNDLES</h2>
+        <p>Paid opens, ready to crack</p>
+      </div>
+      <article className="shop8-wide">
+        <div className="shop8-wide-art">
+          <img src={shopGoldBundle} alt="Gold Box bundle — three gold gift boxes" />
+        </div>
+        <div className="shop8-wide-body">
+          <p className="flex items-center justify-between gap-2 text-[10px] font-bold tracking-[0.2em] text-muted-foreground"><span>BUNDLE</span><span className="shop8-save">SAVE 0.05 TON</span></p>
+          <h3 className="font-display mt-1">Gold Box ×3</h3>
+          <p className="shop8-value">3 paid Gold box opens</p>
+          <p className="shop8-detail">Three cracks at up to 200 FLNT or 2 GRAM each. Opens land on your Luck page, ready to open.</p>
+          <div className="shop8-card-foot">
+            <span className="shop8-price-sm font-display">{goldBundle.ton}<small>TON</small></span>
+            <span className="flex items-center gap-1 text-[10px] text-muted-foreground"><BadgeCheck className="size-3" />Verified</span>
+          </div>
+          <div className="mt-3">{buyButton('gold-bundle', false)}</div>
+        </div>
+      </article>
+      <p className="mt-3 text-xs leading-relaxed text-muted-foreground">Single boxes — Wooden to Mythic, tickets or TON — live on the <a className="font-bold text-primary underline" href="/games">Luck page</a>.</p>
+    </section>
+
+    {/* ===== HOW IT WORKS ===== */}
+    <section className="shop8-steps" data-flint-enter>
+      <div className="shop8-step"><Wallet /><b>1 · Pay with TON</b><span>Send the exact amount to the store wallet.</span></div>
+      <div className="shop8-step"><ShieldCheck /><b>2 · Verified on-chain</b><span>We match your transfer before anything is delivered.</span></div>
+      <div className="shop8-step"><Gift /><b>3 · Delivered</b><span>Tickets, boosts and box opens land in your account.</span></div>
+    </section>
     <p className="mb-6 mt-4 text-xs leading-relaxed text-muted-foreground">Digital items · delivered after verified payment. Network fees may apply. Rewards and withdrawals are not guaranteed.</p>
 
     <section className="mt-8" data-flint-enter>

@@ -10,7 +10,7 @@ import { BigButton, Chip, FlintCard, FlintKicker, FlintSheet, FlintTitle } from 
 import { claimDailyTicket, openLuckBox, spinLuckWheel } from '@/lib/luckbox.functions';
 import { createShopOrder, verifyLuckOrderFn } from '@/lib/shop.functions';
 import { GRAM_DAILY_CAP, BOX_DAILY_CAP, dayKey, paidBoxCount } from '@/lib/mining';
-import { BOX_ODDS, BOX_TIERS, SPIN_SEGMENTS, SPIN_TICKET_COST, SPIN_TON_COST, boxCost, boxTonCost, isTonBox, type BoxRarity, type BoxTier, type PrizeCurrency } from '@/lib/luckbox';
+import { BOX_ODDS, BOX_TIERS, SPIN_SEGMENTS, SPIN_TICKET_COST, SPIN_TON_COST, boxCost, boxTonCost, isTonOnlyBox, type BoxRarity, type BoxTier, type PrizeCurrency } from '@/lib/luckbox';
 import { type LuckProductId } from '@/lib/shop';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
@@ -48,10 +48,12 @@ import boxDiamond from '@/assets/boxes/box-diamond.webp';
 import boxMythic from '@/assets/boxes/box-mythic.webp';
 import ticketArt from '@/assets/ticket.webp';
 import tigerFace from '@/assets/tigers/tiger-face.webp';
+import '../styles-shop8.css';
 
 const BOX_ART: Record<BoxTier, string> = { wooden: boxWooden, bronze: boxBronze, silver: boxSilver, gold: boxGold, diamond: boxDiamond, mythic: boxMythic };
 
-const TON_BOX_PRODUCT: Record<string, LuckProductId> = { diamond: 'diamond-box', mythic: 'mythic-box' };
+/** Every box is buyable with TON; Diamond/Mythic have no ticket price. */
+const TON_BOX_PRODUCT: Record<string, LuckProductId> = { wooden: 'wooden-box', bronze: 'bronze-box', silver: 'silver-box', gold: 'gold-box', diamond: 'diamond-box', mythic: 'mythic-box' };
 
 /** Wheel segment colours, in SPIN_SEGMENTS order. */
 const WHEEL_SEG_STYLE: { bg: string; fg: string }[] = [
@@ -151,14 +153,15 @@ function GamesPage() {
     }
   };
 
-  const doOpen = async (tier: BoxTier) => {
+  /** Open a box, paying with tickets or a paid TON open. At open time the player chooses. */
+  const doOpen = async (tier: BoxTier, payment: 'tickets' | 'ton' = 'tickets') => {
     if (!signed || opening) return;
-    if (!isTonBox(tier) && state.tickets < boxCost(tier)) return;
-    if (isTonBox(tier) && paidBoxCount(state, tier as 'diamond' | 'mythic') < 1) return;
+    if (payment === 'tickets' && state.tickets < boxCost(tier)) return;
+    if (payment === 'ton' && paidBoxCount(state, tier as 'diamond' | 'mythic') < 1) return;
     setOpeningTier(tier);
     setOpening(true);
     try {
-      const result = await open({ data: { initData, box: tier } });
+      const result = await open({ data: { initData, box: tier, payment } });
       client.setQueryData(['lumi-mining'], result.state);
       // Let the shake play, then reveal the prize.
       window.setTimeout(() => {
@@ -176,7 +179,7 @@ function GamesPage() {
     const product = TON_BOX_PRODUCT[tier];
     if (!product) return;
     const ok = await buyLuck(product);
-    if (ok) void doOpen(tier);
+    if (ok) void doOpen(tier, 'ton');
   };
 
   const doSpin = async (payment: 'free' | 'tickets' | 'ton') => {
@@ -271,24 +274,32 @@ function GamesPage() {
 
     <div className="luck7-grid" data-flint-enter>
       {BOX_TIERS.map((info) => {
-        const tonBox = isTonBox(info.tier);
+        const tonOnly = isTonOnlyBox(info.tier);
         const cost = boxCost(info.tier);
         const ton = boxTonCost(info.tier);
-        const credits = tonBox ? paidBoxCount(state, info.tier as 'diamond' | 'mythic') : 0;
-        const afford = tonBox ? credits > 0 : state.tickets >= cost;
+        const credits = paidBoxCount(state, info.tier as 'diamond' | 'mythic');
+        const affordTickets = !tonOnly && state.tickets >= cost;
         const shaking = opening && openingTier === info.tier;
         const maxPrize = info.ranges.Legendary[1];
         const maxGram = info.gramRanges.Legendary[1];
         const buyingThis = buying === TON_BOX_PRODUCT[info.tier];
         return (
-          <article key={info.tier} className={`luck7-box ${tonBox ? 'luck7-box-ton' : ''} ${info.tier === 'mythic' ? 'luck7-box-featured' : ''}`}>
+          <article key={info.tier} className={`luck7-box ${tonOnly ? 'luck7-box-ton' : ''} ${info.tier === 'mythic' ? 'luck7-box-featured' : ''}`}>
             <div className={`luck7-box-art ${shaking ? 'luck-shake luck-glow' : ''}`}>
               <img src={BOX_ART[info.tier]} alt={`${info.name} art`} />
               {info.tier === 'gold' && <span className="luck7-tag"><Crown className="size-3.5" />BEST VALUE</span>}
               {info.tier === 'mythic' && <span className="luck7-tag"><Crown className="size-3.5" />TOP PRIZE</span>}
               {info.tier === 'diamond' && <span className="luck7-tag"><Zap className="size-3.5" />TON ONLY</span>}
-              <span className="luck7-cost">
-                {tonBox ? <><Zap className="size-4" />{ton} TON</> : <><Ticket className="size-4" />{cost} ticket{cost === 1 ? '' : 's'}</>}
+              <span className="luck7-cost shop8-cost">
+                {tonOnly ? (
+                  <span className="shop8-cost-row"><Zap />{ton} TON</span>
+                ) : (
+                  <>
+                    <span className="shop8-cost-row"><Ticket className="size-3" />{cost} ticket{cost === 1 ? '' : 's'}</span>
+                    <span className="shop8-cost-or">OR</span>
+                    <span className="shop8-cost-row"><Zap />{ton} TON</span>
+                  </>
+                )}
               </span>
             </div>
             <div className="luck7-box-body">
@@ -296,20 +307,27 @@ function GamesPage() {
               <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{info.tagline}</p>
               <p className="luck7-max"><img src={FLINT_COIN.url} alt="" className="mr-1 inline-block size-6 rounded-full object-cover align-[-4px]" />{maxPrize} <span className="text-base">FLNT</span></p>
               <p className="text-[11px] text-muted-foreground">or up to {maxGram} GRAM · 70% FLNT / 30% GRAM</p>
-              {tonBox && credits > 0 && <p className="mt-1.5 text-xs font-bold text-accent">{credits} paid open{credits === 1 ? '' : 's'} ready</p>}
-              <div className="mt-3">
-                {tonBox ? (
-                  <BigButton disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier) : void buyAndOpen(info.tier))}>
+              {credits > 0 && <p className="mt-1.5 text-xs font-bold text-accent">{credits} paid open{credits === 1 ? '' : 's'} ready</p>}
+              <div className="shop8-pay">
+                {tonOnly ? (
+                  <BigButton disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
                     {buyingThis ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
                     {buyingThis ? 'Confirming…' : shaking ? 'Opening…' : credits > 0 ? `Open ${info.name}` : `Buy · ${ton} TON`}
                   </BigButton>
                 ) : (
-                  <BigButton disabled={!signed || !afford || opening} onClick={() => doOpen(info.tier)}>
-                    {shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
-                    {shaking ? 'Opening…' : !afford ? `Need ${cost} ticket${cost === 1 ? '' : 's'}` : `Open ${info.name}`}
-                  </BigButton>
+                  <>
+                    <BigButton disabled={!signed || !affordTickets || opening} onClick={() => doOpen(info.tier, 'tickets')}>
+                      {shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
+                      {shaking ? 'Opening…' : !affordTickets ? `Need ${cost} ticket${cost === 1 ? '' : 's'}` : `Open · ${cost} ticket${cost === 1 ? '' : 's'}`}
+                    </BigButton>
+                    <BigButton variant="cream" disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
+                      {buyingThis ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <Zap className="mr-2 inline size-5" />}
+                      {buyingThis ? 'Confirming…' : credits > 0 ? `Open · paid (${credits} ready)` : `Buy with TON · ${ton}`}
+                    </BigButton>
+                  </>
                 )}
               </div>
+              {!tonOnly && <p className="shop8-pay-note">Your choice at open time — tickets or TON.</p>}
             </div>
           </article>
         );
