@@ -55,10 +55,10 @@ function ShopPage() {
     finally { setBusy(null); }
   };
   const buy = async (product: ProductId) => {
-    if (!initData) { toast.info('Open UTYA from Telegram to associate your purchase with your account.'); return; }
-    if (!address) { await ton.openModal(); return; }
     setBusy(product);
     try {
+      if (!address) { await ton.openModal(); return; }
+      if (!initData) { toast.info('Open UTYA from Telegram to associate your purchase with your account.'); return; }
       const order = await create({ data: { initData, product } });
       await orders.refetch();
       await ton.sendTransaction(order.transaction);

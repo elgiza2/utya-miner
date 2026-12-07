@@ -1,7 +1,9 @@
 # Roadmap
 
-- [ ] Repair wallet connection configuration and verify the wallet selection flow.
-- [ ] Repair broken game cover images and verify all fifteen covers load.
+- [x] Repair wallet connection configuration and verify the wallet selection flow.
+- [x] Repair broken game cover images and verify all fifteen covers load.
+- [x] Review TON transfer construction and run payment validation tests (40 tests passed).
+- [ ] Complete a real wallet connection and TON transfer — blocked: requires the owner's wallet approval and funded TON balance.
 
 - [x] Replace the shared design and page layouts with clean editorial red/cream/black typography inspired by the three uploaded references.
 - [x] Show the new nine duck collectible posters with clear prices and honest pending-payment states.
