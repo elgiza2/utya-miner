@@ -19,6 +19,9 @@ const isPublicHost = (host: string) => {
   }
   const preview = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--/.test(hostname);
   const dev = /^project--.+-dev\./.test(hostname);
+  // Lovable project hosts other than the published one are gated or temporary.
+  if (hostname.endsWith(".lovableproject.com")) return false;
+  if (hostname.endsWith(".lovable.app") && hostname !== new URL(PUBLISHED_APP_ORIGIN).hostname) return false;
   return !preview && !dev;
 };
 
