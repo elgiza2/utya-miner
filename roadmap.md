@@ -6,4 +6,4 @@
 - [x] New /start message text and image
 - [x] Admin at /101: payments count all time and last 24h
 - [x] Bot @gata67osbot linked; payments go to the saved TON address
-- [ ] Publish and point bot links at the published site
+- [x] Publish and point bot links at the published site
