@@ -3,7 +3,7 @@ import { setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 const identity = z.object({ initData: z.string().min(1).max(16384) });
 export const createShopOrder = createServerFn({ method: 'POST' })
-  .inputValidator(identity.extend({ product: z.enum(['box', 'tickets', 'boost', 'diamond-box', 'mythic-box', 'spin']) }))
+  .inputValidator(identity.extend({ product: z.enum(['box', 'tickets', 'tickets-2', 'tickets-20', 'boost', 'boost-12h', 'boost-48h', 'starter', 'wooden-box', 'bronze-box', 'silver-box', 'gold-box', 'diamond-box', 'mythic-box', 'gold-bundle', 'spin']) }))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
     const { telegramIdentity } = await import('./lumi-identity.server');
@@ -29,6 +29,16 @@ export const verifyLuckOrderFn = createServerFn({ method: 'POST' })
     const user = await telegramIdentity(data.initData);
     const { verifyLuckOrder } = await import('./shop.server');
     return verifyLuckOrder(user.id, data.orderId);
+  });
+/** Verify a custom-product order (12h/48h boost, starter bundle) — also never routes through the frozen shop RPC. */
+export const verifyCustomOrderFn = createServerFn({ method: 'POST' })
+  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { telegramIdentity } = await import('./lumi-identity.server');
+    const user = await telegramIdentity(data.initData);
+    const { verifyCustomOrder } = await import('./shop.server');
+    return verifyCustomOrder(user.id, data.orderId);
   });
 export const grantShopTicketsFn = createServerFn({ method: 'POST' })
   .inputValidator(identity.extend({ orderId: z.string().uuid() }))
