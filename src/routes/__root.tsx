@@ -18,6 +18,7 @@ import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { BottomNav } from "../components/gram/BottomNav";
+import { MeasuredBackground } from "../components/gram/MeasuredBackground";
 
 
 function NotFoundComponent() {
@@ -106,6 +107,7 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
         href: appCss,
       },
       { rel: "icon", href: "/favicon.ico", type: "image/png" },
+      { rel: "stylesheet", href: "https://fonts.googleapis.com/css2?family=Instrument+Serif:ital@0;1&display=swap" },
     ],
     scripts: [{ src: "https://telegram.org/js/telegram-web-app.js?59" }],
   }),
@@ -140,9 +142,7 @@ function RootComponent() {
       <TonConnectUIProvider manifestUrl={tonManifestUrl()}>
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {/* Background lives here so it is not re-downloaded on every page change. */}
-        <div className="app-video" aria-hidden="true">
-          
-        </div>
+        <MeasuredBackground />
         <svg className="absolute h-0 w-0" aria-hidden="true">
           <filter id="c3-noise">
             <feTurbulence type="fractalNoise" baseFrequency="0.9" numOctaves="2" stitchTiles="stitch" />

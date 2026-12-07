@@ -7,6 +7,7 @@ export function AppScreen({ children, home = false }: { children: ReactNode; hom
   const screen = useRef<HTMLDivElement>(null);
   const content = useRef<HTMLDivElement>(null);
   const location = useLocation();
+  useEffect(() => { content.current?.closest("main")?.scrollTo(0, 0); }, [location.pathname]);
   useEffect(() => {
     if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) return;
     const pageAnim = content.current?.animate(
@@ -33,6 +34,7 @@ export function AppScreen({ children, home = false }: { children: ReactNode; hom
   return (
     <div ref={screen} className={`stone-app ${home ? "is-home" : "is-content"}`}>
       <main className="stone-main">
+        <div className="measured-masthead" aria-hidden="true"><span>{home ? "UTYA" : location.pathname === "/games" ? "Arcade" : location.pathname === "/shop" ? "The shop" : location.pathname === "/servers" ? "Collection" : location.pathname === "/tasks" ? "Discover" : location.pathname === "/refer" ? "Together" : location.pathname === "/101" ? "Control" : "Your wallet"}</span><span className="measured-edition">UTYA MINER / HPO</span></div>
         <div ref={content} className="relative z-10">{children}</div>
       </main>
     </div>

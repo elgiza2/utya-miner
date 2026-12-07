@@ -48,3 +48,4 @@ use the editor.
 - Arcade uses seeded deterministic Drop Rush and Memory Match replays; legacy game engines remain only for old sessions and regression tests.
 - Paid game attempts and timed boosts are delivered atomically from server-verified TON events with order-specific comments and unique event IDs, never from wallet submission alone.
 - New visual roles use global semantic tokens and bundled sans-serif typography so all screens share the refreshed mobile design.
+- Render the layered image/video spotlight once in the root; animate mask coordinates directly without React frame updates so navigation preserves playback and mobile remains responsive.
