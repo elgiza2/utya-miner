@@ -3,6 +3,7 @@
 - [ ] Add two playable free skill games with local best scores, preserving existing verified reward games.
 - [ ] Refresh the TON shop with animated product media and clearer delivery, balances and payment states; preserve approved prices.
 - [ ] Test the new games and responsive store; live paid delivery still requires an authorized funded Telegram wallet.
+- [ ] Add an honest choice between server-verified rewarded ads and the existing low-cost TON attempts, checking available ad configuration before promising playback.
 
 - [x] Apply the uploaded Measured visual direction across all pages with a persistent animated spotlight background; validated all eight pages at phone/desktop sizes, video playback, opening games and mobile menu navigation without changing game or payment rules.
 
