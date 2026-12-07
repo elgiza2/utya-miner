@@ -2150,8 +2150,8 @@ export type Database = {
           player_id: number
           product: string
           reward: NonNullable<Json>
-          stars: number
           status: string
+          ton_nano: number
           updated_at: string
         }
         ComputedFields: never
@@ -2162,8 +2162,8 @@ export type Database = {
           player_id: number
           product: string
           reward: NonNullable<Json>
-          stars: number
           status?: string
+          ton_nano: number
           updated_at?: string
         }
         Update: {
@@ -2173,8 +2173,8 @@ export type Database = {
           player_id?: number
           product?: string
           reward?: NonNullable<Json>
-          stars?: number
           status?: string
+          ton_nano?: number
           updated_at?: string
         }
         Relationships: [
@@ -5585,12 +5585,12 @@ export type Database = {
         Args: { p_coin_price: number; p_referrer: number }
         Returns: number
       }
-      lumi_deliver_shop: {
+      lumi_deliver_ton_shop: {
         Args: {
           p_charge: string
+          p_nano: number
           p_order: string
           p_player: number
-          p_stars: number
         }
         Returns: boolean
       }

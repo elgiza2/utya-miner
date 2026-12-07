@@ -14,6 +14,7 @@ import { Route as R101RouteImport } from './routes/101'
 import { Route as GamesRouteImport } from './routes/games'
 import { Route as ReferRouteImport } from './routes/refer'
 import { Route as ServersRouteImport } from './routes/servers'
+import { Route as ShopRouteImport } from './routes/shop'
 import { Route as TasksRouteImport } from './routes/tasks'
 import { Route as TonconnectManifestDotjsonRouteImport } from './routes/tonconnect-manifest[.]json'
 import { Route as WalletRouteImport } from './routes/wallet'
@@ -45,6 +46,11 @@ const ReferRoute = ReferRouteImport.update({
 const ServersRoute = ServersRouteImport.update({
   id: '/servers',
   path: '/servers',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ShopRoute = ShopRouteImport.update({
+  id: '/shop',
+  path: '/shop',
   getParentRoute: () => rootRouteImport,
 } as any)
 const TasksRoute = TasksRouteImport.update({
@@ -92,6 +98,7 @@ export interface FileRoutesByFullPath {
   '/games': typeof GamesRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
@@ -106,6 +113,7 @@ export interface FileRoutesByTo {
   '/games': typeof GamesRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
@@ -121,6 +129,7 @@ export interface FileRoutesById {
   '/games': typeof GamesRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
+  '/shop': typeof ShopRoute
   '/tasks': typeof TasksRoute
   '/tonconnect-manifest.json': typeof TonconnectManifestDotjsonRoute
   '/wallet': typeof WalletRoute
@@ -137,6 +146,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/refer'
     | '/servers'
+    | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
@@ -151,6 +161,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/refer'
     | '/servers'
+    | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
@@ -165,6 +176,7 @@ export interface FileRouteTypes {
     | '/games'
     | '/refer'
     | '/servers'
+    | '/shop'
     | '/tasks'
     | '/tonconnect-manifest.json'
     | '/wallet'
@@ -180,6 +192,7 @@ export interface RootRouteChildren {
   GamesRoute: typeof GamesRoute
   ReferRoute: typeof ReferRoute
   ServersRoute: typeof ServersRoute
+  ShopRoute: typeof ShopRoute
   TasksRoute: typeof TasksRoute
   TonconnectManifestDotjsonRoute: typeof TonconnectManifestDotjsonRoute
   WalletRoute: typeof WalletRoute
@@ -224,6 +237,13 @@ declare module '@tanstack/react-router' {
       path: '/servers'
       fullPath: '/servers'
       preLoaderRoute: typeof ServersRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/shop': {
+      id: '/shop'
+      path: '/shop'
+      fullPath: '/shop'
+      preLoaderRoute: typeof ShopRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/tasks': {
@@ -284,6 +304,7 @@ const rootRouteChildren: RootRouteChildren = {
   GamesRoute: GamesRoute,
   ReferRoute: ReferRoute,
   ServersRoute: ServersRoute,
+  ShopRoute: ShopRoute,
   TasksRoute: TasksRoute,
   TonconnectManifestDotjsonRoute: TonconnectManifestDotjsonRoute,
   WalletRoute: WalletRoute,

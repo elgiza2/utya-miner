@@ -44,3 +44,7 @@ use the editor.
 - Query data for mining, tasks, prices and referrals is mirrored to localStorage (src/lib/query-cache.ts) so pages paint instantly; the server stays the source of truth and refreshes it.
 - The background video and noise filter render once in __root, never per page, so navigation doesn't reload them.
 - Include both asset contract addresses in the price query key so persisted prices cannot cross currency changes.
+
+- Arcade uses seeded deterministic Drop Rush and Memory Match replays; legacy game engines remain only for old sessions and regression tests.
+- Paid game attempts and timed boosts are delivered atomically from server-verified TON events with order-specific comments and unique event IDs, never from wallet submission alone.
+- New visual roles use global semantic tokens and bundled sans-serif typography so all screens share the refreshed mobile design.

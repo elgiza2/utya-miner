@@ -68,6 +68,10 @@ export const SERVERS = NFTS.map(([name, rarity, priceTon], index) => ({
 export interface ServerPurchase { serverId: string; submittedAt: number; boc: string }
 
 export interface MiningState {
+  boostUntil?: number;
+  extraAttempts?: number;
+  attemptsUsed?: number;
+  attemptsDay?: string;
   coins: number; // in-game COIN balance
   gram: number; // converted GRAM balance (withdrawable)
   sessionStartedAt: number | null;
@@ -119,7 +123,7 @@ export const coinsToGram = (coins: number, coinUsd: number | null, gramUsd: numb
 export const nextSessionReward = (state: MiningState, now = Date.now()) => {
   const today = state.minedDay === dayKey(now) ? state.minedToday : 0;
   const boost = serverSessionReward(state);
-  return Math.max(0, Math.min(FREE_SESSION_REWARD + boost, DAILY_FREE_CAP + boost * 12 - today));
+  return Math.max(0, Math.min(FREE_SESSION_REWARD * ((state.boostUntil ?? 0) > now ? 2 : 1) + boost, DAILY_FREE_CAP + boost * 12 - today));
 };
 
 export const serverSessionReward = (state: MiningState) =>
@@ -230,7 +234,7 @@ export const checkWithdrawal = (input: {
 
 // Mini games pay HPO from their final score, up to a daily cap.
 export const GAME_DAILY_CAP = 5;
-export const GAME_RATES = { flight: 0.05, g2048: 0.001 } as const;
+export const GAME_RATES = { flight: 0.05, g2048: 0.001, drop: 0.005, memory: 0.005 } as const;
 export type GameId = keyof typeof GAME_RATES;
 export const gameRewardFor = (game: GameId, score: number) =>
   Number.isFinite(score) && score > 0 ? Math.floor(score * GAME_RATES[game] * 1e4) / 1e4 : 0;

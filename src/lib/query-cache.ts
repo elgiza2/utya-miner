@@ -2,8 +2,8 @@ import type { QueryClient } from "@tanstack/react-query";
 import homeArt from "@/assets/pengu/home-ducks.webp.asset.json";
 import referArt from "@/assets/pengu/refer-ducks.webp.asset.json";
 import tasksArt from "@/assets/pengu/tasks-duck.webp.asset.json";
-import flightArt from "@/assets/pengu/game-flight-duck.webp.asset.json";
-import g2048Art from "@/assets/pengu/game-2048-duck.webp.asset.json";
+import flightArt from "@/assets/arcade/drop-rush.png.asset.json";
+import g2048Art from "@/assets/arcade/memory-match.png.asset.json";
 
 const KEY = "lumi-cache-v1";
 const CACHED = new Set(["lumi-mining", "lumi-tasks", "prices", "telegram-referrals"]);

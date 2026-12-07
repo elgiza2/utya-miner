@@ -70,7 +70,9 @@ export const useMining = () => {
     startGame: async (game: GameId) => {
       const launch = getWebApp()?.initData ?? "";
       if (!launch) return { id: "", seed: Math.floor(Math.random() * 4294967296) };
-      return begin({ data: { initData: launch, game } });
+      const session = await begin({ data: { initData: launch, game } });
+      await client.invalidateQueries({ queryKey: ["lumi-mining"] });
+      return session;
     },
     rewardGame: (game: GameId, score: number, proof: GameProof) => {
       if (proof.runId) run({ action: "game", game, score, proof });

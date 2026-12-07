@@ -64,17 +64,17 @@ function ReferPage() {
     <AppScreen>
       <UserHeader balance={state.coins} />
 
-      <img src={referArt.url} alt="Two ducklings high-fiving" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
-      <section className="stone-surface game-banner p-5 sm:p-6" data-enter>
+      <section className="border-b border-border pb-6" data-enter>
+        <img src={referArt.url} alt="Two ducklings high-fiving" width={1200} height={675} className="float-right ml-3 aspect-square w-24 rounded-lg object-cover" />
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>
-            <h1 className="mt-1 font-display text-3xl font-bold">Invite Friends</h1>
+            <p className="text-xs font-semibold text-primary">UTYA / YOUR CREW</p><h1 className="mt-1 font-display text-3xl font-bold">Better together.</h1>
             <p className="mt-1 text-sm text-muted-foreground">Earn <span className="font-semibold text-accent">${REFERRAL_USD}</span> in {COIN_SYMBOL} per qualified friend</p>
             <p className="mt-3 font-display text-3xl font-bold tabular-nums">
               +{perFriend.toFixed(1)} <span className="text-symbol-gradient text-xl">{COIN_SYMBOL}</span>
             </p>
           </div>
-          <img src={rewardImages.gift.url} alt="" className="h-20 w-20 shrink-0 object-contain" />
+          
         </div>
       </section>
 

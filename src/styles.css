@@ -1,12 +1,13 @@
 @import "tailwindcss" source(none);
 @source "../src";
 @import "tw-animate-css";
+@import "@fontsource-variable/dm-sans";
 
 @custom-variant dark (&:is(.dark *));
 
 @theme inline {
-  --font-sans: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
-  --font-display: "SF Mono", "Menlo", "Consolas", "Liberation Mono", monospace;
+  --font-sans: "DM Sans Variable", sans-serif;
+  --font-display: "DM Sans Variable", sans-serif;
   --radius-sm: calc(var(--radius) - 4px);
   --radius-md: calc(var(--radius) - 2px);
   --radius-lg: var(--radius);
@@ -47,30 +48,30 @@
 
 :root {
   color-scheme: dark;
-  --radius: 0.25rem;
-  --background: #000000;
-  --foreground: #dddddd;
-  --card: #0a0a0a;
-  --popover: #0a0a0a;
-  --primary: #aa88ff;
-  --primary-end: #c7b0ff;
-  --primary-foreground: #000000;
-  --secondary: #1c1c1c;
-  --muted: #1c1c1c;
-  --muted-foreground: #8a8a8a;
-  --accent: #aa88ff;
-  --success: #8fe3b0;
-  --destructive: #ff6b6b;
-  --border: #2a2a2a;
+  --radius: 0.5rem;
+  --background: oklch(0.13 0.008 180);
+  --foreground: oklch(0.96 0.006 180);
+  --card: oklch(0.19 0.009 180);
+  --popover: oklch(0.21 0.01 180);
+  --primary: oklch(0.86 0.16 158);
+  --primary-end: oklch(0.82 0.12 185);
+  --primary-foreground: oklch(0.17 0.02 165);
+  --secondary: oklch(0.24 0.012 180);
+  --muted: oklch(0.24 0.012 180);
+  --muted-foreground: oklch(0.68 0.018 180);
+  --accent: oklch(0.79 0.12 210);
+  --success: oklch(0.86 0.16 158);
+  --destructive: oklch(0.73 0.17 25);
+  --border: oklch(0.3 0.014 180);
   --stone-sheen: transparent;
   --stone-glow: transparent;
-  --shadow-primary: none;
-  --stone-shadow: none;
-  --gradient-peach: linear-gradient(0deg, #e6e6e6, #e6e6e6);
-  --gradient-symbol: linear-gradient(to right, #dddddd 0%, #aa88ff 50%, #dddddd 100%);
+  --shadow-primary: 0 4px 20px color-mix(in oklab, var(--primary) 12%, transparent);
+  --stone-shadow: 0 12px 32px color-mix(in oklab, var(--background) 70%, transparent);
+  --gradient-peach: linear-gradient(110deg, var(--primary), var(--primary-end));
+  --gradient-symbol: linear-gradient(to right, var(--foreground), var(--primary), var(--foreground));
   --gradient-glow: none;
-  --gradient-ring: linear-gradient(140deg, #aa88ff, #2a2a2a);
-  --gradient-core: #0a0a0a;
+  --gradient-ring: linear-gradient(140deg, var(--primary), var(--border));
+  --gradient-core: var(--card);
   --coin-core-edge: var(--background);
   --peach: var(--accent);
   --peach-deep: var(--primary);
@@ -79,7 +80,7 @@
 @layer base {
   * {
     border-color: var(--border);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
   }
   html {
     font-size: 93.75%;
@@ -91,7 +92,7 @@
     background: var(--background);
     color: var(--foreground);
     font-family: var(--font-sans);
-    text-transform: uppercase;
+    text-transform: none;
     line-height: 1.35;
     -webkit-font-smoothing: antialiased;
   }
@@ -115,7 +116,7 @@
   h2,
   h3 {
     font-family: var(--font-display);
-    letter-spacing: 0.02em;
+    letter-spacing: 0;
     font-weight: 500;
   }
   a,
@@ -165,19 +166,19 @@
   content: "";
   position: absolute;
   inset: 0;
-  background: linear-gradient(180deg, transparent 40%, rgba(0,0,0,0.7));
+  background: linear-gradient(180deg, transparent 40%, color-mix(in oklab, var(--background) 70%, transparent));
 }
 .liquid-glass,
 .stone-surface,
 .stone-home-console,
 .stone-dock {
-  background: #0a0a0a;
+  background: var(--card);
   border: 1px solid var(--border);
   box-shadow: none;
   position: relative;
 }
 .stone-dock {
-  background: rgba(0, 0, 0, 0.85);
+  background: color-mix(in oklab, var(--card) 90%, transparent);
   backdrop-filter: blur(12px);
 }
 @utility coin-ring {
@@ -236,7 +237,7 @@
   overflow-x: clip;
   background-color: transparent;
 }
-html, body { background-color: #000; }
+html, body { background-color: var(--background); }
 
 
 .stone-main {
@@ -251,14 +252,14 @@ html, body { background-color: #000; }
 
 .stone-surface {
   border: 1px solid var(--border);
-  border-radius: 2px;
-  background: rgba(10, 10, 10, 0.82);
+  border-radius: 8px;
+  background: var(--card);
 }
 
 .stone-home-console {
   border: 1px solid var(--border);
-  border-radius: 2px;
-  background: rgba(10, 10, 10, 0.82);
+  border-radius: 8px;
+  background: var(--card);
 }
 
 .stone-dock-wrap {
@@ -275,8 +276,8 @@ html, body { background-color: #000; }
   margin: 0 auto;
   padding: 5px;
   border: 1px solid var(--border);
-  border-radius: 2px;
-  background: rgba(0, 0, 0, 0.9);
+  border-radius: 8px;
+  background: color-mix(in oklab, var(--card) 92%, transparent);
   box-shadow: none;
   backdrop-filter: blur(12px);
   pointer-events: auto;
@@ -359,3 +360,13 @@ html, body { background-color: #000; }
     transition: none !important;
   }
 }
+
+.arcade-field { position: relative; height: 400px; overflow: hidden; border: 1px solid var(--border); border-radius: 8px; background: var(--background); background-image: linear-gradient(var(--border) 1px, transparent 1px), linear-gradient(90deg, var(--border) 1px, transparent 1px); background-size: 40px 40px; }
+.arcade-target { position:absolute; width:42px; height:42px; padding:0; border-radius:8px; will-change:transform; }
+.memory-tile { aspect-ratio:1; height:auto; padding:0; font-size:24px; border:1px solid var(--border); transition:transform .2s, background .2s; }
+.arcade-art { object-fit:cover; aspect-ratio:4/5; width:100%; }
+.stone-dock { box-shadow: var(--stone-shadow); border-radius: 16px; }
+.stone-main { max-width:960px; }
+.balance-overview { position:relative; overflow:hidden; padding:28px 24px; border-bottom:1px solid var(--border); }
+.balance-overview img { position:absolute; width:160px; height:160px; object-fit:cover; right:-24px; top:4px; opacity:.32; mask-image:linear-gradient(to right, transparent, var(--foreground)); }
+.balance-overview h1 { position:relative; font-size:36px; font-weight:750; }

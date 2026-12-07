@@ -65,12 +65,13 @@ function ServersPage() {
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-enter>
       {SERVERS.map((nft) => {
         const isOwned = owned(nft.id);
-        return <button
+        return <Button
           key={nft.id}
           type="button"
+          variant="secondary"
           disabled={isOwned}
           onClick={() => { setSelectedId(nft.id); setSubmitted(false); setError(null); }}
-          className="stone-surface group overflow-hidden p-0 text-left transition active:scale-[0.98]"
+          className="stone-surface group block h-auto overflow-hidden p-0 text-left transition active:scale-[0.98]"
         >
           <div className="relative aspect-square overflow-hidden">
             <img src={serverImages[nft.imageIndex]?.url} alt={nft.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
@@ -84,7 +85,7 @@ function ServersPage() {
               <span className="inline-flex items-center gap-0.5 font-semibold text-success tabular-nums"><Zap className="h-3 w-3" />+{nft.sessionReward}</span>
             </div>
           </div>
-        </button>;
+        </Button>;
       })}
     </div>
 

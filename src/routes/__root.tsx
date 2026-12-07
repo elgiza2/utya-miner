@@ -18,7 +18,7 @@ import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { BottomNav } from "../components/gram/BottomNav";
-import { ParticleField } from "../components/gram/ParticleField";
+
 
 function NotFoundComponent() {
   return (
@@ -120,7 +120,7 @@ function RootShell({ children }: { children: ReactNode }) {
     <html lang="en" className="dark" suppressHydrationWarning>
       <head>
         <HeadContent />
-        <script src="//libtl.com/sdk.js" data-zone="12414832" data-sdk="show_12414832" />
+        
       </head>
       <body>
         {children}
@@ -141,7 +141,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {/* Background lives here so it is not re-downloaded on every page change. */}
         <div className="app-video" aria-hidden="true">
-          <ParticleField />
+          
         </div>
         <svg className="absolute h-0 w-0" aria-hidden="true">
           <filter id="c3-noise">

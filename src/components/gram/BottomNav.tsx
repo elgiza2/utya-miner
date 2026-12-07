@@ -1,13 +1,13 @@
 import { Link, useLocation } from "@tanstack/react-router";
-import { Gamepad2, Gem, ListChecks, UserRoundPlus, WalletCards } from "lucide-react";
+import { Gamepad2, Gem, ListChecks, ShoppingBag, WalletCards } from "lucide-react";
 import type { ReactNode } from "react";
 import { GramMark } from "./GramMark";
 
-const items: { to: "/" | "/tasks" | "/refer" | "/wallet" | "/servers" | "/games"; label: string; icon: ReactNode }[] = [
+const items: { to: "/" | "/tasks" | "/refer" | "/wallet" | "/servers" | "/games" | "/shop"; label: string; icon: ReactNode }[] = [
   { to: "/", label: "Home", icon: <GramMark className="h-5 w-5 [&_path:last-child]:group-data-[status=active]:stroke-primary" /> },
   { to: "/tasks", label: "Tasks", icon: <ListChecks className="h-5 w-5" /> },
   { to: "/games", label: "Games", icon: <Gamepad2 className="h-5 w-5" /> },
-  { to: "/refer", label: "Refer", icon: <UserRoundPlus className="h-5 w-5" /> },
+  { to: "/shop", label: "Shop", icon: <ShoppingBag className="h-5 w-5" /> },
   { to: "/servers", label: "NFTs", icon: <Gem className="h-5 w-5" /> },
   { to: "/wallet", label: "Wallet", icon: <WalletCards className="h-5 w-5" /> },
 ];

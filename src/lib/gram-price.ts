@@ -1,4 +1,5 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
+import { useEffect, useState } from "react";
 
 /** GRAM is the native TON asset on STON.fi; HPO is the in-game coin's market. */
 const STON_ASSET = "https://api.ston.fi/v1/assets/";
@@ -45,12 +46,14 @@ export const pricesQuery = queryOptions({
 
 /** Uses the SSR-serialized loader prices on first paint to avoid hydration mismatches and page flashes. */
 export const usePrices = (initialData: Prices): Prices => {
+  const [hydrated, setHydrated] = useState(false);
+  useEffect(() => setHydrated(true), []);
   const { data } = useQuery({
     ...pricesQuery,
     initialData,
     initialDataUpdatedAt: initialData.updatedAt,
   });
-  return data;
+  return hydrated ? data : initialData;
 };
 
 export const formatUsd = (value: number) =>

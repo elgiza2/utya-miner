@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Gift, Users, Zap } from "lucide-react";
+import { ArrowUpRight, Gift, Users, Zap, Gamepad2, ShoppingBag } from "lucide-react";
 import { AppScreen } from "@/components/gram/AppScreen";
 import { GramIcon } from "@/components/gram/GramIcon";
 import penguinsHero from "@/assets/pengu/home-ducks.webp.asset.json";
@@ -8,7 +8,7 @@ import { Button } from "@/components/ui/button";
 import { useMining } from "@/hooks/use-mining";
 import { formatUsd, GRAM_SWAP_URL, pricesQuery, usePrices } from "@/lib/gram-price";
 import { COIN_SYMBOL, dailyMiningCap, nextSessionReward, REFERRAL_USD, SESSION_MS, sessionProgress, TASK_USD } from "@/lib/mining";
-import { rewardImages } from "@/lib/reward-images";
+
 import { haptic } from "@/lib/telegram";
 
 export const Route = createFileRoute("/")({
@@ -41,10 +41,10 @@ function HomePage() {
   return <AppScreen home>
     <UserHeader balance={state.coins} />
     <section className="mx-auto flex max-w-xl flex-col gap-4">
-      <div className="relative overflow-hidden rounded-[28px] border border-border" data-enter>
-        <img src={penguinsHero.url} alt="Utya duckling with reward coins" width={1792} height={1008} className="aspect-[16/9] w-full object-cover" />
-        <div className="bg-card/70 px-5 py-4 text-center">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Total Balance</p>
+      <div className="balance-overview" data-enter>
+        <img src={penguinsHero.url} alt="Utya duckling with reward coins" width={1792} height={1008} />
+        <div>
+          <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">UTYA · Total balance</p>
           <h1 className="mt-1 font-display text-4xl font-bold tracking-tight tabular-nums">
             {liveCoins.toLocaleString("en-US", { minimumFractionDigits: 3, maximumFractionDigits: mining ? 5 : 3 })}{" "}
             <span className="text-symbol-gradient">{COIN_SYMBOL}</span>
@@ -81,6 +81,11 @@ function HomePage() {
         </Button>
       </div>
 
+      <div className="flex items-center justify-between pt-2"><h2 className="text-xl font-bold">Your next move</h2><span className="text-xs text-primary">Play. Collect. Grow.</span></div>
+      <div className="grid grid-cols-2 gap-3">
+        <Button asChild variant="secondary" className="h-20 justify-start"><Link to="/games"><Gamepad2 className="size-6"/>Arcade<ArrowUpRight/></Link></Button>
+        <Button asChild variant="secondary" className="h-20 justify-start"><Link to="/shop"><ShoppingBag className="size-6"/>Boost shop<ArrowUpRight/></Link></Button>
+      </div>
       <div className="grid grid-cols-2 gap-3" data-enter>
         <Link to="/wallet" className="stone-surface flex items-center gap-3 p-3.5">
           <GramIcon className="h-10 w-10" />

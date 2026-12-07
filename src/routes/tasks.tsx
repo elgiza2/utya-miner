@@ -4,7 +4,6 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { AppScreen } from "@/components/gram/AppScreen";
 import { GramMark } from "@/components/gram/GramMark";
-import { AdAction } from "@/components/gram/AdAction";
 import { UserHeader } from "@/components/gram/UserHeader";
 import { useMining } from "@/hooks/use-mining";
 import { pricesQuery, usePrices } from "@/lib/gram-price";
@@ -43,11 +42,11 @@ function TasksPage() {
     <AppScreen>
       <UserHeader balance={state.coins} />
 
-      <img src={tasksArt.url} alt="Duckling with a task checklist" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
-      <section className="stone-surface mb-5 p-5" data-enter>
+      <section className="mb-6 border-b border-border pb-6" data-enter>
+        <img src={tasksArt.url} alt="Duckling with a task checklist" width={1200} height={675} className="float-right ml-3 aspect-square w-24 rounded-lg object-cover" />
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>
-            <h1 className="mt-1 font-display text-3xl font-bold">Tasks</h1>
+            <p className="text-xs font-semibold text-primary">UTYA / MISSIONS</p><h1 className="mt-1 font-display text-3xl font-bold">Make it count.</h1>
             <p className="mt-1 text-sm text-muted-foreground">
               {left === 0 ? "All tasks completed" : `${left} open · ${reward.toFixed(1)} ${COIN_SYMBOL} per task`}
             </p>
@@ -65,7 +64,6 @@ function TasksPage() {
         </div>
       </section>
 
-      <section className="mb-5" aria-label="Ad tasks"><AdAction placement="tasks" taskNumber={1} completed={state.adsWatched>=1} /><AdAction placement="tasks" taskNumber={2} completed={state.adsWatched>=2} /></section>
       <ul className="flex flex-col gap-4" data-enter>
         {TASKS.map((task) => (
           <TaskCard
@@ -117,7 +115,7 @@ function TaskCard({
   return (
     <li className={`stone-surface flex items-center gap-3.5 p-4 transition ${done ? "opacity-70" : "hover:border-primary/40"}`}>
       <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background/70">
-        <img src={(task.kind === "app" ? rewardImages.pass : rewardImages.plane).url} alt="" className="h-10 w-10 object-contain" />
+        <CheckCircle2 className="h-6 w-6 text-primary" />
       </span>
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">

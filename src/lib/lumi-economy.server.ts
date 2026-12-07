@@ -10,6 +10,7 @@ import {
   TASK_USD,
   type GameId,
 } from "./mining";
+import { replayDrop, replayMemory } from "./arcade";
 import { fetchPrices } from "./gram-price";
 import { telegramCall } from "./lumi-bot.server";
 import { replay2048, replayFlight, type GameProof } from "./game-replay";
@@ -40,11 +41,13 @@ export async function performMiningAction(data: {
     const replay =
       data.game === "flight"
         ? replayFlight(run.seed, data.proof.inputs, data.proof.ticks)
-        : replay2048(run.seed, data.proof.inputs);
+        : data.game === "g2048" ? replay2048(run.seed, data.proof.inputs)
+        : data.game === "drop" ? replayDrop(run.seed, data.proof.inputs, data.proof.ticks)
+        : replayMemory(run.seed, data.proof.inputs, data.proof.ticks);
     if (!replay.over || replay.score !== (data.score ?? 0))
       throw new Error("Game score could not be verified.");
     const elapsed = now - new Date(run.started_at).getTime();
-    if (data.game === "flight" && (data.proof.ticks / 60) * 1000 > elapsed + 2000)
+    if (data.game !== "g2048" && (data.proof.ticks / 60) * 1000 > elapsed + 2000)
       throw new Error("Game timing could not be verified.");
     verifiedScore = replay.score;
   }
