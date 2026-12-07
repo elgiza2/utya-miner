@@ -14,9 +14,9 @@ export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
       { title: "Profile — Ducky" },
-      { name: "description", content: "Your FLINT miner profile: level, stats and your duck collection." },
+      { name: "description", content: "Your FLINT miner profile: level, stats and your tiger collection." },
       { property: "og:title", content: "Profile — Ducky" },
-      { property: "og:description", content: "Your FLINT miner profile: level, stats and your duck collection." },
+      { property: "og:description", content: "Your FLINT miner profile: level, stats and your tiger collection." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -62,16 +62,16 @@ function ProfilePage() {
         <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">LUCK BOXES TODAY</p><p className="mt-1 font-display text-2xl tabular-nums">{state.boxesOpenedToday} opened</p></div>
       </section>
 
-      {/* Owned ducks. */}
+      {/* Owned tigers. */}
       <section className="mt-6" data-flint-enter>
         <div className="mb-3 flex items-end justify-between">
-          <div><FlintKicker className="text-primary">YOUR DUCKS</FlintKicker><h2 className="mt-1 font-display text-3xl">{owned.length} / 9 OWNED</h2></div>
+          <div><FlintKicker className="text-primary">YOUR TIGERS</FlintKicker><h2 className="mt-1 font-display text-3xl">{owned.length} / 9 OWNED</h2></div>
           <Link to="/servers" className="flex items-center gap-1 text-xs font-bold text-primary">Collection <ArrowRight className="size-3" /></Link>
         </div>
         {owned.length === 0 ? (
           <div className="flint-card flex items-center gap-3 p-4">
             <img src={FLINT_CHARACTERS.penguin.url} alt={FLINT_CHARACTERS.penguin.alt} className="h-16 w-16 rounded-2xl object-cover object-[center_25%]" />
-            <div><p className="font-display text-lg">NO DUCKS YET</p><p className="text-xs text-muted-foreground">Collect your first duck to boost mining.</p></div>
+            <div><p className="font-display text-lg">NO TIGERS YET</p><p className="text-xs text-muted-foreground">Collect your first tiger to boost mining.</p></div>
           </div>
         ) : (
           <div className="flint-strip">
@@ -97,7 +97,7 @@ function ProfilePage() {
         </Link>
         <Link to="/servers" className="flint-card flex items-center gap-3 p-4">
           <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Diamond className="size-5" /></span>
-          <span className="flex-1"><span className="block font-display text-lg">COLLECTION</span><span className="text-xs text-muted-foreground">9 ducks · boost your mining</span></span>
+          <span className="flex-1"><span className="block font-display text-lg">COLLECTION</span><span className="text-xs text-muted-foreground">9 tigers · boost your mining</span></span>
           <ArrowRight className="size-5 text-primary" />
         </Link>
         <Link to="/refer" className="flint-card flex items-center gap-3 p-4">

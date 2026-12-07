@@ -11,12 +11,12 @@ import panther from "@/assets/flint-characters/panther.webp";
 import penguin from "@/assets/flint-characters/penguin.webp";
 import flintCoin from "@/assets/flnt-coin.webp";
 
-/** The real FLNT currency icon — gold coin medallion with the 3D fluffy duck face embossed. Use this wherever a FLNT amount is shown, instead of a generic coin glyph. */
-export const FLINT_COIN = { url: flintCoin, alt: "FLNT coin — gold medallion with the fluffy duck face" } as const;
+/** The real FLNT currency icon — gold coin medallion with the 3D fluffy tiger face embossed. Use this wherever a FLNT amount is shown, instead of a generic coin glyph. */
+export const FLINT_COIN = { url: flintCoin, alt: "FLNT coin — gold medallion with the fluffy tiger face" } as const;
 
 export const FLINT_CHARACTERS = {
-  /** Hero — chubby cream duck, red scarf, gold coin. Home hero + invite. */
-  hero: { url: hero, alt: "FLINT — fluffy 3D duck hero with a red scarf holding a gold coin" },
+  /** Hero — chubby orange tiger, red scarf, gold coin. Home hero + invite. */
+  hero: { url: hero, alt: "FLINT — fluffy 3D tiger hero with a red scarf holding a gold coin" },
   /** Fox — golden-orange, playful. Games + store. */
   fox: { url: fox, alt: "Golden fluffy 3D fox, playful" },
   /** Panther — sleek black with gold accents. Missions + wallet. */

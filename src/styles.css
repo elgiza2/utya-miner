@@ -674,3 +674,13 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 @keyframes luck-burst { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
 .luck-burst { animation: luck-burst .5s cubic-bezier(.22, 1, .36, 1); }
 @media (prefers-reduced-motion: reduce) { .luck-shake, .luck-glow, .luck-burst { animation: none !important; } }
+
+/* Lucky spin wheel. */
+.luck-wheel-wrap { position: relative; display: flex; justify-content: center; margin-top: 20px; }
+.luck-wheel-ring { position: relative; width: 280px; height: 280px; margin-top: 12px; }
+.luck-wheel-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid var(--poster-yellow); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); z-index: 2; }
+.luck-wheel { position: relative; width: 280px; height: 280px; border-radius: 50%; border: 6px solid var(--poster-cream); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); transition: transform 3s cubic-bezier(.15, .9, .25, 1); overflow: hidden; }
+.luck-wheel-label { position: absolute; left: 50%; top: 50%; font-size: 10px; font-weight: 800; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); white-space: nowrap; transform: rotate(0deg) translate(-50%, -108px); }
+.luck-wheel-hub { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 4px solid var(--poster-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); z-index: 2; }
+.luck-wheel-hub img { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .luck-wheel { transition: none; } }

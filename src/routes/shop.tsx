@@ -10,8 +10,8 @@ import { Chip, FlintKicker } from '@/components/flint/primitives';
 import { Button } from '@/components/ui/button';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
-import { createShopOrder, verifyShopOrder, readShopOrders, grantShopTicketsFn } from '@/lib/shop.functions';
-import { SHOP_PRODUCTS, type ProductId } from '@/lib/shop';
+import { createShopOrder, verifyShopOrder, verifyLuckOrderFn, readShopOrders, grantShopTicketsFn } from '@/lib/shop.functions';
+import { SHOP_PRODUCTS, LUCK_PRODUCTS, isLuckProduct, type ProductId } from '@/lib/shop';
 import { FLINT_CHARACTERS } from '@/lib/flint-characters';
 import boxArt from '@/assets/boxes/box-gold.webp';
 import ticketArt from '@/assets/ticket.webp';
@@ -34,7 +34,7 @@ export const Route = createFileRoute('/shop')({
 
 function ShopPage() {
   const { state, now } = useMining(), client = useQueryClient();
-  const create = useServerFn(createShopOrder), verify = useServerFn(verifyShopOrder), read = useServerFn(readShopOrders), grantTickets = useServerFn(grantShopTicketsFn);
+  const create = useServerFn(createShopOrder), verify = useServerFn(verifyShopOrder), verifyLuck = useServerFn(verifyLuckOrderFn), read = useServerFn(readShopOrders), grantTickets = useServerFn(grantShopTicketsFn);
   const [ton] = useTonConnectUI(), address = useTonAddress(), [busy, setBusy] = useState<string | null>(null);
   const initData = now > 0 ? getWebApp()?.initData ?? '' : '';
   const boosted = now > 0 && (state.boostUntil ?? 0) > now;
@@ -43,11 +43,15 @@ function ShopPage() {
   const check = async (id: string) => {
     setBusy(id);
     try {
-      const result = await verify({ data: { initData, orderId: id } });
+      const order = orders.data?.find((o) => o.id === id);
+      // Luck orders (TON boxes / spins) use their own verify path — the frozen
+      // shop RPC only understands attempts/hours and must never see them.
+      const result = order && isLuckProduct(order.product)
+        ? await verifyLuck({ data: { initData, orderId: id } })
+        : await verify({ data: { initData, orderId: id } });
       if (result.paid) {
         // Ticket orders need one extra step: the on-chain RPC still grants
         // legacy attempts, so convert them into state.tickets server-side.
-        const order = orders.data?.find((o) => o.id === id);
         if (order && (order.product === 'box' || order.product === 'tickets')) {
           try {
             const granted = await grantTickets({ data: { initData, orderId: id } });
@@ -114,7 +118,7 @@ function ShopPage() {
       {!initData ? <p className="text-sm text-muted-foreground">Telegram account not connected.</p> : orders.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading purchases…</p> : orders.isError ? <p role="alert" className="text-sm text-destructive">Could not load purchases.</p> : !orders.data?.length ? <p className="text-sm text-muted-foreground">No purchases yet.</p> : (
         <div className="flint-card flint-receipt">
           {orders.data.map(order => <div key={order.id} className="flint-receipt-row">
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{SHOP_PRODUCTS.find(p => p.id === order.product)?.name ?? 'Purchase'}</p><p className="mt-0.5 text-xs text-muted-foreground">{order.ton_nano / 1e9} TON</p><p className={`mt-1 flex items-center gap-1 text-xs ${order.status === 'paid' ? 'text-success' : 'text-muted-foreground'}`}>{order.status === 'paid' ? <BadgeCheck className="size-3" /> : <Hourglass className="size-3" />}{order.status === 'paid' ? 'Delivered' : order.status === 'pending' ? 'Awaiting payment confirmation' : order.status}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{SHOP_PRODUCTS.find(p => p.id === order.product)?.name ?? LUCK_PRODUCTS.find(p => p.id === order.product)?.name ?? 'Purchase'}</p><p className="mt-0.5 text-xs text-muted-foreground">{order.ton_nano / 1e9} TON</p><p className={`mt-1 flex items-center gap-1 text-xs ${order.status === 'paid' ? 'text-success' : 'text-muted-foreground'}`}>{order.status === 'paid' ? <BadgeCheck className="size-3" /> : <Hourglass className="size-3" />}{order.status === 'paid' ? 'Delivered' : order.status === 'pending' ? 'Awaiting payment confirmation' : order.status}</p></div>
             {order.status === 'pending' && <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => check(order.id)}><RotateCw className={busy === order.id ? 'animate-spin' : ''} />Check</Button>}
           </div>)}
         </div>

@@ -16,7 +16,7 @@ import goldBox from '@/assets/boxes/box-gold.webp';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
-    { title: 'Ducky — Mining Overview' }, { name: 'description', content: 'Your Ducky account: FLNT mining, tickets, luck boxes, collectible ducks, tasks and TON purchases.' },
+    { title: 'Ducky — Mining Overview' }, { name: 'description', content: 'Your Ducky account: FLNT mining, tickets, luck boxes, collectible tigers, tasks and TON purchases.' },
     { property: 'og:title', content: 'Ducky — Mining Overview' }, { property: 'og:description', content: 'Your mining balance, active session and next Ducky challenge in one place.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery), component: HomePage,
@@ -39,7 +39,7 @@ function HomePage() {
   const openTasks = TASKS.filter((t) => !state.completedTasks.includes(t.id)).length;
 
   return <FlintShell>
-    {/* Poster hero: FLINT the duck inside the session ring, balance as the headline. */}
+    {/* Poster hero: FLINT the tiger inside the session ring, balance as the headline. */}
     <section className="flint-poster flint-hero" data-flint-enter>
       <div className="flint-hero-top">
         <div>
@@ -77,7 +77,7 @@ function HomePage() {
     <div className="mt-4 grid grid-cols-3 gap-2" data-flint-enter>
       <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">PER 2 HOURS</p><p className="mt-1 font-display text-2xl">{reward} <span className="text-sm text-primary">FLNT</span></p></div>
       <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">TODAY / LIMIT</p><p className="mt-1 font-display text-2xl">{minedToday} / {dailyCap}</p></div>
-      <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">YOUR DUCKS</p><p className="mt-1 font-display text-2xl">{state.serverPurchases.length} / 9</p></div>
+      <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">YOUR TIGERS</p><p className="mt-1 font-display text-2xl">{state.serverPurchases.length} / 9</p></div>
     </div>
 
     {/* Tonight's drops — luck boxes + the collection. */}
@@ -102,10 +102,10 @@ function HomePage() {
           </Link>
         ))}
         <Link to="/servers" className="flint-strip-card">
-          <img src={serverImages[0]?.url} alt="Duck NFT collectible" />
+          <img src={serverImages[0]?.url} alt="Tiger NFT collectible" />
           <div className="flint-strip-body">
             <h3>The Collection</h3>
-            <p className="mt-1 text-xs text-muted-foreground">9 ducks · boost your mining</p>
+            <p className="mt-1 text-xs text-muted-foreground">9 tigers · boost your mining</p>
             <span className="mt-3 inline-block"><Chip tone="gold">Collect</Chip></span>
           </div>
         </Link>

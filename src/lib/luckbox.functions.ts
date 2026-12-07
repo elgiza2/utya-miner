@@ -12,9 +12,17 @@ export const claimDailyTicket = createServerFn({ method: "POST" })
   });
 
 export const openLuckBox = createServerFn({ method: "POST" })
-  .inputValidator(identity.extend({ box: z.enum(["bronze", "silver", "gold"]) }))
+  .inputValidator(identity.extend({ box: z.enum(["wooden", "bronze", "silver", "gold", "diamond", "mythic"]) }))
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
     const { openLuckBoxServer } = await import("./luckbox.server");
     return openLuckBoxServer(data.initData, data.box);
+  });
+
+export const spinLuckWheel = createServerFn({ method: "POST" })
+  .inputValidator(identity.extend({ payment: z.enum(["free", "tickets", "ton"]) }))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { spinLuckWheelServer } = await import("./luckbox.server");
+    return spinLuckWheelServer(data.initData, data.payment);
   });

@@ -55,12 +55,12 @@ export const accountAgeRewardUsd = (years: number): number => {
 };
 export const SERVER_REWARD_PER_TON = 0.5;
 const NFTS: readonly [string, string, number][] = [
-  ["Royal Duck", "Common", 1], ["Cool Duck", "Common", 3], ["DJ Duck", "Uncommon", 5],
-  ["Astro Duck", "Uncommon", 8], ["Blossom Duck", "Rare", 12], ["Pirate Duck", "Rare", 18],
-  ["Wizard Duck", "Epic", 25], ["Cyber Duck", "Epic", 35], ["Prism Duck", "Legendary", 50],
+  ["Royal Tiger", "Common", 1], ["Cool Tiger", "Common", 3], ["DJ Tiger", "Uncommon", 5],
+  ["Astro Tiger", "Uncommon", 8], ["Blossom Tiger", "Rare", 12], ["Pirate Tiger", "Rare", 18],
+  ["Wizard Tiger", "Epic", 25], ["Cyber Tiger", "Epic", 35], ["Prism Tiger", "Legendary", 50],
 ];
 export const SERVER_COUNT = NFTS.length;
-/** The 9 Duck NFTs. Ids keep the old `server-N` form so earlier purchases still count. */
+/** The 9 Tiger NFTs. Ids keep the old `server-N` form so earlier purchases still count. */
 export const SERVERS = NFTS.map(([name, rarity, priceTon], index) => ({
   id: `server-${index + 1}`,
   name,
@@ -97,7 +97,14 @@ export interface MiningState {
   boxesOpenedToday: number;
   boxesDay: string; // YYYY-MM-DD the boxesOpenedToday/boxesEarnedToday counters belong to
   boxesEarnedToday: number;
-  shopTicketsGranted: string[]; // order ids already converted to tickets
+  gramEarnedToday: number; // GRAM won from luck boxes/spins today (capped)
+  gramDay: string; // YYYY-MM-DD the gramEarnedToday counter belongs to
+  spinsToday: number; // lucky spins done today
+  spinsDay: string; // YYYY-MM-DD the spinsToday counter belongs to
+  spinFreeDay: string; // YYYY-MM-DD the free daily spin was claimed ("" = never)
+  paidSpins: number; // spin credits bought with TON
+  paidBoxes: Partial<Record<"diamond" | "mythic", number>>; // TON box credits by tier
+  shopTicketsGranted: string[]; // order ids already converted to tickets/luck credits
   serverPurchases: ServerPurchase[]; // Local wallet submissions, NOT chain-verified payout entitlements.
 }
 
@@ -122,6 +129,13 @@ export const initialMiningState = (now = Date.now()): MiningState => ({
   boxesOpenedToday: 0,
   boxesDay: dayKey(now),
   boxesEarnedToday: 0,
+  gramEarnedToday: 0,
+  gramDay: dayKey(now),
+  spinsToday: 0,
+  spinsDay: dayKey(now),
+  spinFreeDay: "",
+  paidSpins: 0,
+  paidBoxes: {},
   shopTicketsGranted: [],
   serverPurchases: [],
 });
@@ -251,8 +265,10 @@ export const checkWithdrawal = (input: {
 
 // Tickets & luck boxes. Box FLNT rewards are capped per UTC day.
 export const BOX_DAILY_CAP = 20;
+/** GRAM won from luck boxes/spins is capped per UTC day (in-app balance only). */
+export const GRAM_DAILY_CAP = 2;
 
-/** One free ticket per day. A new day also resets the box counters. */
+/** One free ticket per day. A new day also resets the box/gram/spin counters. */
 export const grantDailyTicket = (state: MiningState, now = Date.now()): MiningState => {
   const today = dayKey(now);
   if (state.ticketsDay === today) return state;
@@ -263,12 +279,77 @@ export const grantDailyTicket = (state: MiningState, now = Date.now()): MiningSt
     boxesOpenedToday: 0,
     boxesEarnedToday: 0,
     boxesDay: today,
+    gramEarnedToday: 0,
+    gramDay: today,
+    spinsToday: 0,
+    spinsDay: today,
   };
 };
 
 /** Spend one ticket to open a luck box. Returns state unchanged when there are none. */
 export const spendTicket = (state: MiningState): MiningState =>
-  state.tickets > 0 ? { ...state, tickets: state.tickets - 1 } : state;
+  spendTickets(state, 1);
+
+/** Spend `count` tickets. Returns state unchanged when there are not enough. */
+export const spendTickets = (state: MiningState, count: number): MiningState =>
+  state.tickets >= count ? { ...state, tickets: state.tickets - count } : state;
+
+/** Credit a GRAM luck reward, up to the daily GRAM cap. In-app balance only. */
+export const creditGramReward = (state: MiningState, amount: number, now = Date.now()): MiningState => {
+  const sameDay = (state.gramDay ?? state.boxesDay) === dayKey(now);
+  const earned = sameDay ? (state.gramEarnedToday ?? 0) : 0;
+  const reward = Math.min(amount, Math.max(0, GRAM_DAILY_CAP - earned));
+  if (reward <= 0) return state;
+  return {
+    ...state,
+    gram: round(state.gram + reward),
+    gramEarnedToday: round(earned + reward),
+    gramDay: dayKey(now),
+  };
+};
+
+/** TON box credits: how many paid opens of a TON tier the player owns. */
+export const paidBoxCount = (state: MiningState, tier: "diamond" | "mythic"): number =>
+  state.paidBoxes?.[tier] ?? 0;
+
+/** Grant one paid open of a TON box tier (after verified TON payment). */
+export const grantPaidBox = (state: MiningState, tier: "diamond" | "mythic"): MiningState => ({
+  ...state,
+  paidBoxes: { ...(state.paidBoxes ?? {}), [tier]: paidBoxCount(state, tier) + 1 },
+});
+
+/** Spend one paid open of a TON box tier. Unchanged when there are none. */
+export const spendPaidBox = (state: MiningState, tier: "diamond" | "mythic"): MiningState =>
+  paidBoxCount(state, tier) > 0
+    ? { ...state, paidBoxes: { ...(state.paidBoxes ?? {}), [tier]: paidBoxCount(state, tier) - 1 } }
+    : state;
+
+/** Grant spin credits bought with TON. */
+export const grantPaidSpins = (state: MiningState, count: number): MiningState => ({
+  ...state,
+  paidSpins: (state.paidSpins ?? 0) + count,
+});
+
+/** Spend one paid spin credit. Unchanged when there are none. */
+export const spendPaidSpin = (state: MiningState): MiningState =>
+  (state.paidSpins ?? 0) > 0 ? { ...state, paidSpins: (state.paidSpins ?? 0) - 1 } : state;
+
+/** One free spin per day. Returns state unchanged when already claimed today. */
+export const claimFreeSpin = (state: MiningState, now = Date.now()): MiningState => {
+  const today = dayKey(now);
+  if ((state.spinFreeDay ?? "") === today) return state;
+  return { ...state, spinFreeDay: today };
+};
+
+/** Count one lucky spin, resetting the counter on a new day. */
+export const recordSpin = (state: MiningState, now = Date.now()): MiningState => {
+  const sameDay = (state.spinsDay ?? state.boxesDay) === dayKey(now);
+  return {
+    ...state,
+    spinsToday: (sameDay ? (state.spinsToday ?? 0) : 0) + 1,
+    spinsDay: dayKey(now),
+  };
+};
 
 /** Credit a box reward in FLNT, up to the daily cap. Mirrors creditGameScore. */
 export const creditBoxReward = (state: MiningState, amount: number, now = Date.now()): MiningState => {

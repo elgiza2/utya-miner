@@ -50,8 +50,8 @@ export const dailyPosts = [
   },
   {
     image: serverImages[0]?.url ?? heroArt,
-    title: "Royal Duck is waiting",
-    body: `Collect Duck NFTs to boost every mining session.`,
+    title: "Royal Tiger is waiting",
+    body: `Collect Tiger NFTs to boost every mining session.`,
   },
   {
     image: serverImages[2]?.url ?? heroArt,
@@ -76,7 +76,7 @@ export const dailyPosts = [
   {
     image: serverImages[8]?.url ?? heroArt,
     title: "Weekend shine",
-    body: `Rare Prism Duck is in the collection. Open the app and take a look.`,
+    body: `Rare Prism Tiger is in the collection. Open the app and take a look.`,
   },
 ];
 
@@ -101,7 +101,7 @@ export const buildStartMessage = (
   const lines = [
     `<b>Hey${name}, welcome to Ducky.</b>`,
     "",
-    `Mine ${COIN_SYMBOL} every 2 hours, play quick games and collect duck NFTs that boost your rewards.`,
+    `Mine ${COIN_SYMBOL} every 2 hours, play quick games and collect tiger NFTs that boost your rewards.`,
     "",
     "Tap <b>Open the app</b> to start your first session.",
   ];
@@ -133,6 +133,6 @@ export const buildHintMessage = (): { text: string; keyboard: BotKeyboard } => (
 
 export const firstPost = () => ({
   photo: new URL(heroArt, MINI_APP_URL).href,
-  caption: `<b>Utya is here.</b>\n\nA new home for UTYA ducks.\n\n<b>Mine ${COIN_SYMBOL}</b>\nStart a fresh mining session.\n\n<b>Open luck boxes</b>\nTickets, luck boxes and nine Duck NFTs.\n\n<b>Welcome to the community.</b>`,
+  caption: `<b>Utya is here.</b>\n\nA new home for UTYA tigers.\n\n<b>Mine ${COIN_SYMBOL}</b>\nStart a fresh mining session.\n\n<b>Open luck boxes</b>\nTickets, luck boxes and nine Tiger NFTs.\n\n<b>Welcome to the community.</b>`,
   keyboard: [[{ text: "Open Utya", url: APP_LINK }]] as BotKeyboard,
 });
