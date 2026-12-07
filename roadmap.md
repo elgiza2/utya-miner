@@ -1,5 +1,10 @@
 # Roadmap
 
+- [ ] Refresh all screens with a modern mobile-first visual system.
+- [ ] Replace Flight and 2048 with Drop Rush and Memory Match, retaining verified rewards.
+- [ ] Add Stars purchases for extra attempts, timed upgrades and disclosed reward boxes.
+- [ ] Verify games and purchases; activate store prices after owner approval.
+
 - [x] Rebrand to UTYA Miner (coin UTYA) with duck NFT character and new artwork
 - [x] Apply AXON-style design (black, monospace, lavender accent, particle cloud)
 - [x] Require buying an NFT after paying the verification fee
