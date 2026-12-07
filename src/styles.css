@@ -684,3 +684,87 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .luck-wheel-hub { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 4px solid var(--poster-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); z-index: 2; }
 .luck-wheel-hub img { width: 100%; height: 100%; object-fit: cover; }
 @media (prefers-reduced-motion: reduce) { .luck-wheel { transition: none; } }
+
+/* ================= Luck page v7 + Store v7 =================
+   Full rebuild: vault grid instead of the swipe strip, a real SVG wheel
+   with a bulb rim and tiger hub, rarity cards instead of bar rows, and a
+   shop with a featured mystery pack + 2-column pack grid. Mechanics
+   (costs, odds, caps, server rolls, TON flows) are untouched. */
+.luck7-hero { padding: 22px 22px 20px; }
+.luck7-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.luck7-hero-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 30%; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.luck7-hero-art { position: relative; margin-top: 16px; border-radius: 18px; overflow: hidden; }
+.luck7-hero-art img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center 25%; }
+.luck7-hero-stamp { position: absolute; left: 12px; bottom: 12px; background: var(--poster-yellow); color: var(--poster-ink); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.luck7-wallet { display: flex; align-items: center; gap: 14px; margin-top: 18px; background: var(--poster-ink); border-radius: 20px; padding: 14px 16px; }
+.luck7-wallet-ticket { width: 52px; height: 52px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+.luck7-wallet-num { font-family: var(--font-display); font-size: 52px; line-height: .9; color: var(--poster-cream); }
+.luck7-caps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.luck7-caps > p { grid-column: 1 / -1; }
+.luck7-cap-track { height: 10px; border-radius: 999px; background: color-mix(in oklab, var(--poster-cream) 22%, transparent); overflow: hidden; }
+.luck7-cap-fill { height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.luck7-stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+.luck7-ticket-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); padding: 7px 12px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.luck7-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.luck7-box { border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.luck7-box-ton { background: var(--poster-ink); color: var(--poster-cream); border-color: color-mix(in oklab, var(--poster-yellow) 45%, transparent); }
+.luck7-box-ton .text-muted-foreground { color: color-mix(in oklab, var(--poster-cream) 68%, transparent); }
+.luck7-box-ton h3 { color: var(--poster-cream); }
+.luck7-box-featured { grid-column: 1 / -1; }
+.luck7-box-featured .luck7-box-art img { aspect-ratio: 16/9; object-position: center 30%; }
+.luck7-box-art { position: relative; }
+.luck7-box-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.luck7-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 5px 9px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.luck7-cost { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: color-mix(in oklab, var(--poster-ink) 78%, transparent); color: var(--poster-cream); padding: 5px 9px; font-size: 11px; font-weight: 800; }
+.luck7-box-body { padding: 14px 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.luck7-box-body .mt-3 { margin-top: auto; padding-top: 12px; }
+.luck7-max { font-family: var(--font-display); font-size: 30px; line-height: 1.05; color: var(--poster-yellow); margin-top: 8px; }
+.luck7-odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.luck7-odds-card { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px 12px; }
+.luck7-odds-bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.luck7-odds-num { font-family: var(--font-display); font-size: 34px; line-height: 1.05; margin-top: 8px; }
+.luck7-reveal-art { border-radius: 20px; overflow: hidden; }
+.luck7-reveal-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.luck7-reveal-prize { margin-top: 16px; display: flex; justify-content: center; }
+.luck7-reveal-amount { font-family: var(--font-display); font-size: 56px; line-height: 1; color: var(--primary); }
+
+/* Lucky spin wheel v7 — dark stage, SVG wedges, bulb rim, tiger hub. */
+.wheel7-stage { margin-top: 24px; background: var(--poster-ink); color: var(--poster-cream); border-radius: 24px; padding: 20px; }
+.wheel7-stage .flint-kicker { color: var(--poster-cream); }
+.wheel7-wrap { position: relative; display: flex; justify-content: center; margin-top: 22px; }
+.wheel7-pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.wheel7-pointer-tip { display: block; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--poster-yellow); }
+.wheel7-rim { position: relative; width: 300px; height: 300px; border-radius: 50%; border: 6px solid var(--poster-yellow); background: var(--poster-ink); box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 0 0 4px #1c1917; margin-top: 16px; }
+.wheel7-bulb { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--poster-yellow); box-shadow: 0 0 8px 2px rgba(250, 204, 21, .8); animation: wheel7-bulb 1.2s ease-in-out infinite alternate; z-index: 2; }
+@keyframes wheel7-bulb { from { opacity: .3; } to { opacity: 1; } }
+.wheel7-rotor { position: absolute; inset: 4px; border-radius: 50%; overflow: hidden; transition: transform 3.4s cubic-bezier(.12, .8, .24, 1); }
+.wheel7-rotor svg { display: block; width: 100%; height: 100%; }
+.wheel7-seg-win { filter: brightness(1.3) drop-shadow(0 0 8px rgba(250, 204, 21, .95)); }
+.wheel7-hub { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 4px solid var(--poster-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); z-index: 2; }
+.wheel7-hub img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+@media (prefers-reduced-motion: reduce) { .wheel7-rotor { transition: none; } .wheel7-bulb { animation: none !important; } }
+
+/* Store v7 — poster hero, featured mystery pack, 2-column pack grid. */
+.shop7-hero { padding: 22px 22px 20px; }
+.shop7-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.shop7-hero-ticket { width: 56px; height: 56px; object-fit: cover; border-radius: 14px; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.shop7-hero-art { position: relative; margin-top: 16px; border-radius: 18px; overflow: hidden; }
+.shop7-hero-art img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center 25%; }
+.shop7-hero-stamp { position: absolute; left: 12px; bottom: 12px; background: var(--poster-yellow); color: var(--poster-ink); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.shop7-featured { margin-top: 16px; border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.shop7-featured-art img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.shop7-featured-body { padding: 16px 16px 18px; display: flex; flex-direction: column; flex: 1; }
+.shop7-stamp { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 5px 9px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.shop7-stamp-on { background: var(--success); color: var(--poster-ink); }
+.shop7-price { font-family: var(--font-display); font-size: 44px; line-height: 1; }
+.shop7-price-sm { font-family: var(--font-display); font-size: 32px; line-height: 1; }
+.shop7-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.shop7-pack { border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.shop7-pack-dark { background: var(--poster-ink); color: var(--poster-cream); border-color: color-mix(in oklab, var(--poster-yellow) 45%, transparent); }
+.shop7-pack-dark .text-muted-foreground { color: color-mix(in oklab, var(--poster-cream) 68%, transparent); }
+.shop7-pack-dark h2 { color: var(--poster-cream); }
+.shop7-pack-art { position: relative; }
+.shop7-pack-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.shop7-pack-art .shop7-stamp { position: absolute; left: 10px; top: 10px; }
+.shop7-pack-body { padding: 14px 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.shop7-pack-body .mb-3 { margin-top: auto; }

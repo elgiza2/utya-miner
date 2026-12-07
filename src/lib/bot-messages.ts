@@ -45,7 +45,7 @@ const escapeHtml = (value: string) =>
 export const dailyPosts = [
   {
     image: heroArt,
-    title: "Good morning, Utya!",
+    title: "Good morning, Ducky!",
     body: `A new day to mine ${COIN_SYMBOL}. Start your 2-hour session and keep your streak going.`,
   },
   {
@@ -60,7 +60,7 @@ export const dailyPosts = [
   },
   {
     image: serverImages[3]?.url ?? heroArt,
-    title: "To the moon, Utya",
+    title: "To the moon, Ducky",
     body: `New tasks are live. Finish them today for extra ${COIN_SYMBOL}.`,
   },
   {
@@ -85,7 +85,7 @@ export const postForDay = (date: Date) => {
   if (!post) throw new Error("Daily post is missing.");
   return {
     photo: new URL(post.image, MINI_APP_URL).href,
-    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Utya · ${COIN_SYMBOL}</b>`,
+    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Ducky · ${COIN_SYMBOL}</b>`,
     keyboard: [[{ text: "Open the app", url: APP_LINK }]] as BotKeyboard,
   };
 };
@@ -127,12 +127,12 @@ export const buildStartMessage = (
 
 /** Shown when someone writes anything other than /start. */
 export const buildHintMessage = (): { text: string; keyboard: BotKeyboard } => ({
-  text: `Send <b>/start</b> to open Utya, or tap the button below.`,
+  text: `Send <b>/start</b> to open Ducky, or tap the button below.`,
   keyboard: [[{ text: "Open the app", style: "success", url: APP_LINK }]],
 });
 
 export const firstPost = () => ({
   photo: new URL(heroArt, MINI_APP_URL).href,
-  caption: `<b>Utya is here.</b>\n\nA new home for UTYA tigers.\n\n<b>Mine ${COIN_SYMBOL}</b>\nStart a fresh mining session.\n\n<b>Open luck boxes</b>\nTickets, luck boxes and nine Tiger NFTs.\n\n<b>Welcome to the community.</b>`,
-  keyboard: [[{ text: "Open Utya", url: APP_LINK }]] as BotKeyboard,
+  caption: `<b>Ducky is here.</b>\n\nA new home for Ducky tigers.\n\n<b>Mine ${COIN_SYMBOL}</b>\nStart a fresh mining session.\n\n<b>Open luck boxes</b>\nTickets, luck boxes and nine Tiger NFTs.\n\n<b>Welcome to the community.</b>`,
+  keyboard: [[{ text: "Open Ducky", url: APP_LINK }]] as BotKeyboard,
 });

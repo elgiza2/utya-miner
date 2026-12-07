@@ -47,13 +47,36 @@ import boxGold from '@/assets/boxes/box-gold.webp';
 import boxDiamond from '@/assets/boxes/box-diamond.webp';
 import boxMythic from '@/assets/boxes/box-mythic.webp';
 import ticketArt from '@/assets/ticket.webp';
+import tigerFace from '@/assets/tigers/tiger-face.webp';
 
 const BOX_ART: Record<BoxTier, string> = { wooden: boxWooden, bronze: boxBronze, silver: boxSilver, gold: boxGold, diamond: boxDiamond, mythic: boxMythic };
 
 const TON_BOX_PRODUCT: Record<string, LuckProductId> = { diamond: 'diamond-box', mythic: 'mythic-box' };
 
-/** Wheel segment colours, in segment order. */
-const WHEEL_COLORS = ['#facc15', '#e11d48', '#faf3e3', '#1c1917', '#f59e0b', '#0ea5e9', '#facc15', '#a855f7'];
+/** Wheel segment colours, in SPIN_SEGMENTS order. */
+const WHEEL_SEG_STYLE: { bg: string; fg: string }[] = [
+  { bg: '#facc15', fg: '#1c1917' }, // 1 FLNT
+  { bg: '#f59e0b', fg: '#1c1917' }, // 3 FLNT
+  { bg: '#e11d48', fg: '#ffffff' }, // 5 FLNT
+  { bg: '#7c3aed', fg: '#ffffff' }, // 10 FLNT
+  { bg: '#10b981', fg: '#ffffff' }, // 0.05 GRAM
+  { bg: '#059669', fg: '#ffffff' }, // 0.1 GRAM
+  { bg: '#0ea5e9', fg: '#ffffff' }, // 2 Tickets
+  { bg: '#34d399', fg: '#1c1917' }, // 0.5 GRAM
+];
+
+/** Wheel geometry: 320 viewBox, 8 wedges of 45°, 0° = top, clockwise. */
+const WHEEL_CX = 160, WHEEL_CY = 160, WHEEL_R = 150, WHEEL_LABEL_R = 102;
+const wheelPoint = (deg: number, r: number): [number, number] => {
+  const a = (deg * Math.PI) / 180;
+  return [WHEEL_CX + r * Math.sin(a), WHEEL_CY - r * Math.cos(a)];
+};
+/** Wedge i spans [i*45-22.5, i*45+22.5] so its centre sits at i*45 — the label angle. */
+const wedgePath = (i: number): string => {
+  const [x0, y0] = wheelPoint(i * 45 - 22.5, WHEEL_R);
+  const [x1, y1] = wheelPoint(i * 45 + 22.5, WHEEL_R);
+  return `M ${WHEEL_CX} ${WHEEL_CY} L ${x0.toFixed(2)} ${y0.toFixed(2)} A ${WHEEL_R} ${WHEEL_R} 0 0 1 ${x1.toFixed(2)} ${y1.toFixed(2)} Z`;
+};
 
 type Reveal = {
   kind: 'box' | 'spin';
@@ -88,6 +111,7 @@ function GamesPage() {
   const [buying, setBuying] = useState<string | null>(null);
   const [spinning, setSpinning] = useState(false);
   const [wheelDeg, setWheelDeg] = useState(0);
+  const [landedSegment, setLandedSegment] = useState<number | null>(null);
   const [reveal, setReveal] = useState<Reveal | null>(null);
 
   const refreshMining = () => client.invalidateQueries({ queryKey: ['lumi-mining'] });
@@ -163,16 +187,18 @@ function GamesPage() {
       if (!ok) return;
     }
     setSpinning(true);
+    setLandedSegment(null);
     try {
       const result = await spin({ data: { initData, payment } });
       client.setQueryData(['lumi-mining'], result.state);
-      // Spin the wheel to the winning segment, then reveal.
-      const target = 360 * 5 + (360 - (result.segment * 45 + 22.5));
+      // Spin the wheel so the winning segment's centre lands under the pointer.
+      const target = 360 * 5 + (360 - result.segment * 45);
       setWheelDeg((deg) => deg - (deg % 360) + target);
       window.setTimeout(() => {
+        setLandedSegment(result.segment);
         setReveal({ kind: 'spin', currency: result.currency, amount: result.amount, ticketsLeft: result.state.tickets, label: result.label });
         setSpinning(false);
-      }, 3200);
+      }, 3400);
     } catch (error) {
       setSpinning(false);
       toast.error(error instanceof Error ? error.message : 'Could not spin the wheel.');
@@ -180,24 +206,26 @@ function GamesPage() {
   };
 
   return <FlintShell>
-    {/* ===== HERO — the luck stage: tiger, giant ticket balance, daily progress ===== */}
-    <section className="flint-poster flint-hero" data-flint-enter>
-      <div className="flint-hero-top">
+    {/* ===== HERO v7 — poster stage: headline, tiger art, ticket wallet, daily caps ===== */}
+    <section className="flint-poster luck7-hero" data-flint-enter>
+      <div className="luck7-hero-top">
         <div>
-          <FlintKicker>DUCKY / LUCK BOXES — VOL. 04</FlintKicker>
-          <FlintTitle className="mt-2 text-5xl">OPEN THE<br />BOX.<br />WIN FLNT.</FlintTitle>
-          <p className="mt-2 max-w-xs text-sm opacity-85">One free ticket a day. Six boxes. A lucky wheel. Real FLNT and GRAM inside — up to {BOX_DAILY_CAP} FLNT and {GRAM_DAILY_CAP} GRAM a day.</p>
+          <FlintKicker>DUCKY / LUCK — VOL. 07</FlintKicker>
+          <FlintTitle className="mt-2 text-5xl">FEEL<br />LUCKY?</FlintTitle>
+          <p className="mt-2 max-w-xs text-sm opacity-85">Six vaults. One wheel. FLNT and GRAM inside — up to {BOX_DAILY_CAP} FLNT and {GRAM_DAILY_CAP} GRAM every day.</p>
         </div>
-        <img src={FLINT_CHARACTERS.hero.url} alt="" className="luck-hero-avatar" />
-      </div>
-      <div className="mt-4">
-        <img src={FLINT_CHARACTERS.hero.url} alt={FLINT_CHARACTERS.hero.alt} className="luck-hero-img flint-float" />
+        <img src={tigerFace} alt="Tiger" className="luck7-hero-avatar" />
       </div>
 
-      <div className="luck-balance">
-        <img src={ticketArt} alt="Ticket" className="luck-balance-ticket" />
+      <div className="luck7-hero-art">
+        <img src={FLINT_CHARACTERS.hero.url} alt={FLINT_CHARACTERS.hero.alt} className="flint-float" />
+        <span className="luck7-hero-stamp">UP TO 500 FLNT</span>
+      </div>
+
+      <div className="luck7-wallet">
+        <img src={ticketArt} alt="Ticket" className="luck7-wallet-ticket" />
         <div className="min-w-0 flex-1">
-          <p className="luck-balance-num">{state.tickets}</p>
+          <p className="luck7-wallet-num">{state.tickets}</p>
           <p className="text-[10px] font-bold tracking-[0.3em] opacity-80">TICKET{state.tickets === 1 ? '' : 'S'} IN HAND</p>
         </div>
         <div className="w-40 shrink-0">
@@ -208,32 +236,40 @@ function GamesPage() {
         </div>
       </div>
 
-      <div className="luck-progress">
-        <div className="flex items-baseline justify-between text-[11px] font-bold tracking-wide">
-          <span className="flex items-center gap-1.5"><History className="size-4" />TODAY&rsquo;S LUCK</span>
-          <span>{earnedToday.toFixed(2)} / {BOX_DAILY_CAP} FLNT · {gramEarnedToday.toFixed(2)} / {GRAM_DAILY_CAP} GRAM · {openedToday} box{openedToday === 1 ? '' : 'es'} opened</span>
+      <div className="luck7-caps">
+        <div className="luck7-cap">
+          <div className="flex items-baseline justify-between text-[11px] font-bold tracking-wide">
+            <span className="flex items-center gap-1.5"><img src={FLINT_COIN.url} alt="" className="size-4 rounded-full object-cover" />FLNT TODAY</span>
+            <span>{earnedToday.toFixed(0)} / {BOX_DAILY_CAP}</span>
+          </div>
+          <div className="luck7-cap-track mt-1.5">
+            <div className="luck7-cap-fill" style={{ width: `${Math.max(earnedRatio * 100, earnedToday > 0 ? 4 : 0)}%`, background: 'var(--poster-yellow)' }} />
+          </div>
         </div>
-        <div className="luck-progress-track mt-2">
-          <div className="luck-progress-fill" style={{ width: `${Math.max(earnedRatio * 100, earnedToday > 0 ? 4 : 0)}%` }} />
+        <div className="luck7-cap">
+          <div className="flex items-baseline justify-between text-[11px] font-bold tracking-wide">
+            <span className="flex items-center gap-1.5"><GramIcon className="size-4" />GRAM TODAY</span>
+            <span>{gramEarnedToday.toFixed(2)} / {GRAM_DAILY_CAP}</span>
+          </div>
+          <div className="luck7-cap-track mt-1.5">
+            <div className="luck7-cap-fill" style={{ width: `${Math.max(gramRatio * 100, gramEarnedToday > 0 ? 4 : 0)}%`, background: 'var(--success)' }} />
+          </div>
         </div>
-        <div className="luck-progress-track mt-1.5">
-          <div className="luck-progress-fill" style={{ width: `${Math.max(gramRatio * 100, gramEarnedToday > 0 ? 4 : 0)}%`, background: 'var(--success)' }} />
-        </div>
-        <p className="mt-2 text-[11px] opacity-80">{claimedToday ? 'Daily ticket claimed — come back tomorrow for another.' : 'Claim your free daily ticket above. Caps reset every day.'}</p>
+        <p className="mt-2 flex items-center gap-1.5 text-[11px] opacity-80"><History className="size-3.5" />{openedToday} box{openedToday === 1 ? '' : 'es'} opened · {spinsToday} spin{spinsToday === 1 ? '' : 's'} today · caps reset daily.</p>
       </div>
       {!signed && <p className="mt-3 flex items-center gap-2 text-xs opacity-90"><img src={FLINT_CHARACTERS.penguin.url} alt="" className="size-8 rounded-full object-cover" />Open Ducky from Telegram to claim tickets and open boxes.</p>}
     </section>
 
-    {/* ===== THE BOXES — swipeable showcase, one big poster card per tier ===== */}
-    <div className="luck-stage-head" data-flint-enter>
+    {/* ===== THE VAULTS — 2-column grid, one vault per tier ===== */}
+    <div className="luck7-stage-head" data-flint-enter>
       <div>
-        <FlintKicker>Pick a box</FlintKicker>
-        <h2 className="font-display mt-1 text-3xl">SIX BOXES.<br />ONE WINNER — YOU.</h2>
+        <FlintKicker>Pick a vault</FlintKicker>
+        <h2 className="font-display mt-1 text-3xl">SIX VAULTS.<br />ONE WINNER — YOU.</h2>
       </div>
-      <span className="shrink-0 text-xs font-bold text-muted-foreground">Swipe →</span>
+      <span className="luck7-ticket-pill"><Ticket className="size-3.5" />{state.tickets} tickets</span>
     </div>
 
-    <div className="luck-strip" data-flint-enter>
+    <div className="luck7-grid" data-flint-enter>
       {BOX_TIERS.map((info) => {
         const tonBox = isTonBox(info.tier);
         const cost = boxCost(info.tier);
@@ -245,33 +281,27 @@ function GamesPage() {
         const maxGram = info.gramRanges.Legendary[1];
         const buyingThis = buying === TON_BOX_PRODUCT[info.tier];
         return (
-          <article key={info.tier} className="luck-box">
-            <div className={`luck-box-media ${shaking ? 'luck-shake luck-glow' : ''}`}>
+          <article key={info.tier} className={`luck7-box ${tonBox ? 'luck7-box-ton' : ''} ${info.tier === 'mythic' ? 'luck7-box-featured' : ''}`}>
+            <div className={`luck7-box-art ${shaking ? 'luck-shake luck-glow' : ''}`}>
               <img src={BOX_ART[info.tier]} alt={`${info.name} art`} />
-              {info.tier === 'gold' && <span className="luck-box-best"><Crown className="size-3.5" />BEST VALUE</span>}
-              {info.tier === 'mythic' && <span className="luck-box-best"><Crown className="size-3.5" />TOP PRIZE</span>}
-              <span className="luck-box-cost">
+              {info.tier === 'gold' && <span className="luck7-tag"><Crown className="size-3.5" />BEST VALUE</span>}
+              {info.tier === 'mythic' && <span className="luck7-tag"><Crown className="size-3.5" />TOP PRIZE</span>}
+              {info.tier === 'diamond' && <span className="luck7-tag"><Zap className="size-3.5" />TON ONLY</span>}
+              <span className="luck7-cost">
                 {tonBox ? <><Zap className="size-4" />{ton} TON</> : <><Ticket className="size-4" />{cost} ticket{cost === 1 ? '' : 's'}</>}
               </span>
             </div>
-            <div className="luck-box-body">
-              <h3 className="font-display text-3xl">{info.name}</h3>
-              <p className="mt-1 text-sm text-muted-foreground">{info.tagline}</p>
-              <p className="mt-3 text-[10px] font-bold tracking-[0.3em] text-muted-foreground">UP TO</p>
-              <p className="luck-max"><img src={FLINT_COIN.url} alt="" className="mr-1 inline-block size-6 rounded-full object-cover align-[-4px]" />{maxPrize} <span className="text-xl">FLNT</span></p>
-              <p className="mt-1 text-xs text-muted-foreground">or up to {maxGram} GRAM — 70% FLNT / 30% GRAM</p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                FLNT {info.ranges.Common[0]}–{info.ranges.Common[1]} · {info.ranges.Rare[0]}–{info.ranges.Rare[1]} · {info.ranges.Epic[0]}–{info.ranges.Epic[1]} · {info.ranges.Legendary[0]}–{info.ranges.Legendary[1]}
-              </p>
-              <p className="mt-1 text-xs text-muted-foreground">
-                GRAM {info.gramRanges.Common[0]}–{info.gramRanges.Common[1]} · {info.gramRanges.Rare[0]}–{info.gramRanges.Rare[1]} · {info.gramRanges.Epic[0]}–{info.gramRanges.Epic[1]} · {info.gramRanges.Legendary[0]}–{info.gramRanges.Legendary[1]}
-              </p>
-              {tonBox && credits > 0 && <p className="mt-2 text-xs font-bold text-accent">{credits} paid open{credits === 1 ? '' : 's'} ready</p>}
-              <div className="mt-4">
+            <div className="luck7-box-body">
+              <h3 className="font-display text-2xl">{info.name}</h3>
+              <p className="mt-0.5 text-xs leading-relaxed text-muted-foreground">{info.tagline}</p>
+              <p className="luck7-max"><img src={FLINT_COIN.url} alt="" className="mr-1 inline-block size-6 rounded-full object-cover align-[-4px]" />{maxPrize} <span className="text-base">FLNT</span></p>
+              <p className="text-[11px] text-muted-foreground">or up to {maxGram} GRAM · 70% FLNT / 30% GRAM</p>
+              {tonBox && credits > 0 && <p className="mt-1.5 text-xs font-bold text-accent">{credits} paid open{credits === 1 ? '' : 's'} ready</p>}
+              <div className="mt-3">
                 {tonBox ? (
                   <BigButton disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier) : void buyAndOpen(info.tier))}>
                     {buyingThis ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
-                    {buyingThis ? 'Confirming payment…' : shaking ? 'Opening…' : credits > 0 ? `Open ${info.name}` : `Buy & open · ${ton} TON`}
+                    {buyingThis ? 'Confirming…' : shaking ? 'Opening…' : credits > 0 ? `Open ${info.name}` : `Buy · ${ton} TON`}
                   </BigButton>
                 ) : (
                   <BigButton disabled={!signed || !afford || opening} onClick={() => doOpen(info.tier)}>
@@ -291,28 +321,33 @@ function GamesPage() {
       <Link to="/shop" className="flex shrink-0 items-center gap-1 text-sm font-bold text-primary"><Store className="size-4" />Get tickets<ArrowRight className="size-4" /></Link>
     </div>
 
-    {/* ===== LUCKY SPIN — the wheel ===== */}
-    <FlintCard className="mt-6 p-5" data-flint-enter>
-      <FlintKicker>Spin the wheel</FlintKicker>
+    {/* ===== LUCKY SPIN v7 — rebuilt SVG wheel: rim bulbs, wedge segments, tiger hub ===== */}
+    <section className="wheel7-stage" data-flint-enter>
+      <FlintKicker className="text-primary">Spin the wheel</FlintKicker>
       <h2 className="font-display mt-1 text-3xl">LUCKY SPIN.</h2>
-      <p className="mt-1 text-sm text-muted-foreground">Eight segments. FLNT, GRAM and ticket prizes — rolled on the server. {spinsToday} spin{spinsToday === 1 ? '' : 's'} today.</p>
-      <div className="luck-wheel-wrap">
-        <div className="luck-wheel-pointer" aria-hidden="true" />
-        <div className="luck-wheel-ring">
-          <div
-            className="luck-wheel"
-            style={{
-              transform: `rotate(${wheelDeg}deg)`,
-              background: `conic-gradient(from -22.5deg, ${WHEEL_COLORS.map((c, i) => `${c} ${i * 45}deg ${(i + 1) * 45}deg`).join(', ')})`,
-            }}
-          >
-            {SPIN_SEGMENTS.map((seg, i) => (
-              <span key={seg.label} className="luck-wheel-label" style={{ transform: `rotate(${i * 45 + 22.5}deg) translate(-50%, -108px)` }}>
-                {seg.label}
-              </span>
-            ))}
+      <p className="mt-1 text-sm opacity-75">Eight prizes. FLNT, GRAM and tickets — rolled on the server. {spinsToday} spin{spinsToday === 1 ? '' : 's'} today.</p>
+      <div className="wheel7-wrap">
+        <div className="wheel7-pointer" aria-hidden="true"><span className="wheel7-pointer-tip" /></div>
+        <div className="wheel7-rim">
+          {Array.from({ length: 12 }, (_, i) => {
+            const a = (i * 30 * Math.PI) / 180;
+            return <span key={i} className="wheel7-bulb" style={{ left: `${50 + 47.5 * Math.sin(a)}%`, top: `${50 - 47.5 * Math.cos(a)}%`, animationDelay: `${i * 0.18}s` }} />;
+          })}
+          <div className="wheel7-rotor" style={{ transform: `rotate(${wheelDeg}deg)` }}>
+            <svg viewBox="0 0 320 320" role="img" aria-label="Lucky spin wheel">
+              {SPIN_SEGMENTS.map((seg, i) => {
+                const [lx, ly] = wheelPoint(i * 45, WHEEL_LABEL_R);
+                const style = WHEEL_SEG_STYLE[i]!;
+                return (
+                  <g key={seg.label}>
+                    <path d={wedgePath(i)} fill={style.bg} stroke="#1c1917" strokeWidth="1.5" className={landedSegment === i ? 'wheel7-seg-win' : undefined} />
+                    <text x={lx} y={ly} fill={style.fg} textAnchor="middle" dominantBaseline="middle" fontSize="11" fontWeight="800" transform={`rotate(${i * 45} ${lx} ${ly})`}>{seg.label}</text>
+                  </g>
+                );
+              })}
+            </svg>
           </div>
-          <span className="luck-wheel-hub"><img src={FLINT_CHARACTERS.hero.url} alt="" /></span>
+          <span className="wheel7-hub"><img src={tigerFace} alt="Tiger" /></span>
         </div>
       </div>
       <div className="mt-5 grid grid-cols-3 gap-2">
@@ -328,39 +363,39 @@ function GamesPage() {
           {buying === 'spin' ? 'Paying…' : `${SPIN_TON_COST} TON`}
         </BigButton>
       </div>
-      <p className="mt-3 text-center text-xs text-muted-foreground">One free spin every day · spin prizes count toward the daily {BOX_DAILY_CAP} FLNT / {GRAM_DAILY_CAP} GRAM caps.</p>
-    </FlintCard>
+      <p className="mt-3 text-center text-xs opacity-60">One free spin every day · spin prizes count toward the daily {BOX_DAILY_CAP} FLNT / {GRAM_DAILY_CAP} GRAM caps.</p>
+    </section>
 
-    {/* ===== ODDS — visual board, no table ===== */}
+    {/* ===== ODDS v7 — rarity cards, not rows ===== */}
     <FlintCard className="mt-6 p-5" data-flint-enter>
       <h2 className="font-display flex items-center gap-2 text-2xl"><Sparkles className="size-5 text-primary" />WHAT&rsquo;S INSIDE</h2>
       <p className="mt-1 text-xs text-muted-foreground">Every box and spin is rolled on the server. Prizes are FLNT (70%) or GRAM (30%), capped at {BOX_DAILY_CAP} FLNT and {GRAM_DAILY_CAP} GRAM won per day. GRAM prizes are in-app balances only — never an on-chain payout.</p>
-      <div className="mt-4">
+      <div className="luck7-odds-grid">
         {BOX_ODDS.map(({ rarity, chance }) => (
-          <div key={rarity} className="luck-odds-row">
+          <div key={rarity} className="luck7-odds-card">
+            <span className="luck7-odds-bar" style={{ background: RARITY_BAR[rarity] }} />
             <Chip tone={RARITY_TONE[rarity]}>{rarity === 'Legendary' ? <><Star className="mr-1 inline size-3" />Legendary</> : rarity}</Chip>
-            <div className="luck-odds-bar"><div className="luck-odds-fill" style={{ width: `${Math.max(chance, 6)}%`, background: RARITY_BAR[rarity] }} /></div>
-            <span className="w-10 shrink-0 text-right font-display text-lg">{chance}%</span>
-            <span className="hidden w-28 shrink-0 text-right text-[11px] text-muted-foreground sm:block">
-              up to {Math.max(...BOX_TIERS.map((t) => t.ranges[rarity][1]))} FLNT
-            </span>
+            <p className="luck7-odds-num">{chance}%</p>
+            <p className="text-[11px] text-muted-foreground">up to {Math.max(...BOX_TIERS.map((t) => t.ranges[rarity][1]))} FLNT · up to {Math.max(...BOX_TIERS.map((t) => t.gramRanges[rarity][1]))} GRAM</p>
           </div>
         ))}
       </div>
       <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><img src={FLINT_COIN.url} alt="" className="size-4 shrink-0 rounded-full object-cover" />Prizes land in your FLNT or GRAM balance instantly. Legendary hits are rare — 3 out of every 100 boxes.</p>
     </FlintCard>
 
-    {/* ===== REVEAL — the win moment ===== */}
+    {/* ===== REVEAL v7 — the win moment ===== */}
     <FlintSheet open={reveal !== null} onClose={() => { setReveal(null); setOpeningTier(null); }} title={reveal ? (reveal.kind === 'box' ? `${BOX_TIERS.find((t) => t.tier === reveal.box)?.name} opened` : 'Lucky spin') : 'Prize won'}>
       {reveal && <div className="pb-2 text-center">
-        {reveal.kind === 'box' && reveal.box && <div className="luck-reveal-art luck-burst">
+        {reveal.kind === 'box' && reveal.box && <div className="luck7-reveal-art luck-burst">
           <img src={BOX_ART[reveal.box]} alt={`${BOX_TIERS.find((t) => t.tier === reveal.box)?.name} art`} />
         </div>}
         {reveal.kind === 'box' && reveal.rarity && <div className="mt-4"><Chip tone={RARITY_TONE[reveal.rarity]}>{reveal.rarity === 'Legendary' ? <><Star className="mr-1 inline size-3" />Legendary</> : reveal.rarity}</Chip></div>}
-        {reveal.currency === 'FLNT' && <img src={FLINT_COIN.url} alt="" className="luck-burst mx-auto mb-3 block size-14 rounded-full object-cover" />}
-        {reveal.currency === 'GRAM' && <span className="luck-burst mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-primary/15"><GramIcon className="size-9" /></span>}
-        {reveal.currency === 'TICKET' && <span className="luck-burst mx-auto mb-3 flex size-14 items-center justify-center rounded-full bg-primary/15"><TicketCheck className="size-8 text-primary" /></span>}
-        <p className="luck-reveal-amount luck-burst mt-3">+{reveal.amount} {reveal.currency === 'TICKET' ? 'TICKETS' : reveal.currency}</p>
+        <div className="luck7-reveal-prize luck-burst">
+          {reveal.currency === 'FLNT' && <img src={FLINT_COIN.url} alt="" className="size-16 rounded-full object-cover" />}
+          {reveal.currency === 'GRAM' && <span className="flex size-16 items-center justify-center rounded-full bg-primary/15"><GramIcon className="size-10" /></span>}
+          {reveal.currency === 'TICKET' && <span className="flex size-16 items-center justify-center rounded-full bg-primary/15"><TicketCheck className="size-9 text-primary" /></span>}
+        </div>
+        <p className="luck7-reveal-amount luck-burst mt-3">+{reveal.amount} {reveal.currency === 'TICKET' ? 'TICKETS' : reveal.currency}</p>
         {reveal.label && <p className="mt-1 text-sm text-muted-foreground">{reveal.label}</p>}
         <p className="mt-2 text-sm text-muted-foreground">{reveal.ticketsLeft} ticket{reveal.ticketsLeft === 1 ? '' : 's'} left{reveal.ticketsLeft === 0 ? ' — grab a pack in the shop' : ''}</p>
         <div className="mt-5 flex gap-3">
