@@ -34,6 +34,7 @@ import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
 import hpoIcon from "@/assets/hpo-icon.svg.asset.json";
 import { WITHDRAWAL_OPEN_LABEL, withdrawalWindow } from "@/lib/withdrawal-window";
 import { haptic } from "@/lib/telegram";
+import { toast } from "sonner";
 
 export const Route = createFileRoute("/wallet")({
   head: () => ({
@@ -67,6 +68,24 @@ function WalletPage() {
   const [withdrawAsset, setWithdrawAsset] = useState<typeof COIN_SYMBOL | "GRAM">("GRAM");
   const resumeWithdrawal = useRef(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
+  const [connecting, setConnecting] = useState(false);
+  const connectWallet = async () => {
+    setConnecting(true);
+    try {
+      if (address) await tonConnectUI.disconnect();
+      else await tonConnectUI.openModal();
+    } catch {
+      toast.error("Could not open your wallet. Please try again.");
+    } finally {
+      setConnecting(false);
+    }
+  };
+  useEffect(
+    () => tonConnectUI.onStatusChange(() => {}, () => {
+      toast.error("Wallet connection failed. Reopen Connect wallet and try again.");
+    }),
+    [tonConnectUI],
+  );
   useEffect(
     () =>
       tonConnectUI.onModalStateChange((modal) => {
@@ -87,6 +106,7 @@ function WalletPage() {
       resumeWithdrawal.current = false;
       setWalletModalOpen(false);
       setSheet("withdraw");
+      toast.error("Could not open your wallet. Please try again.");
     }
   };
 
@@ -98,13 +118,14 @@ function WalletPage() {
       <header className="mb-6"><p className="editorial-kicker mb-4 text-primary">UTYA / FINANCE</p><h1>Your wallet.</h1></header>
       <div className="mb-6 border-y border-border py-4"><p className="text-sm font-semibold">{now > 0 && withdrawalWindow(now).open ? 'Announced withdrawal date reached' : 'Withdrawals scheduled for 10 December'}</p><p className="mt-1 text-xs text-muted-foreground">Global opening: {WITHDRAWAL_OPEN_LABEL}. Verification fee: 0.5 TON, then an NFT purchase is required. Paying does not guarantee a payout. The payout service is not active yet.</p></div>
       <section className="pt-4 text-center" data-enter>
-        <button
+        <Button
           type="button"
-          onClick={() => (address ? tonConnectUI.disconnect() : tonConnectUI.openModal())}
+          disabled={connecting}
+          onClick={connectWallet}
           className="mx-auto inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-display text-sm font-bold text-primary-foreground shadow-peach"
         >
-          <Wallet className="h-4 w-4" /> {address ? "Disconnect" : "Connect wallet"}
-        </button>
+          {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />} {address ? "Disconnect" : "Connect wallet"}
+        </Button>
         <p className="mt-7 font-display text-5xl font-extrabold tracking-tight tabular-nums">
           {formatUsd(gramUsd + coinsUsd)}
         </p>

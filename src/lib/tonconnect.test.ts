@@ -4,7 +4,7 @@ import { PUBLISHED_APP_ORIGIN, TON_MANIFEST_URL, tonManifestUrl } from "./toncon
 describe("wallet manifest", () => {
   it("uses the public API manifest for preview wallet connections", () => {
     expect(TON_MANIFEST_URL).toBe(
-      "https://project--04bcb8aa-e035-4c8f-8c64-1f81a08cd4d2-dev.lovable.app/api/public/tonconnect-manifest.json",
+      "https://utya-miner.lovable.app/api/public/tonconnect-manifest.json",
     );
     expect(PUBLISHED_APP_ORIGIN).toBe(
       "https://utya-miner.lovable.app",

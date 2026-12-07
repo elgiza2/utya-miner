@@ -1,5 +1,8 @@
 # Roadmap
 
+- [ ] Repair wallet connection configuration and verify the wallet selection flow.
+- [ ] Repair broken game cover images and verify all fifteen covers load.
+
 - [x] Replace the shared design and page layouts with clean editorial red/cream/black typography inspired by the three uploaded references.
 - [x] Show the new nine duck collectible posters with clear prices and honest pending-payment states.
 - [x] Add and exercise fifteen distinct canvas arcade games, with seeded server replay and capped rewards.

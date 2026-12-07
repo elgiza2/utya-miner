@@ -40,7 +40,7 @@ use the editor.
 - Wallet submissions are pending payments, not verified ownership or withdrawal eligibility.
 
 - Telegram welcome photos upload JPEG bytes and fail retryably instead of substituting text, so gated image URLs cannot silently remove the requested photo.
-- TON wallet metadata uses a public API manifest and public asset pointer icon; preview connections use the stable dev API because regular pages may be hosting-gated.
+- TON wallet metadata uses a public API manifest and public asset pointer icon; previews use the published public API, never a temporary dev deployment, and TWA wallet actions return to the shared bot Mini App link to preserve navigation.
 - Query data for mining, tasks, prices and referrals is mirrored to localStorage (src/lib/query-cache.ts) so pages paint instantly; the server stays the source of truth and refreshes it.
 - The background video and noise filter render once in __root, never per page, so navigation doesn't reload them.
 - Include both asset contract addresses in the price query key so persisted prices cannot cross currency changes.
@@ -56,3 +56,4 @@ use the editor.
 - The announced withdrawal date is shared configuration, not an entitlement; keep fee collection disabled when payout fulfillment is unavailable so the UI never sells a guaranteed unlock.
 
 - Arcade cover pointers show captured gameplay, not collectible art, so players can inspect each game before opening it.
+- Game cover images retry failed relative asset requests on the published host so temporary preview delivery failures do not strand the catalog.

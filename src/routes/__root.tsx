@@ -17,6 +17,7 @@ import { reportLovableError } from "../lib/lovable-error-reporting";
 import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
+import { APP_LINK } from "../lib/bot";
 import { BottomNav } from "../components/gram/BottomNav";
 
 
@@ -139,7 +140,10 @@ function RootComponent() {
 
   return (
     <QueryClientProvider client={queryClient}>
-      <TonConnectUIProvider manifestUrl={tonManifestUrl()}>
+      <TonConnectUIProvider
+        manifestUrl={tonManifestUrl()}
+        actionsConfiguration={{ twaReturnUrl: APP_LINK, returnStrategy: "back" }}
+      >
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {/* Background lives here so it is not re-downloaded on every page change. */}
 
