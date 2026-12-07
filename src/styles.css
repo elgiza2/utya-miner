@@ -640,3 +640,37 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .flint-float { animation: flint-float 4s ease-in-out infinite; }
 @media (min-width: 560px) { .flint-main { padding-top: 28px; } }
 @media (prefers-reduced-motion: reduce) { .flint-float, .flint-level-banner { animation: none !important; } }
+
+/* Luck page v4 — the luck stage: poster hero, box showcase, visual odds, reveal */
+.luck-hero-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 25%; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.luck-hero-img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: center 18%; border-radius: 18px; }
+.luck-balance { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.luck-balance-ticket { width: 52px; height: 52px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+.luck-balance-num { font-family: var(--font-display); font-size: 52px; line-height: .9; color: var(--poster-cream); }
+.luck-progress { margin-top: 18px; }
+.luck-progress-track { height: 10px; border-radius: 999px; background: color-mix(in oklab, var(--poster-cream) 22%, transparent); overflow: hidden; }
+.luck-progress-fill { height: 100%; border-radius: 999px; background: var(--poster-yellow); transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.luck-stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+.luck-strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 8px; scrollbar-width: none; }
+.luck-strip::-webkit-scrollbar { display: none; }
+.luck-box { scroll-snap-align: start; flex: 0 0 86%; border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
+.luck-box-media { position: relative; }
+.luck-box-media img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.luck-box-best { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.luck-box-cost { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: color-mix(in oklab, var(--poster-ink) 72%, transparent); color: var(--poster-cream); padding: 6px 10px; font-size: 11px; font-weight: 800; }
+.luck-box-body { padding: 16px 16px 18px; }
+.luck-max { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--poster-yellow); }
+.luck-odds-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.luck-odds-row:last-child { border-bottom: 0; }
+.luck-odds-bar { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 12%, transparent); overflow: hidden; }
+.luck-odds-fill { height: 100%; border-radius: 999px; }
+.luck-reveal-art { border-radius: 20px; overflow: hidden; }
+.luck-reveal-art img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.luck-reveal-amount { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--poster-yellow); }
+@keyframes luck-shake { 0%, 100% { transform: rotate(0deg) scale(1); } 20% { transform: rotate(-4deg) scale(1.04); } 40% { transform: rotate(4deg) scale(1.06); } 60% { transform: rotate(-3deg) scale(1.05); } 80% { transform: rotate(2deg) scale(1.03); } }
+.luck-shake { animation: luck-shake .9s ease-in-out; }
+@keyframes luck-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); } 50% { box-shadow: 0 0 32px 6px rgba(250, 204, 21, .55); } }
+.luck-glow { animation: luck-glow .9s ease-in-out; }
+@keyframes luck-burst { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.luck-burst { animation: luck-burst .5s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .luck-shake, .luck-glow, .luck-burst { animation: none !important; } }
