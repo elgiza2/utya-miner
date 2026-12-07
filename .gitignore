@@ -1,3 +1,8 @@
+# Secrets — never commit. The Supabase publishable key and project URL live
+# in the local .env only; the bot token must never be written into the repo.
+.env
+.env.*
+
 # Logs
 logs
 *.log

@@ -16,7 +16,7 @@ export function BottomNav() {
   useEffect(() => setOpen(false), [pathname]);
   return <>
     <header className="editorial-topbar"><div className="editorial-topbar-inner">
-      <Link to="/" className="editorial-brand">UTYA<span>.</span></Link>
+      <Link to="/" className="editorial-brand">STONE<span>.</span></Link>
       <nav aria-label="All pages" className="editorial-top-links">{items.map(({ to, label }) => <Link key={to} to={to} data-active={pathname === to}>{label}</Link>)}<Link to="/refer">Invite</Link></nav>
       <Button variant="ghost" size="icon" className="editorial-menu" aria-label={open ? 'Close menu' : 'Open menu'} aria-expanded={open} onClick={() => setOpen(!open)}>{open ? <X/> : <Menu/>}</Button>
     </div></header>

@@ -28,8 +28,8 @@ import { PAYMENT_ADDRESS, serverPurchaseTx, withdrawalFeeTx } from "./payments";
 const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
 
 describe("withdrawal rules", () => {
-  it("uses HPO as the coin symbol and retains withdrawal rules", () => {
-    expect(COIN_SYMBOL).toBe("HPO");
+  it("uses FLNT as the coin symbol and retains withdrawal rules", () => {
+    expect(COIN_SYMBOL).toBe("FLNT");
     expect(MIN_WITHDRAWAL).toBe(150);
     expect(checkWithdrawal({ ...ready, balance: 149.99 }).nextStep).toBe("balance");
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
@@ -70,7 +70,7 @@ describe("withdrawal rules", () => {
     ).toBe("fee");
   });
 
-  it.each(["HPO", "GRAM"])("requires at least 150 %s after conditions", () => {
+  it.each(["FLNT", "GRAM"])("requires at least 150 %s after conditions", () => {
     expect(checkWithdrawal({ ...ready, balance: 149 }).allowed).toBe(false);
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
     expect(checkWithdrawal({ ...ready, balance: 0 }).allowed).toBe(false);
@@ -93,7 +93,7 @@ describe("purchased servers", () => {
     expect(SERVERS[0]?.name).toBe("Royal Duck");
     expect(SERVERS[1]?.priceTon).toBe(3);
   });
-  it("adds 0.5 HPO per TON per two-hour session", () => {
+  it("adds 0.5 FLNT per TON per two-hour session", () => {
     const first = recordServerPurchase(initialMiningState(0), {
       serverId: "server-1",
       boc: "wallet-result-1",
@@ -187,7 +187,7 @@ describe("game rewards", () => {
     expect(gameRewardFor("g2048", -1)).toBe(0);
   });
   it("retains the exact receiving address", () => {
-    expect(PAYMENT_ADDRESS).toBe("UQCRRmR5FNQNGPQqT-pl_jNdHWz_MoPU84uFf9RXT7BdxQ2n");
+    expect(PAYMENT_ADDRESS).toBe("UQAp1QxnLJ2z44IooUovvtVShw7hJBEdxCRV3RlbCYC3D8qj");
   });
 });
 

@@ -3,7 +3,7 @@ import { COIN_ADDRESS, GRAM_ADDRESS, GRAM_SWAP_URL, fetchPrices, pricesQuery } f
 
 afterEach(() => vi.unstubAllGlobals());
 
-describe("HPO market configuration", () => {
+describe("FLNT market configuration", () => {
   it("uses the canonical Hipo token contract for prices and swaps", async () => {
     const address = "EQDQEUr0LPi8m6D6F0Wrvuok7tZbAcr0yn2Y7hK291MMzMjM";
     expect(COIN_ADDRESS).toBe(address);
@@ -18,7 +18,7 @@ describe("HPO market configuration", () => {
     expect(new URL(GRAM_SWAP_URL).searchParams.get("tt")).toBe(address);
   });
 
-  it("isolates persisted prices by asset contracts", () => {
-    expect(pricesQuery.queryKey).toEqual(["prices", GRAM_ADDRESS, COIN_ADDRESS]);
+  it("isolates persisted prices by currency and asset contracts", () => {
+    expect(pricesQuery.queryKey).toEqual(["prices", "FLNT", GRAM_ADDRESS, COIN_ADDRESS]);
   });
 });

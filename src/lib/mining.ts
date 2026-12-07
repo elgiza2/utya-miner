@@ -3,22 +3,24 @@
  * convert it to GRAM at live market prices, then withdraw GRAM. Pure functions so they can be tested.
  */
 
-export const COIN_SYMBOL = "HPO";
+export const COIN_SYMBOL = "FLNT";
+/** Full name of the in-game coin. The app stays STONE; the coin is FLINT (FLNT). */
+export const COIN_NAME = "FLINT";
 
 export const SESSION_MS = 2 * 60 * 60 * 1000; // one mining session = 2h
 export const FREE_SESSION_REWARD = 0.5; // COIN per free session (no server)
 export const DAILY_FREE_CAP = 2.5; // COIN per day without servers
 
 // Rewards are priced in USD and paid in COIN at the live price.
-/** Free HPO gift every player receives once (server-granted, in-app balance only). */
-export const FREE_GIFT_HPO = 100;
+/** Free FLNT gift every player receives once (server-granted, in-app balance only). */
+export const FREE_GIFT_FLNT = 100;
 export const MIN_WELCOME_USD = 20;
 export const DEFAULT_ACCOUNT_YEARS = 4;
 export const WELCOME_USD = 44; // Default 4-year account reward; actual reward scales by Telegram account age (> $20).
 export const TASK_USD = 5;
 export const REFERRAL_USD = 7;
 
-export const MIN_WITHDRAWAL = 150; // HPO only; GRAM needs just a positive balance.
+export const MIN_WITHDRAWAL = 150; // FLNT only; GRAM needs just a positive balance.
 export const WITHDRAWAL_FEE = 0.5; // TON, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
 export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
@@ -211,7 +213,7 @@ export interface WithdrawalCheck {
 }
 
 export const checkWithdrawal = (input: {
-  balance: number; // Selected currency amount, HPO or GRAM
+  balance: number; // Selected currency amount, FLNT or GRAM
   asset?: typeof COIN_SYMBOL | "GRAM";
   feePaid: boolean;
   referrals: number; // Qualified referrals only: an invited friend counts once their account is verified.
@@ -234,7 +236,7 @@ export const checkWithdrawal = (input: {
   return { balanceOk, feePaid: input.feePaid, nftOk, nextStep, allowed: nextStep === "ready" };
 };
 
-// Mini games pay HPO from their final score, up to a daily cap.
+// Mini games pay FLNT from their final score, up to a daily cap.
 export const GAME_DAILY_CAP = 5;
 export const GAME_RATES = { flight: 0.05, g2048: 0.001, drop: 0.005, memory: 0.005 } as const;
 export type GameId = keyof typeof GAME_RATES;

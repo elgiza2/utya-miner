@@ -1,6 +1,6 @@
 import { supabaseAdmin } from "@/integrations/supabase/client.server";
 import { verifyTelegramInitData } from "./telegram-auth.server";
-import { FREE_GIFT_HPO, initialMiningState, type MiningState } from "./mining";
+import { FREE_GIFT_FLNT, initialMiningState, type MiningState } from "./mining";
 import { referralId } from "./referrals";
 
 export async function telegramIdentity(initData: string) {
@@ -27,7 +27,7 @@ export async function registerPlayer(id: number, firstName: string, referrer: nu
         id,
         first_name: firstName,
         referrer_id: validReferrer,
-        state: JSON.parse(JSON.stringify({ ...initialMiningState(), coins: FREE_GIFT_HPO, freeGiftGranted: true })),
+        state: JSON.parse(JSON.stringify({ ...initialMiningState(), coins: FREE_GIFT_FLNT, freeGiftGranted: true })),
       },
       { onConflict: "id", ignoreDuplicates: true },
     );

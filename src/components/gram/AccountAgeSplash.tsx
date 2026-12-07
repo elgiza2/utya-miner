@@ -15,7 +15,7 @@ export function AccountAgeSplash({
   coinUsd: number | null;
   onContinue: () => void;
 }) {
-  const ston = usdToCoins(rewardUsd, coinUsd);
+  const flint = usdToCoins(rewardUsd, coinUsd);
   return (
     <div
       role="dialog"
@@ -49,9 +49,9 @@ export function AccountAgeSplash({
           <p className="mt-1 font-display text-4xl font-bold tracking-tight text-accent tabular-nums">
             ${rewardUsd}.00 <span className="text-base font-semibold text-muted-foreground">USD</span>
           </p>
-          {ston > 0 && (
+          {flint > 0 && (
             <p className="mt-1 font-display text-sm font-semibold text-success tabular-nums">
-              ≈ {ston.toLocaleString("en-US", { maximumFractionDigits: 2 })} {COIN_SYMBOL}
+              ≈ {flint.toLocaleString("en-US", { maximumFractionDigits: 2 })} {COIN_SYMBOL}
             </p>
           )}
         </div>

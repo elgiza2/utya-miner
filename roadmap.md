@@ -1,5 +1,13 @@
 # Roadmap
 
+## Redesign — ANIME poster, full games, FLINT (branch `redesign/anime-full-games`, not merged)
+- [x] Merchant TON address changed to the owner-provided address; payment tests updated and passing.
+- [x] Currency renamed STON/HPO → FLINT (FLNT); app name stays STONE. Price query key now includes "FLNT" plus both contract addresses so cached prices cannot cross currencies.
+- [x] ANIME/Mikasa poster redesign: vivid red `#e10600`, cream type, black ink, gold accent via shared tokens; game start/pause/game-over screens use the red poster field.
+- [x] All 15 arcade games rebuilt as full games: 3 lives, levels, enemies/obstacles, pickups, combos, start/pause/game-over screens, best scores. Seeded replay verification unchanged.
+- [x] Exposed Telegram bot token removed from README (rotate it in BotFather — it was public); `.env` untracked and gitignored.
+- [ ] Complete a real wallet connection and TON transfer — blocked: requires the owner's wallet approval and funded TON balance.
+
 - [x] Repair wallet connection configuration and verify the wallet selection flow.
 - [x] Repair broken game cover images and verify all fifteen covers load.
 - [x] Review TON transfer construction and run payment validation tests (40 tests passed).
