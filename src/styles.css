@@ -451,3 +451,14 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .stone-main { padding-top:calc(100px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)); }
 @media(min-width:900px) { .stone-dock-wrap { top:calc(20px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)); } }
 @media(max-width:899px) { .stone-main { padding-top:calc(90px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)); } }
+.signal-tile { aspect-ratio:1; height:auto; border:1px solid var(--border); border-radius:8px !important; }
+.sudoku-board { display:grid; grid-template-columns:repeat(9,minmax(0,1fr)); border:2px solid var(--border); background:var(--glass-fill); }
+.stone-main .sudoku-cell { aspect-ratio:1; height:auto; padding:0; min-width:0; border-radius:0; border-right:1px solid var(--border); border-bottom:1px solid var(--border); font-size:18px; }
+.sudoku-cell:nth-child(3n) { border-right-width:2px; }
+.sudoku-cell:nth-child(n+19):nth-child(-n+27), .sudoku-cell:nth-child(n+46):nth-child(-n+54) { border-bottom-width:2px; }
+.stone-main .sudoku-cell:disabled { opacity:1; }
+.shop-media { aspect-ratio:16/9; width:100%; object-fit:cover; background:var(--background); }
+.shop-products { display:grid; gap:20px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.shop-product { display:flex; flex-direction:column; overflow:hidden; }
+.shop-product-content { display:flex; flex-direction:column; flex:1; padding:20px; }
+@media(max-width:760px) { .shop-products { grid-template-columns:1fr; } .shop-media { max-height:220px; } }

@@ -46,6 +46,8 @@ use the editor.
 - Include both asset contract addresses in the price query key so persisted prices cannot cross currency changes.
 
 - Arcade uses seeded deterministic Drop Rush and Memory Match replays; legacy game engines remain only for old sessions and regression tests.
+- Free Signal Tap and Number Grid challenges store only local best scores and never issue reward sessions or consume purchased attempts; Sudoku generation uses sudoku-gen to keep puzzle validity library-owned.
+- Store product media uses immutable video/poster asset pairs with visibility-aware playback and reduced-motion posters to avoid multiple hidden loops on phones.
 - Paid game attempts and timed boosts are delivered atomically from server-verified TON events with order-specific comments and unique event IDs, never from wallet submission alone.
 - New visual roles use global semantic tokens and bundled sans-serif typography so all screens share the refreshed mobile design.
 - Render the layered image/video spotlight once in the root; animate mask coordinates directly without React frame updates so navigation preserves playback and mobile remains responsive.

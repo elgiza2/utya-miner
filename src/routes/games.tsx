@@ -3,6 +3,9 @@ import { AppScreen } from "@/components/gram/AppScreen";
 import { UserHeader } from "@/components/gram/UserHeader";
 import { DropRush } from "@/components/games/DropRush";
 import { MemoryMatch } from "@/components/games/MemoryMatch";
+import { NumberGrid, SignalTap } from "@/components/games/PracticeGames";
+import signalArt from "@/assets/stone/game-coin.webp.asset.json";
+import gridArt from "@/assets/stone/game-pass.webp.asset.json";
 import { useState } from "react";
 import { ArrowLeft, ArrowUpRight, Gamepad2, Ticket } from "lucide-react";
 import { Link } from "@tanstack/react-router";
@@ -17,11 +20,11 @@ export const Route = createFileRoute("/games")({
   head: () => ({
     meta: [
       { title: "Arcade — UTYA Miner" },
-      { name: "description", content: "Play Drop Rush and Memory Match, track scores and collect verified HPO rewards." },
+      { name: "description", content: "Play Signal Tap, Number Grid, Drop Rush and Memory Match in the UTYA arcade." },
       { property: "og:title", content: "Arcade — UTYA Miner" },
       {
         property: "og:description",
-        content: "Drop Rush and Memory Match: quick skill games with verified scores and daily rewards.",
+        content: "Four skill games: free local-score challenges and daily verified HPO reward games.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -32,7 +35,7 @@ export const Route = createFileRoute("/games")({
 
 function GamesPage() {
   const { state, now, rewardGame, startGame } = useMining();
-  const [open, setOpen] = useState<"drop" | "memory" | null>(null);
+  const [open, setOpen] = useState<"drop" | "memory" | "signal" | "sudoku" | null>(null);
   const earned = now > 0 && state.gamesDay === dayKey(now) ? state.gamesEarnedToday : 0;
   return (
     <AppScreen>
@@ -48,19 +51,22 @@ function GamesPage() {
       {open === null ? (
         <div className="grid grid-cols-2 gap-3" data-enter>
           {([
-            { id: "drop" as const, name: "Drop Rush", art: dropArt },
-            { id: "memory" as const, name: "Memory Match", art: memoryArt },
+            { id: "signal" as const, name: "Signal Tap", detail: "Reflex / Free play", art: signalArt, fresh: true },
+            { id: "sudoku" as const, name: "Number Grid", detail: "Sudoku / Free play", art: gridArt, fresh: true },
+            { id: "drop" as const, name: "Drop Rush", detail: "Skill / HPO rewards", art: dropArt, fresh: false },
+            { id: "memory" as const, name: "Memory Match", detail: "Pairs / HPO rewards", art: memoryArt, fresh: false },
           ]).map((game) => (
             <Button
               key={game.id}
               type="button"
               onClick={() => setOpen(game.id)}
               variant="secondary"
-              className="group relative block h-auto overflow-hidden rounded-lg border border-border p-0 text-left transition active:scale-[0.98]"
+              className="group relative block h-auto overflow-hidden rounded-lg border border-border bg-card p-0 text-left transition active:scale-[0.98]"
             >
-              <img src={game.art.url} alt={game.name} width={1152} height={1440} className="aspect-[4/5] w-full object-cover" />
-              <span className="absolute inset-x-0 bottom-0 bg-linear-to-t from-background to-transparent p-3 pt-10 font-display text-base font-bold">
-                {game.name}
+              <img src={game.art.url} alt="" width={1152} height={1440} className="aspect-square w-full object-cover motion-safe:animate-coin-float" />
+              {game.fresh && <span className="absolute left-3 top-3 rounded-sm bg-accent px-2 py-1 text-[10px] font-semibold text-accent-foreground">NEW</span>}
+              <span className="relative block border-t border-border p-3 text-base font-bold">
+                {game.name}<span className="mt-1 block whitespace-normal text-xs font-normal text-muted-foreground">{game.detail}</span>
               </span>
             </Button>
           ))}
@@ -70,7 +76,7 @@ function GamesPage() {
           <Button variant="ghost" type="button" onClick={() => setOpen(null)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
             <ArrowLeft className="h-4 w-4" /> All games
           </Button>
-          {open === "drop" ? (
+          {open === "signal" ? <SignalTap/> : open === "sudoku" ? <NumberGrid/> : open === "drop" ? (
             <DropRush onStart={() => startGame("drop")} onFinish={(score, proof) => rewardGame("drop", score, proof)} />
           ) : (
             <MemoryMatch onStart={() => startGame("memory")} onFinish={(score, proof) => rewardGame("memory", score, proof)} />
