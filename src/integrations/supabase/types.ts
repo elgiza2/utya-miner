@@ -2142,6 +2142,51 @@ export type Database = {
           },
         ]
       }
+      lumi_shop_orders: {
+        Row: {
+          charge_id: string | null
+          created_at: string
+          id: string
+          player_id: number
+          product: string
+          reward: NonNullable<Json>
+          stars: number
+          status: string
+          updated_at: string
+        }
+        ComputedFields: never
+        Insert: {
+          charge_id?: string | null
+          created_at?: string
+          id?: string
+          player_id: number
+          product: string
+          reward: NonNullable<Json>
+          stars: number
+          status?: string
+          updated_at?: string
+        }
+        Update: {
+          charge_id?: string | null
+          created_at?: string
+          id?: string
+          player_id?: number
+          product?: string
+          reward?: NonNullable<Json>
+          stars?: number
+          status?: string
+          updated_at?: string
+        }
+        Relationships: [
+          {
+            foreignKeyName: "lumi_shop_orders_player_id_fkey"
+            columns: ["player_id"]
+            isOneToOne: false
+            referencedRelation: "lumi_players"
+            referencedColumns: ["id"]
+          },
+        ]
+      }
       lumi_tasks: {
         Row: {
           created_at: string
@@ -5531,10 +5576,23 @@ export type Database = {
         Args: { p_first: string; p_id: number; p_referrer?: number }
         Returns: undefined
       }
+      lumi_begin_arcade: {
+        Args: { p_game: string; p_player: number; p_seed: number }
+        Returns: string
+      }
       lumi_confirm_ad: { Args: { p_view: string }; Returns: boolean }
       lumi_credit_referrals: {
         Args: { p_coin_price: number; p_referrer: number }
         Returns: number
+      }
+      lumi_deliver_shop: {
+        Args: {
+          p_charge: string
+          p_order: string
+          p_player: number
+          p_stars: number
+        }
+        Returns: boolean
       }
       lumi_finish_game: {
         Args: {
