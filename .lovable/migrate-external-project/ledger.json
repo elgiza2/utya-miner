@@ -7,7 +7,7 @@
       "source": "TanStack Start + React 19 + Tailwind v4 app",
       "outcome": "migrate",
       "status": "verified",
-      "next_action": "All routes, components, assets, and tests migrated and rebranded to STONE / STON"
+      "next_action": "All routes, components, assets, and tests migrated and rebranded to STONE / FLINT (FLNT)"
     },
     {
       "capability": "schema",
@@ -39,10 +39,10 @@
     },
     {
       "capability": "external_providers",
-      "source": "STON.fi price API (STON & TON/GRAM), TON Connect, Telegram Bot API",
+      "source": "STON.fi price API (FLNT & TON/GRAM), TON Connect, Telegram Bot API",
       "outcome": "migrate",
       "status": "verified",
-      "next_action": "Live STON price from STON.fi, community https://t.me/stonerno, bot @Noveaibot, Monetag zone 12137490"
+      "next_action": "Live FLNT price from STON.fi, community https://t.me/stonerno, bot @Noveaibot, Monetag zone 12137490"
     },
     {
       "capability": "secrets",

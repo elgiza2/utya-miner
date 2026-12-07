@@ -8,15 +8,12 @@ https://github.com/elgiza2/repo-awaiting-cues.git
 
 
 
-وغير اسم التطبيق والعمله ل STONE والعمله STON 
+وغير اسم التطبيق والعمله ل STONE والعمله FLINT (FLNT) 
 
 https://t.me/stonerno
 
 
 
-ده توكن البوت الجديد 
-
-[REDACTED: a bot token was exposed here; rotate it immediately.]
 
 This project was built with [Lovable](https://lovable.dev).
 

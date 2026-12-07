@@ -20,7 +20,10 @@ describe('seeded video arcade replay', () => {
     expect(() => replayVideo('stack', 1, [], 30)).toThrow('Incomplete game');
   });
   it('rejects controls after the replay ended', () => {
-    expect(() => replayVideo('timing', 1, [1, 1, 0, 2, 1, 0], 2)).toThrow('Controls after game ended');
+    // Timing is a full game now: one wrong tap costs a life, not the run.
+    // Three wrong taps, spaced past the 1.8s invulnerability window, end
+    // it on the third — a control after that must still be rejected.
+    expect(() => replayVideo('timing', 1, [1, 1, 0, 120, 1, 0, 240, 1, 0, 241, 1, 0], 241)).toThrow('Controls after game ended');
   });
   it('rejects out-of-field pointer values', () => {
     expect(() => replayVideo('runner', 1, [1, 0, 361], 30)).toThrow('Invalid replay controls');

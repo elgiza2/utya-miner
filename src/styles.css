@@ -51,26 +51,31 @@
 :root {
   color-scheme: dark;
   --radius: .25rem;
-  --background: #10100f;
-  --foreground: #f4efdf;
-  --card: #1b1b19;
-  --popover: #1b1b19;
-  --primary: #ee231b;
+  /* ANIME / Mikasa poster palette: solid vivid red, cream type, black ink,
+     gold accent. The whole app shares these tokens — every screen (home,
+     mining, games, tasks, shop, wallet, referrals, servers) reads the same
+     --poster-* / --primary values, so the poster look is one system, not
+     per-page styling. */
+  --background: #0b0b0b;
+  --foreground: #f6f0dd;
+  --card: #171715;
+  --popover: #171715;
+  --primary: #e10600;
   --primary-end: var(--primary);
   --primary-foreground: #fff8ea;
   --secondary: #262622;
   --muted: #262622;
   --muted-foreground: #aaa99e;
-  --accent: #f4d72c;
+  --accent: #f5b700;
   --accent-foreground: #10100f;
   --success: #a7cc96;
   --destructive: #ff6057;
   --border: #393931;
-  --poster-red: #d61610;
+  --poster-red: #e10600;
   --poster-blue: #112eae;
-  --poster-yellow: #f0d72a;
-  --poster-cream: #f4efdf;
-  --poster-ink: #10100f;
+  --poster-yellow: #f5b700;
+  --poster-cream: #f6f0dd;
+  --poster-ink: #0b0b0b;
   --game-track: #681d1a;
   --stone-sheen: transparent;
   --stone-glow: transparent;
@@ -461,7 +466,10 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .video-game-wrap { width:min(100%,440px); margin:0 auto; }
 .video-game-canvas { width:100%; aspect-ratio:2/3; display:block; background:var(--poster-ink); touch-action:none; }
 .video-game-stage { position:relative; }
-.video-game-overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:color-mix(in oklab,var(--background) 84%,transparent); }
+.video-game-overlay { position:absolute; inset:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:16px; background:var(--poster-red); color:var(--poster-cream); text-align:center; padding:24px; }
+.video-game-overlay h2 { font-size:52px; color:var(--poster-cream); }
+.video-game-overlay .editorial-kicker { color:var(--poster-cream); }
+.video-game-overlay .text-muted-foreground { color:color-mix(in oklab, var(--poster-cream) 82%, transparent); }
 .video-game-overlay h2 { font-size:44px; }
 .shop-product { border-radius:0; background:transparent; border:0; border-bottom:1px solid var(--border); }
 .shop-product-content { padding:20px 0; }
@@ -494,3 +502,15 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 
 .arcade-cover-name { background:var(--poster-ink); padding:8px; bottom:0; left:0; right:0; font-size:26px; min-height:70px; display:flex; align-items:center; }
 .arcade-cover-number { background:var(--poster-ink); padding:4px 6px; }
+
+/* ANIME / Mikasa poster system (reference: workspace/user/files/28226_0_c743.jpg):
+   solid vivid red field, giant heavy condensed cream type, subject in
+   profile, small letter-spaced caption. Shared by every screen through the
+   --poster-* tokens above; these classes are the reusable poster pieces. */
+.anime-kicker { font-size:10px; text-transform:uppercase; font-weight:700; letter-spacing:.35em; line-height:1.6; }
+.anime-kicker::after { content:''; display:block; width:34px; height:2px; background:currentColor; margin-top:10px; }
+.poster-field { background:var(--poster-red); color:var(--poster-cream); }
+.anime-title { font-family:var(--font-display); font-weight:400; text-transform:uppercase; line-height:.95; color:var(--poster-cream); }
+.game-hud { background:var(--poster-red); color:var(--poster-cream); }
+.game-hud .text-muted-foreground { color:color-mix(in oklab, var(--poster-cream) 82%, transparent); }
+
