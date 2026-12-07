@@ -9,7 +9,6 @@ import {
   Loader2,
   ShieldCheck,
   Tv,
-  Users,
   Wallet,
   X,
 } from "lucide-react";
@@ -29,7 +28,6 @@ import {
   COIN_SYMBOL,
   coinsToGram,
   WITHDRAWAL_FEE,
-  WITHDRAWAL_REFERRALS,
   MIN_WITHDRAWAL,
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
@@ -39,15 +37,15 @@ import { haptic } from "@/lib/telegram";
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet — LUMI Miner" },
+      { title: "Wallet — UTYA Miner" },
       {
         name: "description",
-        content: "Convert LUMI to GRAM at live prices and withdraw to your TON wallet.",
+        content: "Convert UTYA to GRAM at live prices and withdraw to your TON wallet.",
       },
-      { property: "og:title", content: "Wallet — LUMI Miner" },
+      { property: "og:title", content: "Wallet — UTYA Miner" },
       {
         property: "og:description",
-        content: "Convert LUMI to GRAM at live prices and withdraw to your TON wallet.",
+        content: "Convert UTYA to GRAM at live prices and withdraw to your TON wallet.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -65,7 +63,7 @@ function WalletPage() {
   const [tonConnectUI] = useTonConnectUI();
   const address = useTonAddress();
   const [sheet, setSheet] = useState<"convert" | "withdraw" | null>(null);
-  const [withdrawAsset, setWithdrawAsset] = useState<"LUMI" | "GRAM">("GRAM");
+  const [withdrawAsset, setWithdrawAsset] = useState<"UTYA" | "GRAM">("GRAM");
   const resumeWithdrawal = useRef(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   useEffect(
@@ -392,11 +390,11 @@ function WithdrawSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  asset: "LUMI" | "GRAM";
+  asset: "UTYA" | "GRAM";
   amount: number;
   gramBalance: number;
   stonBalance: number;
-  onAssetChange: (asset: "LUMI" | "GRAM") => void;
+  onAssetChange: (asset: "UTYA" | "GRAM") => void;
   feePaid: boolean;
   referrals: number;
   adsWatched: number;
@@ -432,9 +430,9 @@ function WithdrawSheet({
 
   const steps = [
     { id: "fee", label: "Verify wallet", detail: `${WITHDRAWAL_FEE} GRAM one-time`, done: feePaid },
-    { id: "invites", label: "Invite friends", detail: purchasedServer ? "Pengu NFT owner" : `${Math.min(referrals, WITHDRAWAL_REFERRALS)} / ${WITHDRAWAL_REFERRALS} verified`, done: check.invitesOk },
+    { id: "nft", label: "Buy an NFT", detail: "Verification paid. Own at least one NFT to unlock withdrawals.", done: check.nftOk },
     { id: "ads", label: "Watch ads", detail: `${Math.min(adsWatched, WITHDRAWAL_ADS)} / ${WITHDRAWAL_ADS}`, done: adsWatched >= WITHDRAWAL_ADS },
-    { id: "balance", label: asset === "LUMI" ? `Reach ${MIN_WITHDRAWAL} LUMI` : "Add GRAM balance", detail: asset === "LUMI" ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} LUMI minimum` : "Convert LUMI to GRAM first", done: check.balanceOk },
+    { id: "balance", label: asset === "UTYA" ? `Reach ${MIN_WITHDRAWAL} UTYA` : "Add GRAM balance", detail: asset === "UTYA" ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} UTYA minimum` : "Convert UTYA to GRAM first", done: check.balanceOk },
   ];
   const watchAd = async () => {
     setError(null);
@@ -454,7 +452,7 @@ function WithdrawSheet({
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
           { id: "GRAM" as const, balance: gramBalance.toFixed(3), icon: <GramIcon className="h-10 w-10" /> },
-          { id: "LUMI" as const, balance: stonBalance.toFixed(2), icon: <img src={rewardImages.coin.url} alt="" className="h-10 w-10 object-contain" /> },
+          { id: "UTYA" as const, balance: stonBalance.toFixed(2), icon: <img src={rewardImages.coin.url} alt="" className="h-10 w-10 object-contain" /> },
         ]).map((item) => {
           const active = item.id === asset;
           return (
@@ -511,15 +509,10 @@ function WithdrawSheet({
           </PrimaryButton>
         </>
       )}
-      {check.nextStep === "invites" && (
-        <div className="grid grid-cols-2 gap-2">
-          <Link to="/refer" onClick={onClose} className="mt-4 flex h-12 items-center justify-center gap-1 rounded-xl bg-peach-gradient font-display text-sm font-bold text-primary-foreground shadow-peach">
-            <Users className="h-4 w-4" /> Invite
-          </Link>
-          <Link to="/servers" onClick={onClose} className="mt-4 flex h-12 items-center justify-center gap-1 rounded-xl bg-secondary font-display text-sm font-bold">
-            Buy NFT
-          </Link>
-        </div>
+      {check.nextStep === "nft" && (
+        <Link to="/servers" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-peach-gradient font-display text-sm font-bold text-primary-foreground shadow-peach">
+          Buy NFT
+        </Link>
       )}
       {check.nextStep === "ads" && (
         <PrimaryButton onClick={watchAd} disabled={paying}>

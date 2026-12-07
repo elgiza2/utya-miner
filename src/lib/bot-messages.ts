@@ -5,7 +5,7 @@
 
 import { APP_LINK, COMMUNITY_URL, MINI_APP_URL, inviteLink } from "./bot";
 import { referralId } from "./referrals";
-import welcomeAsset from "@/assets/nft/penguin-welcome.jpg.asset.json";
+import welcomeAsset from "@/assets/nft/duck-welcome.jpg.asset.json";
 import { serverImages } from "./server-images";
 import { COIN_SYMBOL } from "./mining";
 
@@ -45,22 +45,22 @@ const escapeHtml = (value: string) =>
 export const dailyPosts = [
   {
     image: welcomeAsset.url,
-    title: "Good morning, Pengu!",
+    title: "Good morning, Utya!",
     body: `A new day to mine ${COIN_SYMBOL}. Start your 2-hour session and keep your streak going.`,
   },
   {
     image: serverImages[0]?.url ?? welcomeAsset.url,
-    title: "Royal Pengu is waiting",
-    body: `Collect Pengu NFTs to boost every mining session.`,
+    title: "Royal Duck is waiting",
+    body: `Collect Duck NFTs to boost every mining session.`,
   },
   {
     image: serverImages[2]?.url ?? welcomeAsset.url,
     title: "Game time",
-    body: `Play Lumi Flight and 2048 and earn ${COIN_SYMBOL} from every score.`,
+    body: `Play Utya Flight and 2048 and earn ${COIN_SYMBOL} from every score.`,
   },
   {
     image: serverImages[3]?.url ?? welcomeAsset.url,
-    title: "To the moon, Pengu",
+    title: "To the moon, Utya",
     body: `New tasks are live. Finish them today for extra ${COIN_SYMBOL}.`,
   },
   {
@@ -76,7 +76,7 @@ export const dailyPosts = [
   {
     image: serverImages[8]?.url ?? welcomeAsset.url,
     title: "Weekend shine",
-    body: `Rare Prism Pengu is in the collection. Open the app and take a look.`,
+    body: `Rare Prism Duck is in the collection. Open the app and take a look.`,
   },
 ];
 
@@ -85,7 +85,7 @@ export const postForDay = (date: Date) => {
   if (!post) throw new Error("Daily post is missing.");
   return {
     photo: new URL(post.image, MINI_APP_URL).href,
-    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Lumi · LUMI</b>`,
+    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Utya · UTYA</b>`,
     keyboard: [[{ text: "Open the app", url: APP_LINK }]] as BotKeyboard,
   };
 };
@@ -98,7 +98,13 @@ export const buildStartMessage = (
 ): StartMessage => {
   const name = firstName.trim() ? `, ${escapeHtml(firstName.trim())}` : "";
   const post = postForDay(date);
-  const lines = [`<b>Welcome to Lumi${name}!</b>`, "", post.caption];
+  const lines = [
+    `<b>Hey${name}, welcome to UTYA Miner.</b>`,
+    "",
+    "Mine UTYA every 2 hours, play quick games and collect duck NFTs that boost your rewards.",
+    "",
+    "Tap <b>Open the app</b> to start your first session.",
+  ];
   if (referrerId != null) lines.push("", "You joined through a friend's invite.");
   const keyboard: BotKeyboard = [
     [{ text: "Open the app", style: "success", url: APP_LINK }],
@@ -121,12 +127,12 @@ export const buildStartMessage = (
 
 /** Shown when someone writes anything other than /start. */
 export const buildHintMessage = (): { text: string; keyboard: BotKeyboard } => ({
-  text: `Send <b>/start</b> to open Lumi, or tap the button below.`,
+  text: `Send <b>/start</b> to open Utya, or tap the button below.`,
   keyboard: [[{ text: "Open the app", style: "success", url: APP_LINK }]],
 });
 
 export const firstPost = () => ({
   photo: new URL(welcomeAsset.url, MINI_APP_URL).href,
-  caption: `<b>Lumi is here.</b>\n\nA new home for Pengu.\n\n<b>Mine LUMI</b>\nStart a fresh mining session.\n\n<b>Play &amp; collect</b>\nLumi Flight, 2048 and nine Pengu NFTs.\n\n<b>Welcome to the community.</b>`,
-  keyboard: [[{ text: "Open Lumi", url: APP_LINK }]] as BotKeyboard,
+  caption: `<b>Utya is here.</b>\n\nA new home for UTYA ducks.\n\n<b>Mine UTYA</b>\nStart a fresh mining session.\n\n<b>Play &amp; collect</b>\nUtya Flight, 2048 and nine Duck NFTs.\n\n<b>Welcome to the community.</b>`,
+  keyboard: [[{ text: "Open Utya", url: APP_LINK }]] as BotKeyboard,
 });

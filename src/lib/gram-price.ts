@@ -1,6 +1,6 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-/** GRAM is the native TON asset on STON.fi; LUMI is the in-game coin's market. */
+/** GRAM is the native TON asset on STON.fi; UTYA is the in-game coin's market. */
 const STON_ASSET = "https://api.ston.fi/v1/assets/";
 export const GRAM_ADDRESS = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c";
 export const COIN_ADDRESS = "EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO";

@@ -1,10 +1,10 @@
 import { cn } from "@/lib/utils";
 
-/** Clean LUMI coin drawn in vector so it stays sharp at every size. */
+/** Clean UTYA coin drawn in vector so it stays sharp at every size. */
 export function GramCoin({ active = false, className }: { active?: boolean; className?: string }) {
   return (
     <div className={cn("relative aspect-square w-full", active && "animate-coin-float", className)}>
-      <svg viewBox="0 0 100 100" role="img" aria-label="LUMI coin" className="h-full w-full drop-shadow-xl">
+      <svg viewBox="0 0 100 100" role="img" aria-label="UTYA coin" className="h-full w-full drop-shadow-xl">
         <defs>
           <linearGradient id="lumi-coin" x1="0" y1="0" x2="1" y2="1">
             <stop offset="0" stopColor="var(--primary)" />

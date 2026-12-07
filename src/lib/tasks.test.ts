@@ -1,8 +1,8 @@
 import { describe, expect, it } from "vitest";
 import { TASKS } from "./tasks";
 
-describe("LUMI tasks", () => {
-  it("removes Play Talon and includes all requested Mikasa, Nors and LUMI community tasks", () => {
+describe("UTYA tasks", () => {
+  it("removes Play Talon and includes all requested Mikasa, Nors and UTYA community tasks", () => {
     expect(
       TASKS.some((t) => t.id === "open-talon" || t.title.toLowerCase().includes("talon")),
     ).toBe(false);

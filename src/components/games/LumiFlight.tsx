@@ -122,7 +122,7 @@ export function LumiFlight({
   return (
     <section className="stone-surface p-5" data-enter>
       <div className="flex flex-wrap items-center justify-between gap-3">
-        <h2 className="text-xl font-bold">Lumi Flight</h2>
+        <h2 className="text-xl font-bold">Utya Flight</h2>
         <div className="flex gap-3 text-sm tabular-nums">
           <span className="text-muted-foreground">
             Score <b className="text-foreground">{score}</b>
@@ -137,7 +137,7 @@ export function LumiFlight({
           ref={canvas}
           width={FLIGHT.width}
           height={FLIGHT.height}
-          aria-label="Lumi Flight game"
+          aria-label="Utya Flight game"
           className="block aspect-[3/4] w-full touch-none select-none"
           onPointerDown={() => flap()}
         />

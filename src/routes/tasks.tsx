@@ -12,16 +12,16 @@ import { COIN_SYMBOL, TASK_USD, usdToCoins } from "@/lib/mining";
 import { type GramTask } from "@/lib/tasks";
 import { useTasks } from "@/hooks/use-tasks";
 import { rewardImages } from "@/lib/reward-images";
-import tasksArt from "@/assets/pengu/tasks-penguin.webp.asset.json";
+import tasksArt from "@/assets/pengu/tasks-duck.webp.asset.json";
 import { haptic, openTelegramLink } from "@/lib/telegram";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
-      { title: "Tasks — LUMI Miner" },
-      { name: "description", content: "Complete partner and community tasks to earn LUMI rewards at live prices." },
-      { property: "og:title", content: "Tasks — LUMI Miner" },
-      { property: "og:description", content: "Complete partner and community tasks to earn LUMI rewards at live prices." },
+      { title: "Tasks — UTYA Miner" },
+      { name: "description", content: "Complete partner and community tasks to earn UTYA rewards at live prices." },
+      { property: "og:title", content: "Tasks — UTYA Miner" },
+      { property: "og:description", content: "Complete partner and community tasks to earn UTYA rewards at live prices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -43,7 +43,7 @@ function TasksPage() {
     <AppScreen>
       <UserHeader balance={state.coins} />
 
-      <img src={tasksArt.url} alt="Penguin with a task checklist" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
+      <img src={tasksArt.url} alt="Duckling with a task checklist" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
       <section className="stone-surface mb-5 p-5" data-enter>
         <div className="flex flex-wrap items-start justify-between gap-3">
           <div>

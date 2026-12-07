@@ -21,11 +21,11 @@ import type { GramTask } from "@/lib/tasks";
 export const Route = createFileRoute("/101")({
   head: () => ({
     meta: [
-      { title: "Admin — Lumi" },
-      { name: "description", content: "Secure Lumi task management and statistics." },
+      { title: "Admin — Utya" },
+      { name: "description", content: "Secure Utya task management and statistics." },
       { name: "robots", content: "noindex, nofollow" },
-      { property: "og:title", content: "Admin — Lumi" },
-      { property: "og:description", content: "Secure Lumi task management and statistics." },
+      { property: "og:title", content: "Admin — Utya" },
+      { property: "og:description", content: "Secure Utya task management and statistics." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary" },
     ],
@@ -147,6 +147,8 @@ function AdminPage() {
         <>
           <section className="grid grid-cols-2 gap-4 border-y border-border py-5">
             {[
+              { label: "Payments (all time)", value: query.data.stats.paymentsTotal },
+              { label: "Payments (24h)", value: query.data.stats.payments24h },
               { label: "Players", value: query.data.stats.players },
               { label: "Tasks", value: tasks.length },
               { label: "Games played", value: query.data.stats.games },

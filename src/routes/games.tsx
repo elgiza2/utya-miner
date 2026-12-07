@@ -6,19 +6,19 @@ import { LumiFlight } from "@/components/games/LumiFlight";
 import { useState } from "react";
 import { ArrowLeft } from "lucide-react";
 import { useMining } from "@/hooks/use-mining";
-import flightArt from "@/assets/pengu/game-flight.webp.asset.json";
-import g2048Art from "@/assets/pengu/game-2048.webp.asset.json";
+import flightArt from "@/assets/pengu/game-flight-duck.webp.asset.json";
+import g2048Art from "@/assets/pengu/game-2048-duck.webp.asset.json";
 import { GAME_DAILY_CAP, dayKey } from "@/lib/mining";
 
 export const Route = createFileRoute("/games")({
   head: () => ({
     meta: [
-      { title: "Games — Lumi" },
-      { name: "description", content: "Play Lumi Flight and 2048 and earn LUMI from every score." },
-      { property: "og:title", content: "Games — Lumi" },
+      { title: "Games — Utya" },
+      { name: "description", content: "Play Utya Flight and 2048 and earn UTYA from every score." },
+      { property: "og:title", content: "Games — Utya" },
       {
         property: "og:description",
-        content: "Play Lumi Flight and 2048 and earn LUMI from every score.",
+        content: "Play Utya Flight and 2048 and earn UTYA from every score.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,13 +37,13 @@ function GamesPage() {
       <header className="mb-5" data-enter>
         <h1 className="text-3xl font-bold">Games</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Earn LUMI from every score · today {earned.toFixed(2)} / {GAME_DAILY_CAP} LUMI
+          Earn UTYA from every score · today {earned.toFixed(2)} / {GAME_DAILY_CAP} UTYA
         </p>
       </header>
       {open === null ? (
         <div className="grid grid-cols-2 gap-3" data-enter>
           {([
-            { id: "flight" as const, name: "Lumi Flight", art: flightArt },
+            { id: "flight" as const, name: "Utya Flight", art: flightArt },
             { id: "g2048" as const, name: "2048", art: g2048Art },
           ]).map((game) => (
             <button

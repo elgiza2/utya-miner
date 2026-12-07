@@ -11,16 +11,16 @@ import { BOT_URL, inviteLink } from "@/lib/bot";
 import { pricesQuery, usePrices } from "@/lib/gram-price";
 import { COIN_SYMBOL, REFERRAL_USD, usdToCoins } from "@/lib/mining";
 import { rewardImages } from "@/lib/reward-images";
-import referArt from "@/assets/pengu/refer-penguins.webp.asset.json";
+import referArt from "@/assets/pengu/refer-ducks.webp.asset.json";
 import { haptic, openTelegramLink } from "@/lib/telegram";
 
 export const Route = createFileRoute("/refer")({
   head: () => ({
     meta: [
-      { title: "Invite friends — LUMI Miner" },
-      { name: "description", content: "Share your LUMI Miner invite link and view referral rewards." },
-      { property: "og:title", content: "Invite friends — LUMI Miner" },
-      { property: "og:description", content: "Share your LUMI Miner invite link and view referral rewards." },
+      { title: "Invite friends — UTYA Miner" },
+      { name: "description", content: "Share your UTYA Miner invite link and view referral rewards." },
+      { property: "og:title", content: "Invite friends — UTYA Miner" },
+      { property: "og:description", content: "Share your UTYA Miner invite link and view referral rewards." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -64,7 +64,7 @@ function ReferPage() {
     <AppScreen>
       <UserHeader balance={state.coins} />
 
-      <img src={referArt.url} alt="Two penguins sharing coins" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
+      <img src={referArt.url} alt="Two ducklings high-fiving" width={1200} height={675} className="mb-4 aspect-[16/9] w-full rounded-[28px] border border-border object-cover" data-enter />
       <section className="stone-surface game-banner p-5 sm:p-6" data-enter>
         <div className="flex flex-wrap items-center justify-between gap-4">
           <div>

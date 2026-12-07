@@ -40,7 +40,7 @@ export const useMining = () => {
   const run = useCallback(
     (data: Omit<Parameters<typeof miningAction>[0]["data"], "initData">) => {
       if (!initData) {
-        toast.error("Open Lumi from Telegram to save your rewards.");
+        toast.error("Open Utya from Telegram to save your rewards.");
         return;
       }
       mutation.mutate(data);

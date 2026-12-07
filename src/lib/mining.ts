@@ -3,7 +3,7 @@
  * convert it to GRAM at live market prices, then withdraw GRAM. Pure functions so they can be tested.
  */
 
-export const COIN_SYMBOL = "LUMI";
+export const COIN_SYMBOL = "UTYA";
 
 export const SESSION_MS = 2 * 60 * 60 * 1000; // one mining session = 2h
 export const FREE_SESSION_REWARD = 0.5; // COIN per free session (no server)
@@ -16,7 +16,7 @@ export const WELCOME_USD = 44; // Default 4-year account reward; actual reward s
 export const TASK_USD = 5;
 export const REFERRAL_USD = 7;
 
-export const MIN_WITHDRAWAL = 150; // LUMI only; GRAM needs just a positive balance.
+export const MIN_WITHDRAWAL = 150; // UTYA only; GRAM needs just a positive balance.
 export const WITHDRAWAL_FEE = 0.22; // GRAM, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
 export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
@@ -51,12 +51,12 @@ export const accountAgeRewardUsd = (years: number): number => {
 };
 export const SERVER_REWARD_PER_TON = 0.5;
 const NFTS: readonly [string, string, number][] = [
-  ["Royal Pengu", "Common", 1], ["Cool Pengu", "Common", 3], ["DJ Pengu", "Uncommon", 5],
-  ["Astro Pengu", "Uncommon", 8], ["Blossom Pengu", "Rare", 12], ["Pirate Pengu", "Rare", 18],
-  ["Wizard Pengu", "Epic", 25], ["Cyber Pengu", "Epic", 35], ["Prism Pengu", "Legendary", 50],
+  ["Royal Duck", "Common", 1], ["Cool Duck", "Common", 3], ["DJ Duck", "Uncommon", 5],
+  ["Astro Duck", "Uncommon", 8], ["Blossom Duck", "Rare", 12], ["Pirate Duck", "Rare", 18],
+  ["Wizard Duck", "Epic", 25], ["Cyber Duck", "Epic", 35], ["Prism Duck", "Legendary", 50],
 ];
 export const SERVER_COUNT = NFTS.length;
-/** The 9 Pengu NFTs. Ids keep the old `server-N` form so earlier purchases still count. */
+/** The 9 Duck NFTs. Ids keep the old `server-N` form so earlier purchases still count. */
 export const SERVERS = NFTS.map(([name, rarity, priceTon], index) => ({
   id: `server-${index + 1}`,
   name,
@@ -193,20 +193,20 @@ export const convertCoins = (
   return { ...state, coins: round(state.coins - coins), gram: round(state.gram + gram) };
 };
 
-export type WithdrawalStep = "fee" | "ads" | "invites" | "balance" | "ready";
+export type WithdrawalStep = "fee" | "nft" | "ads" | "balance" | "ready";
 
 export interface WithdrawalCheck {
   balanceOk: boolean;
   feePaid: boolean;
-  invitesOk: boolean;
-  /** Pay first, invite friends next; a positive balance is required, with no minimum or time window. */
+  nftOk: boolean;
+  /** Pay first, then own an NFT, invite friends next; a positive balance is required, with no minimum or time window. */
   nextStep: WithdrawalStep;
   allowed: boolean;
 }
 
 export const checkWithdrawal = (input: {
-  balance: number; // Selected currency amount, LUMI or GRAM
-  asset?: "LUMI" | "GRAM";
+  balance: number; // Selected currency amount, UTYA or GRAM
+  asset?: "UTYA" | "GRAM";
   feePaid: boolean;
   referrals: number; // Qualified referrals only: an invited friend counts once their account is verified.
   purchasedServer?: boolean;
@@ -214,20 +214,21 @@ export const checkWithdrawal = (input: {
 }): WithdrawalCheck => {
   const adsOk = (input.adsWatched ?? 0) >= WITHDRAWAL_ADS;
   const balanceOk = Number.isFinite(input.balance) && (input.asset === "GRAM" ? input.balance > 0 : input.balance >= MIN_WITHDRAWAL);
-  const invitesOk = input.referrals >= WITHDRAWAL_REFERRALS || input.purchasedServer === true;
+  // After the verification fee, owning an NFT is required before withdrawing.
+  const nftOk = input.purchasedServer === true;
   const nextStep: WithdrawalStep = !input.feePaid
     ? "fee"
-    : !invitesOk
-      ? "invites"
+    : !nftOk
+      ? "nft"
     : !adsOk
       ? "ads"
       : !balanceOk
         ? "balance"
         : "ready";
-  return { balanceOk, feePaid: input.feePaid, invitesOk, nextStep, allowed: nextStep === "ready" };
+  return { balanceOk, feePaid: input.feePaid, nftOk, nextStep, allowed: nextStep === "ready" };
 };
 
-// Mini games pay LUMI from their final score, up to a daily cap.
+// Mini games pay UTYA from their final score, up to a daily cap.
 export const GAME_DAILY_CAP = 5;
 export const GAME_RATES = { flight: 0.05, g2048: 0.001 } as const;
 export type GameId = keyof typeof GAME_RATES;

@@ -18,6 +18,7 @@ import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { BottomNav } from "../components/gram/BottomNav";
+import { ParticleField } from "../components/gram/ParticleField";
 
 function NotFoundComponent() {
   return (
@@ -92,18 +93,14 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
       { name: "theme-color", content: "#0c0c0c" },
-      { title: "LUMI Miner" },
-      { name: "description", content: "Mine LUMI on Telegram and cash out in GRAM." },
-      { property: "og:title", content: "LUMI Miner" },
-      { property: "og:description", content: "Mine LUMI on Telegram and cash out in GRAM." },
+      { title: "UTYA Miner" },
+      { name: "description", content: "Mine UTYA on Telegram and cash out in GRAM." },
+      { property: "og:title", content: "UTYA Miner" },
+      { property: "og:description", content: "Mine UTYA on Telegram and cash out in GRAM." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
     links: [
-      {
-        rel: "stylesheet",
-        href: "https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&display=swap",
-      },
       {
         rel: "stylesheet",
         href: appCss,
@@ -144,7 +141,7 @@ function RootComponent() {
         {/* Required: nested routes render here. Removing <Outlet /> breaks all child routes. */}
         {/* Background lives here so it is not re-downloaded on every page change. */}
         <div className="app-video" aria-hidden="true">
-          <video autoPlay loop muted playsInline preload="auto" src="https://d8j0ntlcm91z4.cloudfront.net/user_38xzZboKViGWJOttwIXH07lWA1P/hf_20260508_064122_c4750c0e-7476-4b44-94a2-a85a65c63bf2.mp4" />
+          <ParticleField />
         </div>
         <svg className="absolute h-0 w-0" aria-hidden="true">
           <filter id="c3-noise">

@@ -13,7 +13,7 @@ export function useAds(placement:AdPlacement) {
     if(busy)return;const initData=getWebApp()?.initData ?? '';
     const sdk=(window as unknown as Record<string,((options:{ymid:string;requestVar:string})=>Promise<unknown>)|undefined>)[AD_SDK];
     if(!sdk)throw new Error('Ads are unavailable right now. Try again.');
-    if(!initData)throw new Error('Open Lumi from Telegram to watch rewarded ads.');
+    if(!initData)throw new Error('Open Utya from Telegram to watch rewarded ads.');
     setBusy(true);setPending(false);
     try {const view=await start({data:{initData,placement}});const previous=client.getQueryData<{adsWatched:number}>(['lumi-mining'])?.adsWatched ?? 0;await sdk({ymid:view.id,requestVar:placement});
       // The SDK completion alone cannot authorize a financial entitlement.

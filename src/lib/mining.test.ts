@@ -25,11 +25,11 @@ import {
 } from "./mining";
 import { PAYMENT_ADDRESS, serverPurchaseTx } from "./payments";
 
-const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2 };
+const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
 
 describe("withdrawal rules", () => {
-  it("uses LUMI as the coin symbol and retains withdrawal rules", () => {
-    expect(COIN_SYMBOL).toBe("LUMI");
+  it("uses UTYA as the coin symbol and retains withdrawal rules", () => {
+    expect(COIN_SYMBOL).toBe("UTYA");
     expect(MIN_WITHDRAWAL).toBe(150);
     expect(checkWithdrawal({ ...ready, balance: 149.99 }).nextStep).toBe("balance");
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
@@ -43,43 +43,19 @@ describe("withdrawal rules", () => {
     expect(checkWithdrawal({ balance: 0, feePaid: false, referrals: 0 }).nextStep).toBe("fee");
   });
 
-  it("asks for 3 invites after the fee is paid", () => {
+  it("requires buying an NFT after the verification fee", () => {
     expect(
-      checkWithdrawal({ balance: 150, feePaid: true, referrals: 2, adsWatched: 0 }).nextStep,
-    ).toBe("invites");
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 2 }).nextStep,
+    ).toBe("nft");
     expect(
-      checkWithdrawal({ balance: 150, feePaid: true, referrals: 2, adsWatched: 0 }).allowed,
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: false }).allowed,
     ).toBe(false);
-  });
-
-  it("accepts a purchased server instead of referrals", () => {
     expect(
-      checkWithdrawal({
-        balance: 150,
-        feePaid: true,
-        referrals: 0,
-        adsWatched: 2,
-        purchasedServer: true,
-      }).allowed,
-    ).toBe(true);
-    expect(
-      checkWithdrawal({
-        balance: 150,
-        feePaid: true,
-        referrals: 0,
-        adsWatched: 0,
-        purchasedServer: true,
-      }).nextStep,
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 0, purchasedServer: true }).nextStep,
     ).toBe("ads");
     expect(
-      checkWithdrawal({
-        balance: 150,
-        feePaid: true,
-        referrals: 0,
-        adsWatched: 2,
-        purchasedServer: false,
-      }).nextStep,
-    ).toBe("invites");
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 2, purchasedServer: true }).allowed,
+    ).toBe(true);
   });
 
   it("a purchased server does not replace the 0.3 GRAM fee", () => {
@@ -88,7 +64,7 @@ describe("withdrawal rules", () => {
     ).toBe("fee");
   });
 
-  it.each(["LUMI", "GRAM"])("requires at least 150 %s after conditions", () => {
+  it.each(["UTYA", "GRAM"])("requires at least 150 %s after conditions", () => {
     expect(checkWithdrawal({ ...ready, balance: 149 }).allowed).toBe(false);
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
     expect(checkWithdrawal({ ...ready, balance: 0 }).allowed).toBe(false);
@@ -97,8 +73,8 @@ describe("withdrawal rules", () => {
 });
 
 describe("ads condition", () => {
-  it("requires invites before two ads after the fee", () => {
-    expect(checkWithdrawal({ ...ready, referrals: 0, adsWatched: 0 }).nextStep).toBe("invites");
+  it("requires the NFT before two ads after the fee", () => {
+    expect(checkWithdrawal({ ...ready, purchasedServer: false, adsWatched: 0 }).nextStep).toBe("nft");
     expect(checkWithdrawal({ ...ready, adsWatched: 1 }).nextStep).toBe("ads");
     expect(checkWithdrawal({ ...ready, feePaid: false, adsWatched: 0 }).nextStep).toBe("fee");
   });
@@ -108,10 +84,10 @@ describe("purchased servers", () => {
   it("offers exactly nine NFTs starting at 1 TON", () => {
     expect(SERVERS).toHaveLength(9);
     expect(SERVERS[0]?.priceTon).toBe(1);
-    expect(SERVERS[0]?.name).toBe("Royal Pengu");
+    expect(SERVERS[0]?.name).toBe("Royal Duck");
     expect(SERVERS[1]?.priceTon).toBe(3);
   });
-  it("adds 0.5 LUMI per TON per two-hour session", () => {
+  it("adds 0.5 UTYA per TON per two-hour session", () => {
     const first = recordServerPurchase(initialMiningState(0), {
       serverId: "server-1",
       boc: "wallet-result-1",

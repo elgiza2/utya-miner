@@ -2,7 +2,7 @@ import { createFileRoute, Link } from "@tanstack/react-router";
 import { ArrowUpRight, Gift, Users, Zap } from "lucide-react";
 import { AppScreen } from "@/components/gram/AppScreen";
 import { GramIcon } from "@/components/gram/GramIcon";
-import penguinsHero from "@/assets/pengu/home-penguins.webp.asset.json";
+import penguinsHero from "@/assets/pengu/home-ducks.webp.asset.json";
 import { UserHeader } from "@/components/gram/UserHeader";
 import { Button } from "@/components/ui/button";
 import { useMining } from "@/hooks/use-mining";
@@ -13,10 +13,10 @@ import { haptic } from "@/lib/telegram";
 
 export const Route = createFileRoute("/")({
   head: () => ({ meta: [
-    { title: "LUMI — Your mining overview" },
-    { name: "description", content: "Your LUMI mining overview. Mine LUMI, collect Pengu NFTs and manage your TON wallet." },
-    { property: "og:title", content: "LUMI — Your mining overview" },
-    { property: "og:description", content: "Mine LUMI, collect rewards and manage your wallet at live market prices." },
+    { title: "UTYA — Your mining overview" },
+    { name: "description", content: "Your UTYA mining overview. Mine UTYA, collect Duck NFTs and manage your TON wallet." },
+    { property: "og:title", content: "UTYA — Your mining overview" },
+    { property: "og:description", content: "Mine UTYA, collect rewards and manage your wallet at live market prices." },
     { property: "og:type", content: "website" }, { name: "twitter:card", content: "summary_large_image" },
   ] }),
   loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery),
@@ -42,7 +42,7 @@ function HomePage() {
     <UserHeader balance={state.coins} />
     <section className="mx-auto flex max-w-xl flex-col gap-4">
       <div className="relative overflow-hidden rounded-[28px] border border-border" data-enter>
-        <img src={penguinsHero.url} alt="Lumi penguins holding a LUMI coin" width={1792} height={1008} className="aspect-[16/9] w-full object-cover" />
+        <img src={penguinsHero.url} alt="Utya duckling with UTYA coins" width={1792} height={1008} className="aspect-[16/9] w-full object-cover" />
         <div className="bg-card/70 px-5 py-4 text-center">
           <p className="text-[11px] font-semibold uppercase tracking-[0.22em] text-muted-foreground">Total Balance</p>
           <h1 className="mt-1 font-display text-4xl font-bold tracking-tight tabular-nums">

@@ -13,10 +13,10 @@ import { serverPurchaseTx, shortAddress } from "@/lib/payments";
 
 export const Route = createFileRoute("/servers")({
   head: () => ({ meta: [
-    { title: "Pengu NFTs — LUMI" },
-    { name: "description", content: "Collect 9 Pengu NFTs from 1 TON. Each NFT boosts your LUMI mining." },
-    { property: "og:title", content: "Pengu NFTs — LUMI" },
-    { property: "og:description", content: "Collect 9 Pengu NFTs that boost your LUMI mining." },
+    { title: "Duck NFTs — UTYA" },
+    { name: "description", content: "Collect 9 Duck NFTs from 1 TON. Each NFT boosts your UTYA mining." },
+    { property: "og:title", content: "Duck NFTs — UTYA" },
+    { property: "og:description", content: "Collect 9 Duck NFTs that boost your UTYA mining." },
     { property: "og:type", content: "website" },
     { name: "twitter:card", content: "summary_large_image" },
   ] }),
@@ -58,7 +58,7 @@ function ServersPage() {
   return <AppScreen>
     <UserHeader balance={state.coins} />
     <header className="mb-5" data-enter>
-      <h1 className="font-display text-3xl font-bold">Pengu NFTs</h1>
+      <h1 className="font-display text-3xl font-bold">Duck NFTs</h1>
       <p className="mt-1 text-sm text-muted-foreground">9 collectibles · each one boosts your mining</p>
     </header>
 
@@ -91,7 +91,7 @@ function ServersPage() {
     <Dialog open={selected != null && !modalOpen} onOpenChange={(open) => { if (!open && !busy) setSelectedId(null); }}>
       <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto" onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
         <DialogTitle className="font-display">{submitted ? "Transaction submitted" : selected?.name}</DialogTitle>
-        <DialogDescription>{submitted ? "Saved on this device. Blockchain confirmation and real payouts are not available yet." : `${selected?.rarity ?? ""} Pengu NFT · approve the purchase in your TON wallet.`}</DialogDescription>
+        <DialogDescription>{submitted ? "Saved on this device. Blockchain confirmation and real payouts are not available yet." : `${selected?.rarity ?? ""} Duck NFT · approve the purchase in your TON wallet.`}</DialogDescription>
         {selected && <>
           <img src={serverImages[selected.imageIndex]?.url} alt={selected.name} className="mx-auto aspect-square w-48 rounded-2xl object-cover" />
           <dl className="space-y-2.5 rounded-2xl bg-secondary/60 p-4 text-sm">
