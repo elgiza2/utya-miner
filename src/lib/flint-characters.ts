@@ -1,0 +1,27 @@
+/**
+ * FLINT character cast — 3D fluffy furry anime characters, bundled directly
+ * in the repo (Vite static imports). These are local files, not Lovable
+ * asset-host pointers: the *.asset.json pattern only works for images
+ * already published to the Lovable asset host, so generated art ships as
+ * real .webp files imported here.
+ */
+import hero from "@/assets/flint-characters/hero.webp";
+import fox from "@/assets/flint-characters/fox.webp";
+import panther from "@/assets/flint-characters/panther.webp";
+import penguin from "@/assets/flint-characters/penguin.webp";
+
+export const FLINT_CHARACTERS = {
+  /** Hero — chubby cream duck, red scarf, gold coin. Home hero + invite. */
+  hero: { url: hero, alt: "FLINT — fluffy 3D duck hero with a red scarf holding a gold coin" },
+  /** Fox — golden-orange, playful. Games + store. */
+  fox: { url: fox, alt: "Golden fluffy 3D fox, playful" },
+  /** Panther — sleek black with gold accents. Missions + wallet. */
+  panther: { url: panther, alt: "Sleek black fluffy 3D panther with gold accents" },
+  /** Penguin — small round blue-and-cream, cheerful. Tasks + empty states. */
+  penguin: { url: penguin, alt: "Small round fluffy 3D penguin waving" },
+} as const;
+
+export type FlintCharacterId = keyof typeof FLINT_CHARACTERS;
+
+/** Round-robin cast for quest cards, stamps and strips. */
+export const FLINT_CAST: FlintCharacterId[] = ["hero", "fox", "panther", "penguin"];

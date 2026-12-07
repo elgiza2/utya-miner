@@ -12,6 +12,7 @@ import { Route as rootRouteImport } from './routes/__root'
 import { Route as IndexRouteImport } from './routes/index'
 import { Route as R101RouteImport } from './routes/101'
 import { Route as GamesRouteImport } from './routes/games'
+import { Route as ProfileRouteImport } from './routes/profile'
 import { Route as ReferRouteImport } from './routes/refer'
 import { Route as ServersRouteImport } from './routes/servers'
 import { Route as ShopRouteImport } from './routes/shop'
@@ -36,6 +37,11 @@ const R101Route = R101RouteImport.update({
 const GamesRoute = GamesRouteImport.update({
   id: '/games',
   path: '/games',
+  getParentRoute: () => rootRouteImport,
+} as any)
+const ProfileRoute = ProfileRouteImport.update({
+  id: '/profile',
+  path: '/profile',
   getParentRoute: () => rootRouteImport,
 } as any)
 const ReferRoute = ReferRouteImport.update({
@@ -96,6 +102,7 @@ export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/profile': typeof ProfileRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
@@ -111,6 +118,7 @@ export interface FileRoutesByTo {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/profile': typeof ProfileRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
@@ -127,6 +135,7 @@ export interface FileRoutesById {
   '/': typeof IndexRoute
   '/101': typeof R101Route
   '/games': typeof GamesRoute
+  '/profile': typeof ProfileRoute
   '/refer': typeof ReferRoute
   '/servers': typeof ServersRoute
   '/shop': typeof ShopRoute
@@ -144,6 +153,7 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/profile'
     | '/refer'
     | '/servers'
     | '/shop'
@@ -159,6 +169,7 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/profile'
     | '/refer'
     | '/servers'
     | '/shop'
@@ -174,6 +185,7 @@ export interface FileRouteTypes {
     | '/'
     | '/101'
     | '/games'
+    | '/profile'
     | '/refer'
     | '/servers'
     | '/shop'
@@ -190,6 +202,7 @@ export interface RootRouteChildren {
   IndexRoute: typeof IndexRoute
   R101Route: typeof R101Route
   GamesRoute: typeof GamesRoute
+  ProfileRoute: typeof ProfileRoute
   ReferRoute: typeof ReferRoute
   ServersRoute: typeof ServersRoute
   ShopRoute: typeof ShopRoute
@@ -223,6 +236,13 @@ declare module '@tanstack/react-router' {
       path: '/games'
       fullPath: '/games'
       preLoaderRoute: typeof GamesRouteImport
+      parentRoute: typeof rootRouteImport
+    }
+    '/profile': {
+      id: '/profile'
+      path: '/profile'
+      fullPath: '/profile'
+      preLoaderRoute: typeof ProfileRouteImport
       parentRoute: typeof rootRouteImport
     }
     '/refer': {
@@ -302,6 +322,7 @@ const rootRouteChildren: RootRouteChildren = {
   IndexRoute: IndexRoute,
   R101Route: R101Route,
   GamesRoute: GamesRoute,
+  ProfileRoute: ProfileRoute,
   ReferRoute: ReferRoute,
   ServersRoute: ServersRoute,
   ShopRoute: ShopRoute,

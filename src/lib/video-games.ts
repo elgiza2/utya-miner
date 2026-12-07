@@ -31,6 +31,20 @@ export type VideoGameId = (typeof VIDEO_GAMES)[number]['id'];
 export const VIDEO_GAME_IDS = VIDEO_GAMES.map((g) => g.id) as unknown as [VideoGameId, ...VideoGameId[]];
 export const videoGame = (id: string) => VIDEO_GAMES.find((g) => g.id === id);
 
+/**
+ * FLINT v2 ships 3 polished games only — quality over quantity. The other
+ * 12 engines, their tests and the server replay/verification stay intact;
+ * they are hidden from the UI only, so any of them can be re-listed later.
+ */
+export const FEATURED_GAMES = ['runner', 'flappy', 'snake'] as const;
+export type FeaturedVideoGameId = (typeof FEATURED_GAMES)[number];
+/** Character art shown on each featured game's start / game-over screen. */
+export const FEATURED_GAME_CHARACTER: Record<FeaturedVideoGameId, 'hero' | 'penguin' | 'fox'> = {
+  runner: 'hero',
+  flappy: 'penguin',
+  snake: 'fox',
+};
+
 /** A score is plausible only if it could be reached in the real time the run lasted. */
 export const plausibleScore = (id: VideoGameId, score: number, elapsedMs: number) => {
   const game = videoGame(id);

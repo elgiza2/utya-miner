@@ -1,13 +1,18 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowUpRight, Gift, Users, Zap, Gamepad2, ShoppingBag, Gem, Wallet } from 'lucide-react';
-import { AppScreen } from '@/components/gram/AppScreen';
-import { UserHeader } from '@/components/gram/UserHeader';
-import { Button } from '@/components/ui/button';
+import { ArrowUpRight, Gift, Users, Zap } from 'lucide-react';
+import { useEffect, useState } from 'react';
+import { FlintShell } from '@/components/flint/FlintShell';
+import { BigButton, Chip, FlintKicker, Ring } from '@/components/flint/primitives';
+import { FLINT_CHARACTERS } from '@/lib/flint-characters';
 import { useMining } from '@/hooks/use-mining';
+import { useTasks } from '@/hooks/use-tasks';
 import { formatUsd, GRAM_SWAP_URL, pricesQuery, usePrices } from '@/lib/gram-price';
 import { COIN_SYMBOL, dailyMiningCap, nextSessionReward, REFERRAL_USD, SESSION_MS, sessionProgress } from '@/lib/mining';
+import { getTelegramUser, haptic, type TgUser } from '@/lib/telegram';
+import { videoCovers } from '@/lib/video-covers';
 import { serverImages } from '@/lib/server-images';
-import { haptic } from '@/lib/telegram';
+import { FEATURED_GAMES } from '@/lib/video-games';
+
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
     { title: 'STONE — Mining Overview' }, { name: 'description', content: 'Your STONE account: FLNT mining, arcade, collectible ducks, tasks and TON purchases.' },
@@ -15,9 +20,14 @@ export const Route = createFileRoute('/')({
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery), component: HomePage,
 });
+
 function HomePage() {
   const prices = usePrices(Route.useLoaderData());
   const { state, now, start, claim } = useMining();
+  const { tasks: TASKS } = useTasks();
+  const [user, setUser] = useState<TgUser | null>(null);
+  useEffect(() => setUser(getTelegramUser()), []);
+  const name = user ? [user.first_name, user.last_name].filter(Boolean).join(' ') : 'Miner';
   const progress = sessionProgress(state, now), mining = state.sessionStartedAt != null, done = mining && progress >= 1;
   const reward = nextSessionReward(state, now), liveCoins = state.coins + (mining ? reward * progress : 0);
   const usd = prices.coin != null ? liveCoins * prices.coin : null;
@@ -25,14 +35,97 @@ function HomePage() {
   const remaining = mining ? Math.max(0, SESSION_MS - (now - (state.sessionStartedAt ?? now))) : 0;
   const dailyCap = dailyMiningCap(state);
   const ratio = Math.min(1, Math.max(0, mining ? progress : minedToday / dailyCap));
-  return <AppScreen home><UserHeader balance={state.coins}/><div className="editorial-home-layout">
-    <section className="editorial-home-cover"><img src={serverImages[0]?.url} alt="Black STONE duck collectible on a red background" /><p className="editorial-kicker cover-kicker">THE STONE<br />MINING CLUB</p><span className="cover-edition">FLNT / VOL. 01</span><div className="cover-copy"><h1>STONE<br />MINER.</h1></div></section>
-    <section><div className="editorial-ledger"><p className="editorial-kicker mb-4 text-muted-foreground">TOTAL BALANCE</p><p className="balance">{liveCoins.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })}<span className="ml-2 text-xl text-primary">{COIN_SYMBOL}</span></p><p className="mt-2 text-sm text-muted-foreground">≈ {usd != null ? formatUsd(usd) : '$—'}</p></div>
-      <div className="py-5"><div className="mb-3 flex flex-wrap items-center justify-between gap-2 text-xs"><span className="flex items-center gap-2"><span className="size-1.5 bg-primary"/>{done ? 'Session complete' : mining ? `Mining · ${formatRemaining(remaining)}` : 'Ready to mine'}</span><a href={GRAM_SWAP_URL} target="_blank" rel="noreferrer" className="flex items-center gap-1 text-muted-foreground">1 FLNT = {prices.coin != null ? formatUsd(prices.coin) : '$—'}<ArrowUpRight className="size-3"/></a></div><div className="stone-progress"><div style={{ width: `${ratio * 100}%` }}/></div>
-      <dl className="my-5 grid grid-cols-3 gap-2"><div><dt className="text-[10px] text-muted-foreground">Per 2 hours</dt><dd className="mt-1 font-display text-2xl">{reward} FLNT</dd></div><div><dt className="text-[10px] text-muted-foreground">Today / limit</dt><dd className="mt-1 font-display text-2xl">{minedToday} / {dailyCap}</dd></div><div><dt className="text-[10px] text-muted-foreground">NFT submissions</dt><dd className="mt-1 font-display text-2xl">{state.serverPurchases.length}</dd></div></dl>
-      <Button className="h-12 w-full" disabled={mining && !done} onClick={() => { haptic('medium'); if (done) claim(); else if (!mining) start(); }}>{done ? <Gift/> : <Zap/>}{done ? `Claim ${reward} FLNT` : mining ? `Mining · ${formatRemaining(remaining)}` : reward > 0 ? 'Start mining' : 'Daily limit reached'}<ArrowUpRight className="ml-auto"/></Button></div>
-      <div className="editorial-shortcuts"><Link to="/games"><Gamepad2 className="size-5 text-primary"/>15 arcade games<ArrowUpRight/></Link><Link to="/servers"><Gem className="size-5 text-primary"/>The collection<ArrowUpRight/></Link><Link to="/shop"><ShoppingBag className="size-5 text-primary"/>TON shop<ArrowUpRight/></Link><Link to="/wallet"><Wallet className="size-5 text-primary"/>Your wallet<ArrowUpRight/></Link><Link to="/refer"><Users className="size-5 text-primary"/>Invite · ${REFERRAL_USD}<ArrowUpRight/></Link><Link to="/tasks"><Gift className="size-5 text-primary"/>Community tasks<ArrowUpRight/></Link></div>
+  const openTasks = TASKS.filter((t) => !state.completedTasks.includes(t.id)).length;
+
+  return <FlintShell>
+    {/* Poster hero: FLINT the duck inside the session ring, balance as the headline. */}
+    <section className="flint-poster flint-hero" data-flint-enter>
+      <div className="flint-hero-top">
+        <div>
+          <FlintKicker>THE STONE<br />MINING CLUB</FlintKicker>
+          <p className="mt-2 text-[10px] font-bold tracking-[0.25em] opacity-80">FLNT / VOL. 02</p>
+        </div>
+        <Link to="/profile" className="flint-avatar-btn" aria-label="Your profile">
+          <img src={FLINT_CHARACTERS.hero.url} alt="" />
+          {name}
+        </Link>
+      </div>
+      <div className="flint-hero-character">
+        <Ring progress={ratio} size={248} stroke={10}>
+          <img src={FLINT_CHARACTERS.hero.url} alt={FLINT_CHARACTERS.hero.alt} className="flint-ring-img flint-float" />
+        </Ring>
+      </div>
+      <div className="pb-6 pt-5 text-center">
+        <p className="flint-hero-balance">
+          {liveCoins.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <small>{COIN_SYMBOL}</small>
+        </p>
+        <p className="mt-1 text-sm opacity-85">≈ {usd != null ? formatUsd(usd) : '$—'} · <a href={GRAM_SWAP_URL} target="_blank" rel="noreferrer" className="underline">1 FLNT = {prices.coin != null ? formatUsd(prices.coin) : '$—'}</a></p>
+        <p className="mt-3 text-xs font-bold tracking-[0.2em] uppercase opacity-90">
+          {done ? 'Session complete — claim it' : mining ? `Mining · ${formatRemaining(remaining)}` : 'Ready to mine'}
+        </p>
+        <div className="mx-auto mt-4 max-w-xs">
+          <BigButton variant="cream" disabled={mining && !done} onClick={() => { haptic('medium'); if (done) claim(); else if (!mining) start(); }}>
+            {done ? <><Gift className="mr-2 inline size-5" />Claim {reward} FLNT</> : mining ? <>Mining · {formatRemaining(remaining)}</> : reward > 0 ? <><Zap className="mr-2 inline size-5" />Start mining</> : 'Daily limit reached'}
+          </BigButton>
+        </div>
+      </div>
     </section>
-  </div></AppScreen>;
+
+    {/* Stats, no ledger table. */}
+    <div className="mt-4 grid grid-cols-3 gap-2" data-flint-enter>
+      <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">PER 2 HOURS</p><p className="mt-1 font-display text-2xl">{reward} <span className="text-sm text-primary">FLNT</span></p></div>
+      <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">TODAY / LIMIT</p><p className="mt-1 font-display text-2xl">{minedToday} / {dailyCap}</p></div>
+      <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">YOUR DUCKS</p><p className="mt-1 font-display text-2xl">{state.serverPurchases.length} / 9</p></div>
+    </div>
+
+    {/* Tonight's drops — swipeable strip. */}
+    <section className="mt-6" data-flint-enter>
+      <div className="mb-3 flex items-end justify-between">
+        <div><FlintKicker className="text-primary">TONIGHT'S DROPS</FlintKicker><h2 className="mt-1 font-display text-3xl">PLAY SOMETHING.</h2></div>
+        <Link to="/games" className="flex items-center gap-1 text-xs font-bold text-primary">All games <ArrowUpRight className="size-3" /></Link>
+      </div>
+      <div className="flint-strip">
+        {FEATURED_GAMES.map((id) => (
+          <Link key={id} to="/games" className="flint-strip-card">
+            <img src={videoCovers[id].url} alt="" />
+            <div className="flint-strip-body">
+              <h3>{id === 'runner' ? 'Duck Subway' : id === 'flappy' ? 'Flap Duck' : 'Neon Snake'}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{id === 'runner' ? 'Endless runner' : id === 'flappy' ? 'Fly the gaps' : 'Eat and grow'}</p>
+              <span className="mt-3 inline-block"><Chip tone="red">Play</Chip></span>
+            </div>
+          </Link>
+        ))}
+        <Link to="/servers" className="flint-strip-card">
+          <img src={serverImages[0]?.url} alt="Duck NFT collectible" />
+          <div className="flint-strip-body">
+            <h3>The Collection</h3>
+            <p className="mt-1 text-xs text-muted-foreground">9 ducks · boost your mining</p>
+            <span className="mt-3 inline-block"><Chip tone="gold">Collect</Chip></span>
+          </div>
+        </Link>
+      </div>
+    </section>
+
+    {/* Missions teaser + invite poster. */}
+    <section className="mt-6 grid gap-3" data-flint-enter>
+      <Link to="/tasks" className="flint-card flex items-center gap-3 p-4">
+        <img src={FLINT_CHARACTERS.penguin.url} alt={FLINT_CHARACTERS.penguin.alt} className="h-16 w-16 rounded-2xl object-cover object-[center_25%]" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-xl">MISSIONS</p>
+          <p className="text-xs text-muted-foreground">{openTasks === 0 ? 'All missions done — nice work' : `${openTasks} open · earn FLNT per mission`}</p>
+        </div>
+        <ArrowUpRight className="size-5 shrink-0 text-primary" />
+      </Link>
+      <Link to="/refer" className="flint-poster flex items-center gap-3 p-4">
+        <img src={FLINT_CHARACTERS.fox.url} alt={FLINT_CHARACTERS.fox.alt} className="h-16 w-16 rounded-2xl object-cover object-[center_25%]" />
+        <div className="min-w-0 flex-1">
+          <p className="font-display text-xl text-[--poster-cream]">BRING YOUR CREW</p>
+          <p className="text-xs opacity-85">Earn ${REFERRAL_USD} in {COIN_SYMBOL} per qualified friend</p>
+        </div>
+        <Users className="size-5 shrink-0" />
+      </Link>
+    </section>
+  </FlintShell>;
 }
+
 function formatRemaining(ms: number) { const total = Math.ceil(ms / 1000); return `${Math.floor(total / 3600)}:${String(Math.floor(total % 3600 / 60)).padStart(2, '0')}:${String(total % 60).padStart(2, '0')}`; }

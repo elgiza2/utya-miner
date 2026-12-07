@@ -10,14 +10,14 @@ import {
   ShieldCheck,
   Tv,
   Wallet,
-  X,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
-import { AppScreen } from "@/components/gram/AppScreen";
+import { FlintShell } from "@/components/flint/FlintShell";
+import { BigButton, Chip, FlintKicker, FlintSheet } from "@/components/flint/primitives";
+import { FLINT_CHARACTERS } from "@/lib/flint-characters";
 import { GramMark } from "@/components/gram/GramMark";
 import { GramIcon } from "@/components/gram/GramIcon";
 import { Button } from "@/components/ui/button";
-import { Drawer, DrawerContent, DrawerTitle } from "@/components/ui/drawer";
 import { useAds } from "@/hooks/use-ads";
 import { useMining } from "@/hooks/use-mining";
 import { useReferrals } from "@/hooks/use-referrals";
@@ -39,12 +39,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Wallet — UTYA Miner" },
+      { title: "Vault — UTYA Miner" },
       {
         name: "description",
         content: "Convert FLNT to GRAM at live prices and withdraw to your TON wallet.",
       },
-      { property: "og:title", content: "Wallet — UTYA Miner" },
+      { property: "og:title", content: "Vault — UTYA Miner" },
       {
         property: "og:description",
         content: "Convert FLNT to GRAM at live prices and withdraw to your TON wallet.",
@@ -114,69 +114,51 @@ function WalletPage() {
   const coinsUsd = state.coins * (prices.coin ?? 0);
 
   return (
-    <AppScreen>
-      <header className="mb-6"><p className="editorial-kicker mb-4 text-primary">UTYA / FINANCE</p><h1>Your wallet.</h1></header>
-      <div className="mb-6 border-y border-border py-4"><p className="text-sm font-semibold">{now > 0 && withdrawalWindow(now).open ? 'Announced withdrawal date reached' : 'Withdrawals scheduled for 10 December'}</p><p className="mt-1 text-xs text-muted-foreground">Global opening: {WITHDRAWAL_OPEN_LABEL}. Verification fee: 0.5 TON, then an NFT purchase is required. Paying does not guarantee a payout. The payout service is not active yet.</p></div>
-      <section className="pt-4 text-center" data-enter>
-        <Button
-          type="button"
-          disabled={connecting}
-          onClick={connectWallet}
-          className="mx-auto inline-flex items-center gap-2 rounded-full bg-primary px-4 py-2 font-display text-sm font-bold text-primary-foreground shadow-peach"
-        >
-          {connecting ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wallet className="h-4 w-4" />} {address ? "Disconnect" : "Connect wallet"}
-        </Button>
-        <p className="mt-7 font-display text-5xl font-extrabold tracking-tight tabular-nums">
-          {formatUsd(gramUsd + coinsUsd)}
-        </p>
-        <p className="mt-2 inline-flex items-center gap-2 font-mono text-sm text-muted-foreground">
-          {address ? shortAddress(address) : "No wallet connected"}
-          <span
-            className={`rounded-md px-1.5 py-0.5 font-sans text-[10px] font-bold ${address ? "bg-success/15 text-success" : "bg-secondary text-muted-foreground"}`}
-          >
-            {address ? "TON" : "OFF"}
-          </span>
-        </p>
-        <div className="mx-auto mt-8 grid max-w-sm grid-cols-3 gap-2">
-          <Action
-            label="Withdraw"
-            onClick={() => {
-              haptic("medium");
-              setSheet("withdraw");
-            }}
-          >
-            <ArrowUpRight className="h-6 w-6" />
-          </Action>
-          <Action
-            label="Swap"
-            onClick={() => {
-              haptic("light");
-              setSheet("convert");
-            }}
-          >
-            <ArrowDownUp className="h-6 w-6" />
-          </Action>
-          <Action
-            label="Verify"
-            onClick={() => {
-              haptic("light");
-              setSheet("withdraw");
-            }}
-          >
-            <ShieldCheck className="h-6 w-6" />
-          </Action>
+    <FlintShell>
+      {/* Balance as the poster headline. */}
+      <section className="flint-poster p-5 text-center" data-flint-enter>
+        <div className="flex items-center justify-between">
+          <FlintKicker>UTYA / VAULT</FlintKicker>
+          <Chip tone={address ? "green" : "plain"}>{address ? "TON" : "OFF"}</Chip>
         </div>
+        <img src={FLINT_CHARACTERS.panther.url} alt={FLINT_CHARACTERS.panther.alt} className="mx-auto mt-4 h-28 w-28 rounded-full object-cover object-[center_25%] ring-4 ring-[--poster-cream]" />
+        <p className="flint-hero-balance mt-3">{formatUsd(gramUsd + coinsUsd)}</p>
+        <p className="mt-2 font-mono text-sm opacity-85">
+          {address ? shortAddress(address) : "No wallet connected"}
+        </p>
+        <div className="mx-auto mt-4 max-w-xs">
+          <BigButton variant="cream" disabled={connecting} onClick={() => void connectWallet()}>
+            {connecting ? <Loader2 className="mr-2 inline size-5 animate-spin" /> : <Wallet className="mr-2 inline size-5" />}
+            {address ? "Disconnect" : "Connect wallet"}
+          </BigButton>
+        </div>
+        <p className="mt-3 text-xs opacity-80">
+          {now > 0 && withdrawalWindow(now).open ? 'Announced withdrawal date reached' : 'Withdrawals scheduled for 10 December'} · {WITHDRAWAL_OPEN_LABEL}
+        </p>
       </section>
 
-      <div className="mt-9 flex items-center justify-between px-1" data-enter>
-        <h2 className="inline-flex items-center gap-1 font-display text-xl font-bold">
-          Assets <ChevronRight className="h-5 w-5 text-muted-foreground" />
+      {/* Two big poster actions. */}
+      <div className="mt-4 grid grid-cols-2 gap-3" data-flint-enter>
+        <BigButton variant="red" onClick={() => { haptic("light"); setSheet("convert"); }}>
+          <ArrowDownUp className="mr-2 inline size-5" /> Convert
+        </BigButton>
+        <BigButton variant="dark" onClick={() => { haptic("medium"); setSheet("withdraw"); }}>
+          <ArrowUpRight className="mr-2 inline size-5" /> Withdraw
+        </BigButton>
+      </div>
+      <p className="mt-3 text-center text-xs text-muted-foreground">
+        Verification fee: 0.5 TON, then an NFT purchase is required. Paying does not guarantee a payout. The payout service is not active yet.
+      </p>
+
+      <div className="mt-6 flex items-center justify-between px-1" data-flint-enter>
+        <h2 className="inline-flex items-center gap-1 font-display text-2xl">
+          ASSETS <ChevronRight className="h-5 w-5 text-muted-foreground" />
         </h2>
         <span className="inline-flex items-center gap-1.5 text-xs font-semibold text-success">
           <span className="h-1.5 w-1.5 rounded-full bg-success animate-live" /> Live
         </span>
       </div>
-      <section className="stone-surface mt-3 overflow-hidden p-0" data-enter>
+      <section className="flint-card flint-receipt mt-3" data-flint-enter>
         <AssetRow
           icon={<GramIcon className="h-9 w-9" />}
           name="GRAM"
@@ -228,30 +210,7 @@ function WalletPage() {
           markFeePaid(result.boc);
         }}
       />
-    </AppScreen>
-  );
-}
-
-function Action({
-  label,
-  onClick,
-  children,
-}: {
-  label: string;
-  onClick: () => void;
-  children: ReactNode;
-}) {
-  return (
-    <button
-      type="button"
-      onClick={onClick}
-      className="flex flex-col items-center gap-2 text-sm font-medium text-muted-foreground transition active:scale-95"
-    >
-      <span className="flex h-15 w-15 items-center justify-center rounded-full bg-secondary text-foreground">
-        {children}
-      </span>
-      {label}
-    </button>
+    </FlintShell>
   );
 }
 
@@ -269,11 +228,11 @@ function AssetRow({
   usd: number;
 }) {
   return (
-    <div className="grid grid-cols-[auto_minmax(0,1fr)_auto] items-center gap-3.5 border-b border-border/60 px-4 py-4 last:border-b-0">
+    <div className="flint-receipt-row">
       <span className="flex h-12 w-12 items-center justify-center rounded-full bg-primary/20 text-primary">
         {icon}
       </span>
-      <div className="min-w-0">
+      <div className="min-w-0 flex-1">
         <p className="truncate font-display text-base font-bold">{name}</p>
         <p className="truncate text-sm text-muted-foreground tabular-nums">
           {price != null ? formatUsd(price) : "—"}
@@ -284,38 +243,6 @@ function AssetRow({
         <p className="text-sm text-muted-foreground tabular-nums">{formatUsd(usd)}</p>
       </div>
     </div>
-  );
-}
-
-function Sheet({
-  open,
-  onClose,
-  title,
-  children,
-}: {
-  open: boolean;
-  onClose: () => void;
-  title: string;
-  children: ReactNode;
-}) {
-  return (
-    <Drawer open={open} onOpenChange={(o) => !o && onClose()} shouldScaleBackground={false}>
-      <DrawerContent className="mx-auto max-h-[92dvh] max-w-md overflow-y-auto rounded-t-3xl border-border bg-popover px-5 pb-8">
-        <div className="mt-3 flex items-center justify-between pb-2">
-          <DrawerTitle className="font-display text-xl font-bold">{title}</DrawerTitle>
-          <Button
-            type="button"
-            variant="outline"
-            onClick={onClose}
-            aria-label="Close"
-            className="flex h-9 w-9 items-center justify-center rounded-xl border border-border text-muted-foreground"
-          >
-            <X className="h-4 w-4" />
-          </Button>
-        </div>
-        {children}
-      </DrawerContent>
-    </Drawer>
   );
 }
 
@@ -339,8 +266,8 @@ function ConvertSheet({
   const receive = coinsToGram(value, coinUsd, gramUsd);
 
   return (
-    <Sheet open={open} onClose={onClose} title={`Convert ${COIN_SYMBOL}`}>
-      <div className="mt-6 rounded-2xl bg-secondary/60 p-4">
+    <FlintSheet open={open} onClose={onClose} title={`Convert ${COIN_SYMBOL}`}>
+      <div className="mt-4 rounded-2xl bg-secondary/60 p-4">
         <div className="flex items-center justify-between text-sm text-muted-foreground">
           <span>You pay</span>
           <Button
@@ -384,14 +311,14 @@ function ConvertSheet({
           setAmount("");
           onClose();
         }}
-        className="mt-5 flex h-13 w-full items-center justify-center rounded-xl bg-peach-gradient font-display text-base font-bold text-primary-foreground shadow-peach transition active:scale-[0.98] disabled:opacity-50"
+        className="mt-5 flex h-13 w-full items-center justify-center rounded-xl bg-primary font-display text-base font-bold text-primary-foreground transition active:scale-[0.98] disabled:opacity-50"
       >
         Convert to GRAM
       </Button>
       <p className="mt-3 text-center text-xs text-muted-foreground">
         Live FLNT rate · no hidden fees
       </p>
-    </Sheet>
+    </FlintSheet>
   );
 }
 
@@ -472,7 +399,7 @@ function WithdrawSheet({
   };
 
   return (
-    <Sheet open={open} onClose={onClose} title="Withdraw">
+    <FlintSheet open={open} onClose={onClose} title="Withdraw">
       <p className="mt-4 border-y border-border py-3 text-xs text-muted-foreground">Scheduled for {WITHDRAWAL_OPEN_LABEL}. Payout service is not active. Do not pay to expect an immediate withdrawal; the fee and NFT purchase do not guarantee a payout.</p>
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
@@ -535,7 +462,7 @@ function WithdrawSheet({
         </>
       )}
       {check.nextStep === "nft" && (
-        <Link to="/servers" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-peach-gradient font-display text-sm font-bold text-primary-foreground shadow-peach">
+        <Link to="/servers" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground">
           Buy NFT
         </Link>
       )}
@@ -545,7 +472,7 @@ function WithdrawSheet({
         </PrimaryButton>
       )}
       {check.nextStep === "balance" && (
-        <Link to="/" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center rounded-xl bg-secondary font-display text-sm font-bold">
+        <Link to="/" onClick={onClose} className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-secondary font-display text-sm font-bold">
           Keep mining
         </Link>
       )}
@@ -554,39 +481,7 @@ function WithdrawSheet({
           All steps complete. Withdrawal service unavailable right now.
         </p>
       )}
-    </Sheet>
-  );
-}
-
-function StepBody({
-  icon,
-  title,
-  text,
-  children,
-}: {
-  icon: ReactNode;
-  title: string;
-  text: string;
-  children: ReactNode;
-}) {
-  return (
-    <div className="mt-4 rounded-2xl border border-border bg-card p-4 text-center">
-      <span className="mx-auto flex h-12 w-12 items-center justify-center rounded-xl bg-primary/15 text-primary ring-1 ring-primary/25">
-        {icon}
-      </span>
-      <p className="mt-3 font-display text-lg font-bold">{title}</p>
-      <p className="mx-auto mt-1 max-w-xs text-xs text-muted-foreground">{text}</p>
-      {children}
-    </div>
-  );
-}
-
-function Line({ label, value }: { label: string; value: string }) {
-  return (
-    <div className="flex items-center justify-between py-1">
-      <span className="text-muted-foreground">{label}</span>
-      <span className="font-mono font-semibold">{value}</span>
-    </div>
+    </FlintSheet>
   );
 }
 
@@ -604,7 +499,7 @@ function PrimaryButton({
       type="button"
       onClick={onClick}
       disabled={disabled}
-      className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-peach-gradient font-display text-sm font-bold text-primary-foreground shadow-peach transition active:scale-[0.98] disabled:opacity-60"
+      className="mt-4 flex h-12 w-full items-center justify-center gap-1 rounded-xl bg-primary font-display text-sm font-bold text-primary-foreground transition active:scale-[0.98] disabled:opacity-60"
     >
       {children}
     </Button>

@@ -18,7 +18,7 @@ import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { APP_LINK } from "../lib/bot";
-import { BottomNav } from "../components/gram/BottomNav";
+import { CommandBar } from "../components/flint/CommandBar";
 
 
 
@@ -156,7 +156,7 @@ function RootComponent() {
           </filter>
         </svg>
         <Outlet />
-        <BottomNav />
+        <CommandBar />
         <Toaster theme="dark" position="top-center" />
       </TonConnectUIProvider>
     </QueryClientProvider>
