@@ -15,6 +15,10 @@ import dropArt from "@/assets/arcade/drop-rush.png.asset.json";
 import memoryArt from "@/assets/arcade/memory-match.png.asset.json";
 import { attemptsRemaining } from "@/lib/arcade";
 import { COIN_SYMBOL, GAME_DAILY_CAP, dayKey } from "@/lib/mining";
+import { useServerFn } from '@tanstack/react-start';
+import { useQueryClient } from '@tanstack/react-query';
+import { beginPractice } from '@/lib/practice.functions';
+import { getWebApp } from '@/lib/telegram';
 
 export const Route = createFileRoute("/games")({
   head: () => ({
@@ -24,7 +28,7 @@ export const Route = createFileRoute("/games")({
       { property: "og:title", content: "Arcade — UTYA Miner" },
       {
         property: "og:description",
-        content: "Four skill games: free local-score challenges and daily verified HPO reward games.",
+        content: "Four skill games with shared attempts, local-score challenges and daily verified HPO reward games.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -35,6 +39,13 @@ export const Route = createFileRoute("/games")({
 
 function GamesPage() {
   const { state, now, rewardGame, startGame } = useMining();
+  const begin = useServerFn(beginPractice), client = useQueryClient();
+  const startChallenge = async (game: 'signal' | 'sudoku') => {
+    const initData = getWebApp()?.initData ?? '';
+    if (!initData) return;
+    await begin({ data: { initData, game } });
+    await client.invalidateQueries({ queryKey: ['lumi-mining'] });
+  };
   const [open, setOpen] = useState<"drop" | "memory" | "signal" | "sudoku" | null>(null);
   const earned = now > 0 && state.gamesDay === dayKey(now) ? state.gamesEarnedToday : 0;
   return (
@@ -43,7 +54,7 @@ function GamesPage() {
       <header className="mb-5 flex items-center justify-between" data-enter>
         <div><p className="mb-1 text-xs font-semibold text-primary">UTYA / ARCADE</p><h1 className="text-3xl font-bold">Your daily play.</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Earn {COIN_SYMBOL} from every score · today {earned.toFixed(2)} / {GAME_DAILY_CAP} {COIN_SYMBOL}
+          Reward games · today {earned.toFixed(2)} / {GAME_DAILY_CAP} {COIN_SYMBOL}
         </p>
         </div><Gamepad2 className="size-8 shrink-0 text-primary"/>
       </header>
@@ -51,8 +62,8 @@ function GamesPage() {
       {open === null ? (
         <div className="grid grid-cols-2 gap-3" data-enter>
           {([
-            { id: "signal" as const, name: "Signal Tap", detail: "Reflex / Free play", art: signalArt, fresh: true },
-            { id: "sudoku" as const, name: "Number Grid", detail: "Sudoku / Free play", art: gridArt, fresh: true },
+            { id: "signal" as const, name: "Signal Tap", detail: "Reflex / Local scores", art: signalArt, fresh: true },
+            { id: "sudoku" as const, name: "Number Grid", detail: "Sudoku / Local scores", art: gridArt, fresh: true },
             { id: "drop" as const, name: "Drop Rush", detail: "Skill / HPO rewards", art: dropArt, fresh: false },
             { id: "memory" as const, name: "Memory Match", detail: "Pairs / HPO rewards", art: memoryArt, fresh: false },
           ]).map((game) => (
@@ -76,7 +87,7 @@ function GamesPage() {
           <Button variant="ghost" type="button" onClick={() => setOpen(null)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
             <ArrowLeft className="h-4 w-4" /> All games
           </Button>
-          {open === "signal" ? <SignalTap/> : open === "sudoku" ? <NumberGrid/> : open === "drop" ? (
+          {open === "signal" ? <SignalTap onStart={() => startChallenge('signal')}/> : open === "sudoku" ? <NumberGrid onStart={() => startChallenge('sudoku')}/> : open === "drop" ? (
             <DropRush onStart={() => startGame("drop")} onFinish={(score, proof) => rewardGame("drop", score, proof)} />
           ) : (
             <MemoryMatch onStart={() => startGame("memory")} onFinish={(score, proof) => rewardGame("memory", score, proof)} />
