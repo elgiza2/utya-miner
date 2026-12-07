@@ -9,6 +9,10 @@ import hero from "@/assets/flint-characters/hero.webp";
 import fox from "@/assets/flint-characters/fox.webp";
 import panther from "@/assets/flint-characters/panther.webp";
 import penguin from "@/assets/flint-characters/penguin.webp";
+import flintCoin from "@/assets/flnt-coin.webp";
+
+/** The real FLNT currency icon — gold coin medallion with the 3D fluffy duck face embossed. Use this wherever a FLNT amount is shown, instead of a generic coin glyph. */
+export const FLINT_COIN = { url: flintCoin, alt: "FLNT coin — gold medallion with the fluffy duck face" } as const;
 
 export const FLINT_CHARACTERS = {
   /** Hero — chubby cream duck, red scarf, gold coin. Home hero + invite. */

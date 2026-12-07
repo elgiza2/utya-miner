@@ -24,9 +24,9 @@ const media = {
 };
 export const Route = createFileRoute('/shop')({
   head: () => ({ meta: [
-    { title: 'TON store — UTYA Miner' }, { name: 'description', content: 'Mystery ticket packs, ticket packs and 24-hour mining boosts, purchased with TON.' },
-    { property: 'og:title', content: 'TON store — UTYA Miner' },
-    { property: 'og:description', content: 'Browse UTYA ticket packs and mining boosts. Delivery follows verified TON payment.' },
+    { title: 'TON store — Ducky' }, { name: 'description', content: 'Mystery ticket packs, ticket packs and 24-hour mining boosts, purchased with TON.' },
+    { property: 'og:title', content: 'TON store — Ducky' },
+    { property: 'og:description', content: 'Browse Ducky ticket packs and mining boosts. Delivery follows verified TON payment.' },
     { property: 'og:type', content: 'website' },
     { name: 'twitter:card', content: 'summary_large_image' },
   ] }), component: ShopPage,
@@ -77,7 +77,7 @@ function ShopPage() {
   };
   return <FlintShell>
     <header className="mb-5" data-flint-enter>
-      <FlintKicker className="text-primary">UTYA / TON STORE</FlintKicker>
+      <FlintKicker className="text-primary">DUCKY / TON STORE</FlintKicker>
       <h1 className="mt-2 font-display text-4xl">SMALL PRICE.<br />MORE LUCK.</h1>
       <div className="mt-3 flex flex-wrap gap-2">
         <Chip><TicketCheck className="size-3 text-accent" />{state.tickets ?? 0} tickets</Chip>

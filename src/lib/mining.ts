@@ -4,7 +4,7 @@
  */
 
 export const COIN_SYMBOL = "FLNT";
-/** Full name of the in-game coin. The app stays STONE; the coin is FLINT (FLNT). */
+/** Full name of the in-game coin. The app is Ducky; the coin is FLINT (FLNT). */
 export const COIN_NAME = "FLINT";
 
 export const SESSION_MS = 2 * 60 * 60 * 1000; // one mining session = 2h

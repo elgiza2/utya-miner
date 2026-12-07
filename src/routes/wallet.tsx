@@ -6,7 +6,6 @@ import {
   Banknote,
   CircleHelp,
   Clapperboard,
-  Coins,
   Diamond,
   Hourglass,
   KeyRound,
@@ -17,7 +16,7 @@ import {
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { BigButton, Chip, FlintKicker, FlintSheet } from "@/components/flint/primitives";
-import { FLINT_CHARACTERS } from "@/lib/flint-characters";
+import { FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { GramIcon } from "@/components/gram/GramIcon";
 import { Button } from "@/components/ui/button";
 import { useAds } from "@/hooks/use-ads";
@@ -40,12 +39,12 @@ import { toast } from "sonner";
 export const Route = createFileRoute("/wallet")({
   head: () => ({
     meta: [
-      { title: "Vault — UTYA Miner" },
+      { title: "Vault — Ducky" },
       {
         name: "description",
         content: "Convert FLNT to GRAM at live prices and withdraw to your TON wallet.",
       },
-      { property: "og:title", content: "Vault — UTYA Miner" },
+      { property: "og:title", content: "Vault — Ducky" },
       {
         property: "og:description",
         content: "Convert FLNT to GRAM at live prices and withdraw to your TON wallet.",
@@ -126,7 +125,7 @@ function WalletPage() {
   return (
     <FlintShell>
       <div className="mb-4 flex items-center justify-between" data-flint-enter>
-        <FlintKicker className="text-primary">UTYA / VAULT</FlintKicker>
+        <FlintKicker className="text-primary">DUCKY / VAULT</FlintKicker>
         <Chip tone={address ? "green" : "plain"}>
           <KeyRound className="size-3" />
           {address ? "LINKED" : "GUEST"}
@@ -140,7 +139,7 @@ function WalletPage() {
             <Landmark className="size-5" />
           </span>
           <div className="min-w-0 flex-1">
-            <p className="font-display text-lg leading-none">STONE VAULT</p>
+            <p className="font-display text-lg leading-none">DUCKY VAULT</p>
             <p className="mt-1 truncate font-mono text-xs opacity-70">
               {address ? shortAddress(address) : "No wallet connected"}
             </p>
@@ -150,7 +149,7 @@ function WalletPage() {
         <div className="flint-vault-balances">
           <div>
             <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.18em] opacity-70">
-              <Coins className="size-3.5" /> {COIN_SYMBOL}
+              <img src={FLINT_COIN.url} alt="" className="size-3.5 rounded-full object-cover" /> {COIN_SYMBOL}
             </p>
             <p className="mt-1 font-display text-3xl tabular-nums">{state.coins.toFixed(2)}</p>
             <p className="text-xs opacity-70 tabular-nums">{formatUsd(coinsUsd)}</p>
@@ -321,7 +320,7 @@ function ConvertSheet({
             placeholder="0.00"
             className="min-w-0 flex-1 bg-transparent text-3xl font-extrabold tabular-nums outline-none placeholder:text-muted-foreground"
           />
-          <span className="flex items-center gap-1.5 font-bold"><Coins className="size-4 text-primary" />{COIN_SYMBOL}</span>
+          <span className="flex items-center gap-1.5 font-bold"><img src={FLINT_COIN.url} alt="" className="size-4 rounded-full object-cover" />{COIN_SYMBOL}</span>
         </div>
       </div>
       <div className="-my-3 flex justify-center">
@@ -438,7 +437,7 @@ function WithdrawSheet({
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
           { id: "GRAM" as const, balance: gramBalance.toFixed(3), icon: <GramIcon className="h-10 w-10" /> },
-          { id: COIN_SYMBOL, balance: flintBalance.toFixed(2), icon: <span className="flex h-10 w-10 items-center justify-center rounded-full bg-primary/20 text-primary"><Coins className="h-5 w-5" /></span> },
+          { id: COIN_SYMBOL, balance: flintBalance.toFixed(2), icon: <img src={FLINT_COIN.url} alt="" className="h-10 w-10 rounded-full object-cover" /> },
         ] as const).map((item) => {
           const active = item.id === asset;
           return (

@@ -7,7 +7,7 @@ const EMOJI = /[\u{1F000}-\u{1FAFF}\u{2600}-\u{27BF}\u{2B00}-\u{2BFF}\u{FE0F}]/u
 describe("start message", () => {
   it("greets the user by name and escapes markup", () => {
     expect(buildStartMessage("<b>Omar</b>", null).text).toContain("&lt;b&gt;Omar&lt;/b&gt;");
-    expect(buildStartMessage("   ", null).text).not.toContain("UTYA Miner,");
+    expect(buildStartMessage("   ", null).text).not.toContain("Ducky,");
   });
 
   it("mentions the inviter only when the start payload carries one", () => {

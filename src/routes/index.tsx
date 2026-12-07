@@ -3,7 +3,7 @@ import { ArrowRight, Bolt, Package, UsersRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FlintShell } from '@/components/flint/FlintShell';
 import { BigButton, Chip, FlintKicker, Ring } from '@/components/flint/primitives';
-import { FLINT_CHARACTERS } from '@/lib/flint-characters';
+import { FLINT_CHARACTERS, FLINT_COIN } from '@/lib/flint-characters';
 import { useMining } from '@/hooks/use-mining';
 import { useTasks } from '@/hooks/use-tasks';
 import { formatUsd, GRAM_SWAP_URL, pricesQuery, usePrices } from '@/lib/gram-price';
@@ -16,8 +16,8 @@ import goldBox from '@/assets/boxes/box-gold.webp';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
-    { title: 'STONE — Mining Overview' }, { name: 'description', content: 'Your STONE account: FLNT mining, tickets, luck boxes, collectible ducks, tasks and TON purchases.' },
-    { property: 'og:title', content: 'STONE — Mining Overview' }, { property: 'og:description', content: 'Your mining balance, active session and next STONE challenge in one place.' },
+    { title: 'Ducky — Mining Overview' }, { name: 'description', content: 'Your Ducky account: FLNT mining, tickets, luck boxes, collectible ducks, tasks and TON purchases.' },
+    { property: 'og:title', content: 'Ducky — Mining Overview' }, { property: 'og:description', content: 'Your mining balance, active session and next Ducky challenge in one place.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery), component: HomePage,
 });
@@ -43,7 +43,7 @@ function HomePage() {
     <section className="flint-poster flint-hero" data-flint-enter>
       <div className="flint-hero-top">
         <div>
-          <FlintKicker>THE STONE<br />MINING CLUB</FlintKicker>
+          <FlintKicker>THE DUCKY<br />MINING CLUB</FlintKicker>
           <p className="mt-2 text-[10px] font-bold tracking-[0.25em] opacity-80">FLNT / VOL. 02</p>
         </div>
         <Link to="/profile" className="flint-avatar-btn" aria-label="Your profile">
@@ -58,6 +58,7 @@ function HomePage() {
       </div>
       <div className="pb-6 pt-5 text-center">
         <p className="flint-hero-balance">
+          <img src={FLINT_COIN.url} alt={FLINT_COIN.alt} className="mr-2 inline-block size-9 rounded-full object-cover align-[-7px]" />
           {liveCoins.toLocaleString('en-US', { minimumFractionDigits: 3, maximumFractionDigits: 3 })} <small>{COIN_SYMBOL}</small>
         </p>
         <p className="mt-1 text-sm opacity-85">≈ {usd != null ? formatUsd(usd) : '$—'} · <a href={GRAM_SWAP_URL} target="_blank" rel="noreferrer" className="underline">1 FLNT = {prices.coin != null ? formatUsd(prices.coin) : '$—'}</a></p>

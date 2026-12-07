@@ -4,7 +4,7 @@ import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { BigButton, Chip, FlintKicker } from "@/components/flint/primitives";
-import { FLINT_CHARACTERS } from "@/lib/flint-characters";
+import { FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { GramMark } from "@/components/gram/GramMark";
 import { useMining } from "@/hooks/use-mining";
 import { useReferrals } from "@/hooks/use-referrals";
@@ -16,10 +16,10 @@ import { haptic, openTelegramLink } from "@/lib/telegram";
 export const Route = createFileRoute("/refer")({
   head: () => ({
     meta: [
-      { title: "Invite friends — UTYA Miner" },
-      { name: "description", content: "Share your UTYA Miner invite link and view referral rewards." },
-      { property: "og:title", content: "Invite friends — UTYA Miner" },
-      { property: "og:description", content: "Share your UTYA Miner invite link and view referral rewards." },
+      { title: "Invite friends — Ducky" },
+      { name: "description", content: "Share your Ducky invite link and view referral rewards." },
+      { property: "og:title", content: "Invite friends — Ducky" },
+      { property: "og:description", content: "Share your Ducky invite link and view referral rewards." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -65,10 +65,11 @@ function ReferPage() {
       <section className="flint-poster p-5" data-flint-enter>
         <div className="flex items-start gap-4">
           <div className="min-w-0 flex-1">
-            <FlintKicker>UTYA / YOUR CREW</FlintKicker>
+            <FlintKicker>DUCKY / YOUR CREW</FlintKicker>
             <h1 className="flint-title mt-2 text-4xl">BETTER<br />TOGETHER.</h1>
             <p className="mt-2 text-sm opacity-85">Earn <span className="font-bold text-[--poster-yellow]">${REFERRAL_USD}</span> in {COIN_SYMBOL} per qualified friend</p>
             <p className="mt-3 font-display text-4xl">
+              <img src={FLINT_COIN.url} alt="" className="mr-2 inline-block size-8 rounded-full object-cover align-[-4px]" />
               +{perFriend.toFixed(1)} <span className="text-xl text-[--poster-yellow]">{COIN_SYMBOL}</span>
             </p>
           </div>

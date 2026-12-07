@@ -13,9 +13,9 @@ import { getTelegramUser, type TgUser } from "@/lib/telegram";
 export const Route = createFileRoute("/profile")({
   head: () => ({
     meta: [
-      { title: "Profile — UTYA Miner" },
+      { title: "Profile — Ducky" },
       { name: "description", content: "Your FLINT miner profile: level, stats and your duck collection." },
-      { property: "og:title", content: "Profile — UTYA Miner" },
+      { property: "og:title", content: "Profile — Ducky" },
       { property: "og:description", content: "Your FLINT miner profile: level, stats and your duck collection." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -30,7 +30,7 @@ function ProfilePage() {
   const [user, setUser] = useState<TgUser | null>(null);
   useEffect(() => setUser(getTelegramUser()), []);
   const name = user ? [user.first_name, user.last_name].filter(Boolean).join(" ") : "Miner";
-  const handle = user?.username ? `@${user.username}` : "UTYA Miner";
+  const handle = user?.username ? `@${user.username}` : "Ducky";
   const qualified = referrals.data?.qualified ?? 0;
   const level = 1 + Math.floor((state.completedTasks.length + qualified) / 3);
   const minedToday = state.minedDay === new Date(now).toISOString().slice(0, 10) ? state.minedToday : 0;

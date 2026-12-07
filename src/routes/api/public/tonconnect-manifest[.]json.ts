@@ -6,7 +6,7 @@ export const Route = createFileRoute("/api/public/tonconnect-manifest.json")({
         const origin = new URL(request.url).origin;
         return Response.json(
           // Public file in /public — the old Lovable-hosted pointer 404ed everywhere.
-          { url: origin, name: "Utya", iconUrl: new URL("/stone-icon.png", origin).href },
+          { url: origin, name: "Ducky", iconUrl: new URL("/stone-icon.png", origin).href },
           {
             headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" },
           },

@@ -134,7 +134,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
       {session && !over && levelFlash && <div className="flint-level-banner" role="status">Level up — LVL {level}</div>}
       {(!session || over) && <div className="video-game-overlay">
         <img src={char.url} alt={char.alt} className="flint-game-char" />
-        <p className="flint-kicker">{over ? 'Game over' : 'STONE / ARCADE'}</p>
+        <p className="flint-kicker">{over ? 'Game over' : 'DUCKY / ARCADE'}</p>
         <h2>{over ? `${points} PTS` : title}</h2>
         {over && <p className="text-sm text-muted-foreground">Level {finalLevel} reached · Best {best}{newBest ? ' · NEW BEST' : ''}</p>}
         {over && <p className="text-sm font-bold">{rewardAvailable ? `≈ ${videoReward(game, points)} FLNT earned` : 'Practice · local scores only'}</p>}

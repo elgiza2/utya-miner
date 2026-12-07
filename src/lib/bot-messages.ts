@@ -99,7 +99,7 @@ export const buildStartMessage = (
   const name = firstName.trim() ? `, ${escapeHtml(firstName.trim())}` : "";
   const post = postForDay(date);
   const lines = [
-    `<b>Hey${name}, welcome to UTYA Miner.</b>`,
+    `<b>Hey${name}, welcome to Ducky.</b>`,
     "",
     `Mine ${COIN_SYMBOL} every 2 hours, play quick games and collect duck NFTs that boost your rewards.`,
     "",

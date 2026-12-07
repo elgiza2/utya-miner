@@ -3,7 +3,7 @@ import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
 import { toast } from 'sonner';
-import { ArrowRight, Coins, Crown, Gift, History, LoaderCircle, PackageOpen, Sparkles, Star, Store, Ticket } from 'lucide-react';
+import { ArrowRight, Crown, Gift, History, LoaderCircle, PackageOpen, Sparkles, Star, Store, Ticket } from 'lucide-react';
 import { FlintShell } from '@/components/flint/FlintShell';
 import { BigButton, Chip, FlintCard, FlintKicker, FlintSheet, FlintTitle } from '@/components/flint/primitives';
 import { claimDailyTicket, openLuckBox } from '@/lib/luckbox.functions';
@@ -11,12 +11,12 @@ import { BOX_DAILY_CAP, dayKey } from '@/lib/mining';
 import { BOX_ODDS, BOX_TIERS, boxCost, type BoxRarity, type BoxTier } from '@/lib/luckbox';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
-import { FLINT_CHARACTERS } from '@/lib/flint-characters';
+import { FLINT_CHARACTERS, FLINT_COIN } from '@/lib/flint-characters';
 
 export const Route = createFileRoute('/games')({
   head: () => ({ meta: [
-    { title: 'Luck Boxes — STONE' }, { name: 'description', content: 'Claim a free ticket every day and open Bronze, Silver and Gold luck boxes to win FLNT. Server-rolled, capped at 20 FLNT a day.' },
-    { property: 'og:title', content: 'Luck Boxes — STONE' }, { property: 'og:description', content: 'Daily free tickets. Three luck boxes. Real FLNT prizes, rolled on the server.' },
+    { title: 'Luck Boxes — Ducky' }, { name: 'description', content: 'Claim a free ticket every day and open Bronze, Silver and Gold luck boxes to win FLNT. Server-rolled, capped at 20 FLNT a day.' },
+    { property: 'og:title', content: 'Luck Boxes — Ducky' }, { property: 'og:description', content: 'Daily free tickets. Three luck boxes. Real FLNT prizes, rolled on the server.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), component: GamesPage,
 });
@@ -95,7 +95,7 @@ function GamesPage() {
     <section className="flint-poster flint-hero" data-flint-enter>
       <div className="flint-hero-top">
         <div>
-          <FlintKicker>STONE / LUCK BOXES — VOL. 03</FlintKicker>
+          <FlintKicker>DUCKY / LUCK BOXES — VOL. 03</FlintKicker>
           <FlintTitle className="mt-2 text-5xl">OPEN THE<br />BOX.<br />WIN FLNT.</FlintTitle>
           <p className="mt-2 max-w-xs text-sm opacity-85">One free ticket a day. Three boxes. Real FLNT inside — up to {BOX_DAILY_CAP} FLNT a day.</p>
         </div>
@@ -129,7 +129,7 @@ function GamesPage() {
         </div>
         <p className="mt-2 text-[11px] opacity-80">{claimedToday ? 'Daily ticket claimed — come back tomorrow for another.' : 'Claim your free daily ticket above. Cap resets every day.'}</p>
       </div>
-      {!signed && <p className="mt-3 flex items-center gap-2 text-xs opacity-90"><img src={FLINT_CHARACTERS.penguin.url} alt="" className="size-8 rounded-full object-cover" />Open STONE from Telegram to claim tickets and open boxes.</p>}
+      {!signed && <p className="mt-3 flex items-center gap-2 text-xs opacity-90"><img src={FLINT_CHARACTERS.penguin.url} alt="" className="size-8 rounded-full object-cover" />Open Ducky from Telegram to claim tickets and open boxes.</p>}
     </section>
 
     {/* ===== THE BOXES — swipeable showcase, one big poster card per tier ===== */}
@@ -158,7 +158,7 @@ function GamesPage() {
               <h3 className="font-display text-3xl">{info.name}</h3>
               <p className="mt-1 text-sm text-muted-foreground">{info.tagline}</p>
               <p className="mt-3 text-[10px] font-bold tracking-[0.3em] text-muted-foreground">UP TO</p>
-              <p className="luck-max">{maxPrize} <span className="text-xl">FLNT</span></p>
+              <p className="luck-max"><img src={FLINT_COIN.url} alt="" className="mr-1 inline-block size-6 rounded-full object-cover align-[-4px]" />{maxPrize} <span className="text-xl">FLNT</span></p>
               <p className="mt-1 text-xs text-muted-foreground">
                 Common {info.ranges.Common[0]}–{info.ranges.Common[1]} · Rare {info.ranges.Rare[0]}–{info.ranges.Rare[1]} · Epic {info.ranges.Epic[0]}–{info.ranges.Epic[1]} · Legendary {info.ranges.Legendary[0]}–{info.ranges.Legendary[1]}
               </p>
@@ -195,7 +195,7 @@ function GamesPage() {
           </div>
         ))}
       </div>
-      <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><Coins className="size-4 shrink-0 text-primary" />Prizes land in your FLNT balance instantly. Legendary hits are rare — 3 out of every 100 boxes.</p>
+      <p className="mt-4 flex items-center gap-2 text-xs text-muted-foreground"><img src={FLINT_COIN.url} alt="" className="size-4 shrink-0 rounded-full object-cover" />Prizes land in your FLNT balance instantly. Legendary hits are rare — 3 out of every 100 boxes.</p>
     </FlintCard>
 
     {/* ===== REVEAL — the win moment ===== */}
@@ -205,6 +205,7 @@ function GamesPage() {
           <img src={BOX_ART[reveal.box]} alt={`${BOX_TIERS.find((t) => t.tier === reveal.box)?.name} art`} />
         </div>
         <div className="mt-4"><Chip tone={RARITY_TONE[reveal.rarity]}>{reveal.rarity === 'Legendary' ? <><Star className="mr-1 inline size-3" />Legendary</> : reveal.rarity}</Chip></div>
+        <img src={FLINT_COIN.url} alt="" className="luck-burst mx-auto mb-3 block size-14 rounded-full object-cover" />
         <p className="luck-reveal-amount luck-burst mt-3">+{reveal.amount} FLNT</p>
         <p className="mt-2 text-sm text-muted-foreground">{reveal.ticketsLeft} ticket{reveal.ticketsLeft === 1 ? '' : 's'} left{reveal.ticketsLeft === 0 ? ' — grab a pack in the shop' : ''}</p>
         <div className="mt-5 flex gap-3">

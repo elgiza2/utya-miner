@@ -4,8 +4,7 @@ import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { Chip, FlintKicker } from "@/components/flint/primitives";
-import { FLINT_CAST, FLINT_CHARACTERS } from "@/lib/flint-characters";
-import { GramMark } from "@/components/gram/GramMark";
+import { FLINT_CAST, FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { useMining } from "@/hooks/use-mining";
 import { pricesQuery, usePrices } from "@/lib/gram-price";
 import { COIN_SYMBOL, TASK_USD, usdToCoins } from "@/lib/mining";
@@ -16,9 +15,9 @@ import { haptic, openTelegramLink } from "@/lib/telegram";
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
-      { title: "Missions — UTYA Miner" },
+      { title: "Missions — Ducky" },
       { name: "description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
-      { property: "og:title", content: "Missions — UTYA Miner" },
+      { property: "og:title", content: "Missions — Ducky" },
       { property: "og:description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -41,7 +40,7 @@ function TasksPage() {
       <section className="flint-poster flex items-center gap-4 p-5" data-flint-enter>
         <img src={FLINT_CHARACTERS.panther.url} alt={FLINT_CHARACTERS.panther.alt} className="h-24 w-24 shrink-0 rounded-2xl object-cover object-[center_25%]" />
         <div className="min-w-0">
-          <FlintKicker>UTYA / MISSIONS</FlintKicker>
+          <FlintKicker>DUCKY / MISSIONS</FlintKicker>
           <h1 className="flint-title mt-2 text-4xl">MAKE IT<br />COUNT.</h1>
           <p className="mt-2 text-xs opacity-85">
             {left === 0 ? "All missions completed" : `${left} open · ${reward.toFixed(1)} ${COIN_SYMBOL} per mission`}
@@ -130,7 +129,7 @@ function QuestCard({
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{task.handle}</p>
         <div className="mt-2">
           <Chip tone="gold">
-            <GramMark className="h-3 w-3 text-primary" />
+            <img src={FLINT_COIN.url} alt="" className="h-3 w-3 rounded-full object-cover" />
             +{reward.toFixed(1)} {COIN_SYMBOL}
           </Chip>
         </div>
