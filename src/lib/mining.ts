@@ -17,7 +17,7 @@ export const TASK_USD = 5;
 export const REFERRAL_USD = 7;
 
 export const MIN_WITHDRAWAL = 150; // UTYA only; GRAM needs just a positive balance.
-export const WITHDRAWAL_FEE = 0.22; // GRAM, paid by the user first
+export const WITHDRAWAL_FEE = 0.5; // TON, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
 export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
 

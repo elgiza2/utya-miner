@@ -23,7 +23,7 @@ import {
   creditGameScore,
   gameRewardFor,
 } from "./mining";
-import { PAYMENT_ADDRESS, serverPurchaseTx } from "./payments";
+import { PAYMENT_ADDRESS, serverPurchaseTx, withdrawalFeeTx } from "./payments";
 
 const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
 
@@ -35,8 +35,14 @@ describe("withdrawal rules", () => {
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
     expect(checkWithdrawal({ ...ready, asset: "GRAM", balance: 0.5 }).allowed).toBe(true);
     expect(checkWithdrawal({ ...ready, asset: "GRAM", balance: 0 }).allowed).toBe(false);
-    expect(WITHDRAWAL_FEE).toBe(0.22);
     expect(WITHDRAWAL_REFERRALS).toBe(3);
+  });
+
+  it("charges exactly 0.5 TON for verification", () => {
+    expect(WITHDRAWAL_FEE).toBe(0.5);
+    expect(withdrawalFeeTx().messages).toEqual([
+      { address: PAYMENT_ADDRESS, amount: "500000000" },
+    ]);
   });
 
   it("asks for the fee first", () => {
@@ -58,7 +64,7 @@ describe("withdrawal rules", () => {
     ).toBe(true);
   });
 
-  it("a purchased server does not replace the 0.3 GRAM fee", () => {
+  it("a purchased server does not replace the verification fee", () => {
     expect(
       checkWithdrawal({ balance: 150, feePaid: false, referrals: 0, purchasedServer: true }).nextStep,
     ).toBe("fee");

@@ -429,7 +429,7 @@ function WithdrawSheet({
   };
 
   const steps = [
-    { id: "fee", label: "Verify wallet", detail: `${WITHDRAWAL_FEE} GRAM one-time`, done: feePaid },
+    { id: "fee", label: "Verify wallet", detail: `${WITHDRAWAL_FEE} TON one-time`, done: feePaid },
     { id: "nft", label: "Buy an NFT", detail: "Verification paid. Own at least one NFT to unlock withdrawals.", done: check.nftOk },
     { id: "ads", label: "Watch ads", detail: `${Math.min(adsWatched, WITHDRAWAL_ADS)} / ${WITHDRAWAL_ADS}`, done: adsWatched >= WITHDRAWAL_ADS },
     { id: "balance", label: asset === "UTYA" ? `Reach ${MIN_WITHDRAWAL} UTYA` : "Add GRAM balance", detail: asset === "UTYA" ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} UTYA minimum` : "Convert UTYA to GRAM first", done: check.balanceOk },
@@ -505,7 +505,7 @@ function WithdrawSheet({
             Wallet: {address ? shortAddress(address) : "Not connected"}
           </p>
           <PrimaryButton onClick={address ? payFee : onConnect} disabled={paying}>
-            {paying ? <Loader2 className="h-5 w-5 animate-spin" /> : address ? <><GramIcon className="h-5 w-5" /> Pay {WITHDRAWAL_FEE} GRAM</> : <><Wallet className="h-5 w-5" /> Connect wallet</>}
+            {paying ? <Loader2 className="h-5 w-5 animate-spin" /> : address ? <><Wallet className="h-5 w-5" /> Pay {WITHDRAWAL_FEE} TON</> : <><Wallet className="h-5 w-5" /> Connect wallet</>}
           </PrimaryButton>
         </>
       )}
