@@ -10,6 +10,8 @@ export const FREE_SESSION_REWARD = 0.5; // COIN per free session (no server)
 export const DAILY_FREE_CAP = 2.5; // COIN per day without servers
 
 // Rewards are priced in USD and paid in COIN at the live price.
+/** Free HPO gift every player receives once (server-granted, in-app balance only). */
+export const FREE_GIFT_HPO = 100;
 export const MIN_WELCOME_USD = 20;
 export const DEFAULT_ACCOUNT_YEARS = 4;
 export const WELCOME_USD = 44; // Default 4-year account reward; actual reward scales by Telegram account age (> $20).
