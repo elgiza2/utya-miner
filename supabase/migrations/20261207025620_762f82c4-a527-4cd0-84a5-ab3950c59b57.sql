@@ -1,0 +1,1 @@
+CREATE POLICY shop_service_only ON public.lumi_shop_orders FOR ALL TO service_role USING (true) WITH CHECK (true); CREATE INDEX lumi_shop_orders_player ON public.lumi_shop_orders(player_id,created_at DESC);
