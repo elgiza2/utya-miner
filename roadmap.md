@@ -8,4 +8,4 @@
 - [x] Bot @gata67osbot linked; payments go to the saved TON address
 - [x] Publish and point bot links at the published site
 
-- [ ] Replace the app coin with a user-approved alternative; STON rejected, waiting for coin selection.
+- [x] Replace the app coin with HPO (Hipo), including market prices, wallet selectors and reward labels; keep the app brand and verification fee unchanged.

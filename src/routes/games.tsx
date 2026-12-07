@@ -8,17 +8,17 @@ import { ArrowLeft } from "lucide-react";
 import { useMining } from "@/hooks/use-mining";
 import flightArt from "@/assets/pengu/game-flight-duck.webp.asset.json";
 import g2048Art from "@/assets/pengu/game-2048-duck.webp.asset.json";
-import { GAME_DAILY_CAP, dayKey } from "@/lib/mining";
+import { COIN_SYMBOL, GAME_DAILY_CAP, dayKey } from "@/lib/mining";
 
 export const Route = createFileRoute("/games")({
   head: () => ({
     meta: [
       { title: "Games — Utya" },
-      { name: "description", content: "Play Utya Flight and 2048 and earn UTYA from every score." },
+      { name: "description", content: "Play Utya Flight and 2048 and earn HPO from every score." },
       { property: "og:title", content: "Games — Utya" },
       {
         property: "og:description",
-        content: "Play Utya Flight and 2048 and earn UTYA from every score.",
+        content: "Play Utya Flight and 2048 and earn HPO from every score.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -37,7 +37,7 @@ function GamesPage() {
       <header className="mb-5" data-enter>
         <h1 className="text-3xl font-bold">Games</h1>
         <p className="mt-1 text-sm text-muted-foreground">
-          Earn UTYA from every score · today {earned.toFixed(2)} / {GAME_DAILY_CAP} UTYA
+          Earn {COIN_SYMBOL} from every score · today {earned.toFixed(2)} / {GAME_DAILY_CAP} {COIN_SYMBOL}
         </p>
       </header>
       {open === null ? (

@@ -31,7 +31,7 @@ import {
   MIN_WITHDRAWAL,
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
-import { rewardImages } from "@/lib/reward-images";
+import hpoIcon from "@/assets/hpo-icon.svg.asset.json";
 import { haptic } from "@/lib/telegram";
 
 export const Route = createFileRoute("/wallet")({
@@ -40,12 +40,12 @@ export const Route = createFileRoute("/wallet")({
       { title: "Wallet — UTYA Miner" },
       {
         name: "description",
-        content: "Convert UTYA to GRAM at live prices and withdraw to your TON wallet.",
+        content: "Convert HPO to GRAM at live prices and withdraw to your TON wallet.",
       },
       { property: "og:title", content: "Wallet — UTYA Miner" },
       {
         property: "og:description",
-        content: "Convert UTYA to GRAM at live prices and withdraw to your TON wallet.",
+        content: "Convert HPO to GRAM at live prices and withdraw to your TON wallet.",
       },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
@@ -63,7 +63,7 @@ function WalletPage() {
   const [tonConnectUI] = useTonConnectUI();
   const address = useTonAddress();
   const [sheet, setSheet] = useState<"convert" | "withdraw" | null>(null);
-  const [withdrawAsset, setWithdrawAsset] = useState<"UTYA" | "GRAM">("GRAM");
+  const [withdrawAsset, setWithdrawAsset] = useState<typeof COIN_SYMBOL | "GRAM">("GRAM");
   const resumeWithdrawal = useRef(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   useEffect(
@@ -161,7 +161,7 @@ function WalletPage() {
           usd={gramUsd}
         />
         <AssetRow
-          icon={<img src={rewardImages.coin.url} alt="" className="h-9 w-9 object-contain" />}
+          icon={<img src={hpoIcon.url} alt="" className="h-9 w-9 object-contain" />}
           name={COIN_SYMBOL}
           price={prices.coin}
           amount={state.coins.toFixed(2)}
@@ -390,11 +390,11 @@ function WithdrawSheet({
 }: {
   open: boolean;
   onClose: () => void;
-  asset: "UTYA" | "GRAM";
+  asset: typeof COIN_SYMBOL | "GRAM";
   amount: number;
   gramBalance: number;
   stonBalance: number;
-  onAssetChange: (asset: "UTYA" | "GRAM") => void;
+  onAssetChange: (asset: typeof COIN_SYMBOL | "GRAM") => void;
   feePaid: boolean;
   referrals: number;
   adsWatched: number;
@@ -432,7 +432,7 @@ function WithdrawSheet({
     { id: "fee", label: "Verify wallet", detail: `${WITHDRAWAL_FEE} TON one-time`, done: feePaid },
     { id: "nft", label: "Buy an NFT", detail: "Verification paid. Own at least one NFT to unlock withdrawals.", done: check.nftOk },
     { id: "ads", label: "Watch ads", detail: `${Math.min(adsWatched, WITHDRAWAL_ADS)} / ${WITHDRAWAL_ADS}`, done: adsWatched >= WITHDRAWAL_ADS },
-    { id: "balance", label: asset === "UTYA" ? `Reach ${MIN_WITHDRAWAL} UTYA` : "Add GRAM balance", detail: asset === "UTYA" ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} UTYA minimum` : "Convert UTYA to GRAM first", done: check.balanceOk },
+    { id: "balance", label: asset === COIN_SYMBOL ? `Reach ${MIN_WITHDRAWAL} ${COIN_SYMBOL}` : "Add GRAM balance", detail: asset === COIN_SYMBOL ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} ${COIN_SYMBOL} minimum` : `Convert ${COIN_SYMBOL} to GRAM first`, done: check.balanceOk },
   ];
   const watchAd = async () => {
     setError(null);
@@ -452,8 +452,8 @@ function WithdrawSheet({
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
           { id: "GRAM" as const, balance: gramBalance.toFixed(3), icon: <GramIcon className="h-10 w-10" /> },
-          { id: "UTYA" as const, balance: stonBalance.toFixed(2), icon: <img src={rewardImages.coin.url} alt="" className="h-10 w-10 object-contain" /> },
-        ]).map((item) => {
+          { id: COIN_SYMBOL, balance: stonBalance.toFixed(2), icon: <img src={hpoIcon.url} alt="" className="h-10 w-10 object-contain" /> },
+        ] as const).map((item) => {
           const active = item.id === asset;
           return (
             <button

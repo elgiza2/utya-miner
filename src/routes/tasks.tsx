@@ -19,9 +19,9 @@ export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
       { title: "Tasks — UTYA Miner" },
-      { name: "description", content: "Complete partner and community tasks to earn UTYA rewards at live prices." },
+      { name: "description", content: "Complete partner and community tasks to earn HPO rewards at live prices." },
       { property: "og:title", content: "Tasks — UTYA Miner" },
-      { property: "og:description", content: "Complete partner and community tasks to earn UTYA rewards at live prices." },
+      { property: "og:description", content: "Complete partner and community tasks to earn HPO rewards at live prices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],

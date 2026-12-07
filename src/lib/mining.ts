@@ -3,7 +3,7 @@
  * convert it to GRAM at live market prices, then withdraw GRAM. Pure functions so they can be tested.
  */
 
-export const COIN_SYMBOL = "UTYA";
+export const COIN_SYMBOL = "HPO";
 
 export const SESSION_MS = 2 * 60 * 60 * 1000; // one mining session = 2h
 export const FREE_SESSION_REWARD = 0.5; // COIN per free session (no server)
@@ -16,7 +16,7 @@ export const WELCOME_USD = 44; // Default 4-year account reward; actual reward s
 export const TASK_USD = 5;
 export const REFERRAL_USD = 7;
 
-export const MIN_WITHDRAWAL = 150; // UTYA only; GRAM needs just a positive balance.
+export const MIN_WITHDRAWAL = 150; // HPO only; GRAM needs just a positive balance.
 export const WITHDRAWAL_FEE = 0.5; // TON, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
 export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
@@ -205,8 +205,8 @@ export interface WithdrawalCheck {
 }
 
 export const checkWithdrawal = (input: {
-  balance: number; // Selected currency amount, UTYA or GRAM
-  asset?: "UTYA" | "GRAM";
+  balance: number; // Selected currency amount, HPO or GRAM
+  asset?: typeof COIN_SYMBOL | "GRAM";
   feePaid: boolean;
   referrals: number; // Qualified referrals only: an invited friend counts once their account is verified.
   purchasedServer?: boolean;
@@ -228,7 +228,7 @@ export const checkWithdrawal = (input: {
   return { balanceOk, feePaid: input.feePaid, nftOk, nextStep, allowed: nextStep === "ready" };
 };
 
-// Mini games pay UTYA from their final score, up to a daily cap.
+// Mini games pay HPO from their final score, up to a daily cap.
 export const GAME_DAILY_CAP = 5;
 export const GAME_RATES = { flight: 0.05, g2048: 0.001 } as const;
 export type GameId = keyof typeof GAME_RATES;

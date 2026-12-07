@@ -43,3 +43,4 @@ use the editor.
 - TON wallet metadata uses a public API manifest and public asset pointer icon; preview connections use the stable dev API because regular pages may be hosting-gated.
 - Query data for mining, tasks, prices and referrals is mirrored to localStorage (src/lib/query-cache.ts) so pages paint instantly; the server stays the source of truth and refreshes it.
 - The background video and noise filter render once in __root, never per page, so navigation doesn't reload them.
+- Include both asset contract addresses in the price query key so persisted prices cannot cross currency changes.

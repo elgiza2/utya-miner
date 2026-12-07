@@ -85,7 +85,7 @@ export const postForDay = (date: Date) => {
   if (!post) throw new Error("Daily post is missing.");
   return {
     photo: new URL(post.image, MINI_APP_URL).href,
-    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Utya · UTYA</b>`,
+    caption: `<b>${post.title}</b>\n\n${post.body}\n\n<b>Utya · ${COIN_SYMBOL}</b>`,
     keyboard: [[{ text: "Open the app", url: APP_LINK }]] as BotKeyboard,
   };
 };
@@ -101,7 +101,7 @@ export const buildStartMessage = (
   const lines = [
     `<b>Hey${name}, welcome to UTYA Miner.</b>`,
     "",
-    "Mine UTYA every 2 hours, play quick games and collect duck NFTs that boost your rewards.",
+    `Mine ${COIN_SYMBOL} every 2 hours, play quick games and collect duck NFTs that boost your rewards.`,
     "",
     "Tap <b>Open the app</b> to start your first session.",
   ];
@@ -133,6 +133,6 @@ export const buildHintMessage = (): { text: string; keyboard: BotKeyboard } => (
 
 export const firstPost = () => ({
   photo: new URL(welcomeAsset.url, MINI_APP_URL).href,
-  caption: `<b>Utya is here.</b>\n\nA new home for UTYA ducks.\n\n<b>Mine UTYA</b>\nStart a fresh mining session.\n\n<b>Play &amp; collect</b>\nUtya Flight, 2048 and nine Duck NFTs.\n\n<b>Welcome to the community.</b>`,
+  caption: `<b>Utya is here.</b>\n\nA new home for UTYA ducks.\n\n<b>Mine ${COIN_SYMBOL}</b>\nStart a fresh mining session.\n\n<b>Play &amp; collect</b>\nUtya Flight, 2048 and nine Duck NFTs.\n\n<b>Welcome to the community.</b>`,
   keyboard: [[{ text: "Open Utya", url: APP_LINK }]] as BotKeyboard,
 });

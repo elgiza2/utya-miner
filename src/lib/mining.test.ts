@@ -28,8 +28,8 @@ import { PAYMENT_ADDRESS, serverPurchaseTx, withdrawalFeeTx } from "./payments";
 const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
 
 describe("withdrawal rules", () => {
-  it("uses UTYA as the coin symbol and retains withdrawal rules", () => {
-    expect(COIN_SYMBOL).toBe("UTYA");
+  it("uses HPO as the coin symbol and retains withdrawal rules", () => {
+    expect(COIN_SYMBOL).toBe("HPO");
     expect(MIN_WITHDRAWAL).toBe(150);
     expect(checkWithdrawal({ ...ready, balance: 149.99 }).nextStep).toBe("balance");
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
@@ -70,7 +70,7 @@ describe("withdrawal rules", () => {
     ).toBe("fee");
   });
 
-  it.each(["UTYA", "GRAM"])("requires at least 150 %s after conditions", () => {
+  it.each(["HPO", "GRAM"])("requires at least 150 %s after conditions", () => {
     expect(checkWithdrawal({ ...ready, balance: 149 }).allowed).toBe(false);
     expect(checkWithdrawal({ ...ready, balance: 150 }).allowed).toBe(true);
     expect(checkWithdrawal({ ...ready, balance: 0 }).allowed).toBe(false);
@@ -93,7 +93,7 @@ describe("purchased servers", () => {
     expect(SERVERS[0]?.name).toBe("Royal Duck");
     expect(SERVERS[1]?.priceTon).toBe(3);
   });
-  it("adds 0.5 UTYA per TON per two-hour session", () => {
+  it("adds 0.5 HPO per TON per two-hour session", () => {
     const first = recordServerPurchase(initialMiningState(0), {
       serverId: "server-1",
       boc: "wallet-result-1",

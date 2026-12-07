@@ -1,12 +1,12 @@
 import { queryOptions, useQuery } from "@tanstack/react-query";
 
-/** GRAM is the native TON asset on STON.fi; UTYA is the in-game coin's market. */
+/** GRAM is the native TON asset on STON.fi; HPO is the in-game coin's market. */
 const STON_ASSET = "https://api.ston.fi/v1/assets/";
 export const GRAM_ADDRESS = "EQAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAM9c";
-export const COIN_ADDRESS = "EQA2kCVNwVsil2EM2mB0SkXytxCqQjS4mttjDpnXmwG9T6bO";
+export const COIN_ADDRESS = "EQDQEUr0LPi8m6D6F0Wrvuok7tZbAcr0yn2Y7hK291MMzMjM";
 
 export const GRAM_SWAP_URL =
-  "https://app.ston.fi/swap?chartVisible=false&ft=GRAM&tt=STON&fa=%221%22";
+  `https://app.ston.fi/swap?chartVisible=false&ft=${GRAM_ADDRESS}&tt=${COIN_ADDRESS}&fa=%221%22`;
 
 export interface Prices {
   gram: number | null;
@@ -35,7 +35,7 @@ export const fetchPrices = async (): Promise<Prices> => {
 };
 
 export const pricesQuery = queryOptions({
-  queryKey: ["prices"],
+  queryKey: ["prices", GRAM_ADDRESS, COIN_ADDRESS],
   queryFn: fetchPrices,
   refetchInterval: 30_000,
   staleTime: 60_000,
