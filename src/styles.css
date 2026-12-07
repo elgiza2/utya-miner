@@ -459,6 +459,8 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .stone-main .sudoku-cell:disabled { opacity:1; }
 .shop-media { aspect-ratio:16/9; width:100%; object-fit:cover; background:var(--background); }
 .shop-products { display:grid; gap:20px; grid-template-columns:repeat(3,minmax(0,1fr)); }
+.shop-products { scroll-margin-top:100px; }
+.measured-topbar { background:var(--glass-fill); backdrop-filter:blur(16px); }
 .shop-product { display:flex; flex-direction:column; overflow:hidden; }
 .shop-product-content { display:flex; flex-direction:column; flex:1; padding:20px; }
 @media(max-width:760px) { .shop-products { grid-template-columns:1fr; } .shop-media { max-height:220px; } }

@@ -19,6 +19,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
 import { beginPractice } from '@/lib/practice.functions';
 import { getWebApp } from '@/lib/telegram';
+import { PlayAccess } from '@/components/gram/PlayAccess';
 
 export const Route = createFileRoute("/games")({
   head: () => ({
@@ -59,6 +60,8 @@ function GamesPage() {
         </div><Gamepad2 className="size-8 shrink-0 text-primary"/>
       </header>
       <div className="mb-6 flex items-center justify-between border-y border-border py-3 text-sm"><span className="flex items-center gap-2"><Ticket className="size-4 text-primary"/>{attemptsRemaining(state, dayKey(now))} plays available</span><Button asChild variant="link" className="h-auto p-0"><Link to="/shop">Get more <ArrowUpRight/></Link></Button></div>
+      {now > 0 && !getWebApp()?.initData && <p className="mb-4 text-xs text-muted-foreground">Practice session · no HPO rewards</p>}
+      {open === null && <PlayAccess/>}
       {open === null ? (
         <div className="grid grid-cols-2 gap-3" data-enter>
           {([

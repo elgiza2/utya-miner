@@ -1,9 +1,10 @@
 # Roadmap
 
-- [ ] Add two playable free skill games with local best scores, preserving existing verified reward games.
-- [ ] Refresh the TON shop with animated product media and clearer delivery, balances and payment states; preserve approved prices.
-- [ ] Test the new games and responsive store; live paid delivery still requires an authorized funded Telegram wallet.
-- [ ] Add an honest choice between server-verified rewarded ads and the existing low-cost TON attempts, checking available ad configuration before promising playback.
+- [x] Add Signal Tap and Number Grid with local best scores, preserving verified HPO reward games; signed-in starts consume shared attempts, signed-out sessions are practice.
+- [x] Refresh the TON shop with three animated product/poster pairs, balances, active boost and purchase confirmation states; preserve approved prices.
+- [x] Complete both new games in the browser, verify all three videos play, phone/desktop layouts and signed-out payment rejection; 28 targeted tests pass.
+- [x] Add the choice of a verified ad for one play or 5 plays for 0.1 TON; keep ads visibly inactive without provider configuration.
+- [ ] Activate rewarded ads — blocked by absent Monetag postback configuration; owner deferred it.
 
 - [x] Apply the uploaded Measured visual direction across all pages with a persistent animated spotlight background; validated all eight pages at phone/desktop sizes, video playback, opening games and mobile menu navigation without changing game or payment rules.
 

@@ -4,7 +4,7 @@ import { useServerFn } from '@tanstack/react-start';
 import { toast } from 'sonner';
 import { adAvailability, beginAd } from '@/lib/ads.functions';
 import { readMining } from '@/lib/lumi-economy.functions';
-import { AD_SDK,AD_ZONE,type AdPlacement } from '@/lib/ads';
+import { AD_SDK,AD_ZONE,adPlayConfirmed,type AdPlacement } from '@/lib/ads';
 import { getWebApp } from '@/lib/telegram';
 export function useAds(placement:AdPlacement) {
   const [busy,setBusy]=useState(false),[pending,setPending]=useState(false);
@@ -24,9 +24,9 @@ export function useAds(placement:AdPlacement) {
         script.onload=()=>{clearTimeout(timeout);resolve();};script.onerror=()=>{clearTimeout(timeout);script.remove();reject(new Error('Ads are unavailable right now.'));};document.head.append(script);
       });
       const sdk=getSdk();if(!sdk)throw new Error('Ads are unavailable right now.');
-      const view=await start({data:{initData,placement}});const previous=client.getQueryData<{adsWatched:number}>(['lumi-mining'])?.adsWatched ?? 0;await sdk({ymid:view.id,requestVar:placement});
+      const view=await start({data:{initData,placement}});const previous=client.getQueryData<{adsWatched:number;extraAttempts?:number}>(['lumi-mining']) ?? {adsWatched:0};await sdk({ymid:view.id,requestVar:placement});
       // The SDK completion alone cannot authorize a financial entitlement.
-      for(let attempt=0;attempt<6;attempt++){const state=await read({data:{initData}});client.setQueryData(['lumi-mining'],state);if(state.adsWatched>previous){toast.success('Ad confirmed.');return;}await new Promise(resolve=>setTimeout(resolve,1500));}
+      for(let attempt=0;attempt<6;attempt++){const state=await read({data:{initData}});client.setQueryData(['lumi-mining'],state);if(adPlayConfirmed(previous,state,placement)){toast.success(placement==='games'?'Ad confirmed. One extra play added.':'Ad confirmed.');return;}await new Promise(resolve=>setTimeout(resolve,1500));}
       setPending(true);toast.info('Ad completed. Waiting for Monetag confirmation.');
     }finally{setBusy(false);}
   };
