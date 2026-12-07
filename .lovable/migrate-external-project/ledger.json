@@ -1,0 +1,62 @@
+{
+  "source": "github",
+  "repository": "https://github.com/elgiza2/repo-awaiting-cues.git",
+  "capabilities": [
+    {
+      "capability": "code",
+      "source": "TanStack Start + React 19 + Tailwind v4 app",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "All routes, components, assets, and tests migrated and rebranded to STONE / STON"
+    },
+    {
+      "capability": "schema",
+      "source": "Supabase tables gemston_players, gemston_verified_withdrawals, gemston_referral_rewards and RPCs",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Already present in linked Supabase database"
+    },
+    {
+      "capability": "records",
+      "source": "Linked Supabase database",
+      "outcome": "preserve",
+      "status": "verified",
+      "next_action": "Using existing linked database tables without modifying live rows"
+    },
+    {
+      "capability": "auth_identities",
+      "source": "Telegram WebApp initData HMAC verification",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Verified HMAC initData validation via unit tests and saved TELEGRAM_BOT_TOKEN secret"
+    },
+    {
+      "capability": "webhooks",
+      "source": "POST /api/public/telegram/webhook",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Webhook registered on @Noveaibot pointing to /api/public/telegram/webhook"
+    },
+    {
+      "capability": "external_providers",
+      "source": "STON.fi price API (STON & TON/GRAM), TON Connect, Telegram Bot API",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Live STON price from STON.fi, community https://t.me/stonerno, bot @Noveaibot, Monetag zone 12137490"
+    },
+    {
+      "capability": "secrets",
+      "source": "TELEGRAM_BOT_TOKEN",
+      "outcome": "migrate",
+      "status": "verified",
+      "next_action": "Stored securely via secrets--set_secret"
+    },
+    {
+      "capability": "verification",
+      "source": "Build, Vitest tests, Telegram webhook registration, live preview check",
+      "outcome": "verify",
+      "status": "verified",
+      "next_action": "Build OK, 38/38 unit tests passing, 0 broken images, webhook set on @Noveaibot"
+    }
+  ]
+}

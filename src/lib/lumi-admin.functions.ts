@@ -1,0 +1,92 @@
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+const identity = z.object({ initData: z.string().max(16384) });
+const taskSchema = z.object({
+  id: z.string().min(1).max(80),
+  title: z.string().trim().min(1).max(120),
+  handle: z.string().trim().max(80),
+  url: z
+    .string()
+    .url()
+    .max(2048)
+    .refine((url) => url.startsWith("https://"), "Use an HTTPS link."),
+  kind: z.enum(["channel", "group", "app"]),
+});
+export const adminOverview = createServerFn({ method: "POST" })
+  .inputValidator(identity)
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { requireLumiAdmin } = await import("./lumi-admin.server");
+    await requireLumiAdmin(data.initData);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const [players, tasks, games, payments, posts, pendingAccounts, ads] = await Promise.all([
+      supabaseAdmin.from("lumi_players").select("id", { count: "exact", head: true }),
+      supabaseAdmin.from("lumi_tasks").select("*").order("created_at").limit(200),
+      supabaseAdmin
+        .from("lumi_game_runs")
+        .select("id", { count: "exact", head: true })
+        .not("finished_at", "is", null),
+      supabaseAdmin
+        .from("lumi_payments")
+        .select("id", { count: "exact", head: true })
+        .eq("status", "pending"),
+      supabaseAdmin
+        .from("lumi_post_deliveries")
+        .select("id:chat_id", { count: "exact", head: true })
+        .eq("status", "sent"),
+      supabaseAdmin.from("lumi_players").select("id,first_name,created_at").is("verified_at",null).order("created_at").limit(100),
+      supabaseAdmin.from("lumi_ad_views").select("id",{count:"exact",head:true}).not("completed_at","is",null),
+    ]);
+    if ([players, tasks, games, payments, posts, pendingAccounts, ads].some((result) => result.error))
+      throw new Error("Could not load admin statistics.");
+    return {
+      tasks: tasks.data ?? [],
+      pendingAccounts:pendingAccounts.data ?? [],
+      adsConfigured:Boolean(process.env["MONETAG_POSTBACK_SECRET"]),
+      stats: {
+        players: players.count ?? 0,
+        games: games.count ?? 0,
+        pendingPayments: payments.count ?? 0,
+        posts: posts.count ?? 0,
+        ads:ads.count ?? 0,
+      },
+      botLabel: process.env["TELEGRAM_BOT_LABEL"] ?? "luma",
+      botConfigured: Boolean(process.env["TELEGRAM_BOT_TOKEN"]),
+    };
+  });
+export const saveAdminTask = createServerFn({ method: "POST" })
+  .inputValidator(identity.extend({ task: taskSchema }))
+  .handler(async ({ data }) => {
+    const { requireLumiAdmin } = await import("./lumi-admin.server");
+    await requireLumiAdmin(data.initData);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("lumi_tasks").upsert(data.task);
+    if (error) throw new Error("Could not save task.");
+    return { ok: true };
+  });
+export const deleteAdminTask = createServerFn({ method: "POST" })
+  .inputValidator(identity.extend({ id: z.string().min(1).max(80) }))
+  .handler(async ({ data }) => {
+    const { requireLumiAdmin } = await import("./lumi-admin.server");
+    await requireLumiAdmin(data.initData);
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    const { error } = await supabaseAdmin.from("lumi_tasks").delete().eq("id", data.id);
+    if (error) throw new Error("Could not delete task.");
+    return { ok: true };
+  });
+export const publishDailyPost = createServerFn({ method: "POST" })
+  .inputValidator(identity.extend({ launch: z.boolean().default(false) }))
+  .handler(async ({ data }) => {
+    const { requireLumiAdmin } = await import("./lumi-admin.server");
+    await requireLumiAdmin(data.initData);
+    const { sendDailyPosts } = await import("./lumi-bot.server");
+    return sendDailyPosts(data.launch);
+  });
+
+export const verifyAdminAccount=createServerFn({method:"POST"}).inputValidator(identity.extend({playerId:z.number().int().positive().max(Number.MAX_SAFE_INTEGER)})).handler(async({data})=>{
+  const {requireLumiAdmin}=await import("./lumi-admin.server");await requireLumiAdmin(data.initData);
+  const {supabaseAdmin}=await import("@/integrations/supabase/client.server");
+  const {error}=await supabaseAdmin.from("lumi_players").update({verified_at:new Date().toISOString()}).eq("id",data.playerId).is("verified_at",null);
+  if(error)throw new Error("Could not verify account.");return {ok:true};
+});

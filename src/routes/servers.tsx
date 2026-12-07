@@ -1,0 +1,109 @@
+import { createFileRoute } from "@tanstack/react-router";
+import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
+import { Check, Loader2, Wallet, Zap } from "lucide-react";
+import { useEffect, useState } from "react";
+import { AppScreen } from "@/components/gram/AppScreen";
+import { UserHeader } from "@/components/gram/UserHeader";
+import { Button } from "@/components/ui/button";
+import { Dialog, DialogContent, DialogDescription, DialogTitle } from "@/components/ui/dialog";
+import { useMining } from "@/hooks/use-mining";
+import { COIN_SYMBOL, SERVERS } from "@/lib/mining";
+import { serverImages } from "@/lib/server-images";
+import { serverPurchaseTx, shortAddress } from "@/lib/payments";
+
+export const Route = createFileRoute("/servers")({
+  head: () => ({ meta: [
+    { title: "Pengu NFTs — LUMI" },
+    { name: "description", content: "Collect 9 Pengu NFTs from 1 TON. Each NFT boosts your LUMI mining." },
+    { property: "og:title", content: "Pengu NFTs — LUMI" },
+    { property: "og:description", content: "Collect 9 Pengu NFTs that boost your LUMI mining." },
+    { property: "og:type", content: "website" },
+    { name: "twitter:card", content: "summary_large_image" },
+  ] }),
+  component: ServersPage,
+});
+
+function ServersPage() {
+  const { state, recordPurchase } = useMining();
+  const [tonConnectUI] = useTonConnectUI();
+  const address = useTonAddress();
+  const [selectedId, setSelectedId] = useState<string | null>(null);
+  const [modalOpen, setModalOpen] = useState(false);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState<string | null>(null);
+  const [submitted, setSubmitted] = useState(false);
+  useEffect(() => tonConnectUI.onModalStateChange((modal) => setModalOpen(modal.status === "opened")), [tonConnectUI]);
+  const selected = SERVERS.find((s) => s.id === selectedId);
+  const owned = (id: string) => state.serverPurchases.some((p) => p.serverId === id);
+
+  const buy = async () => {
+    if (!selected || busy || owned(selected.id)) return;
+    setError(null);
+    if (!address) {
+      setModalOpen(true);
+      try { await tonConnectUI.openModal(); } catch { setModalOpen(false); setError("Could not open your wallet. Please try again."); }
+      return;
+    }
+    setBusy(true);
+    try {
+      const result = await tonConnectUI.sendTransaction(serverPurchaseTx(selected.id));
+      if (!result.boc) throw new Error("Wallet did not return a transaction");
+      recordPurchase(selected.id, result.boc);
+      setSubmitted(true);
+    } catch {
+      setError("Purchase not completed. Your wallet may have cancelled the transaction. Try again when ready.");
+    } finally { setBusy(false); }
+  };
+
+  return <AppScreen>
+    <UserHeader balance={state.coins} />
+    <header className="mb-5" data-enter>
+      <h1 className="font-display text-3xl font-bold">Pengu NFTs</h1>
+      <p className="mt-1 text-sm text-muted-foreground">9 collectibles · each one boosts your mining</p>
+    </header>
+
+    <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-enter>
+      {SERVERS.map((nft) => {
+        const isOwned = owned(nft.id);
+        return <button
+          key={nft.id}
+          type="button"
+          disabled={isOwned}
+          onClick={() => { setSelectedId(nft.id); setSubmitted(false); setError(null); }}
+          className="stone-surface group overflow-hidden p-0 text-left transition active:scale-[0.98]"
+        >
+          <div className="relative aspect-square overflow-hidden">
+            <img src={serverImages[nft.imageIndex]?.url} alt={nft.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
+            <span className="absolute left-2 top-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] font-bold backdrop-blur-sm">{nft.rarity}</span>
+            {isOwned && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-success text-primary-foreground"><Check className="h-3.5 w-3.5" /></span>}
+          </div>
+          <div className="p-3">
+            <p className="truncate font-display text-sm font-bold">{nft.name}</p>
+            <div className="mt-1 flex items-center justify-between gap-2 text-xs">
+              <span className="font-display font-bold tabular-nums text-accent">{nft.priceTon} TON</span>
+              <span className="inline-flex items-center gap-0.5 font-semibold text-success tabular-nums"><Zap className="h-3 w-3" />+{nft.sessionReward}</span>
+            </div>
+          </div>
+        </button>;
+      })}
+    </div>
+
+    <Dialog open={selected != null && !modalOpen} onOpenChange={(open) => { if (!open && !busy) setSelectedId(null); }}>
+      <DialogContent className="max-h-[90dvh] w-[calc(100%-2rem)] max-w-sm overflow-y-auto" onInteractOutside={(event) => { if (busy) event.preventDefault(); }}>
+        <DialogTitle className="font-display">{submitted ? "Transaction submitted" : selected?.name}</DialogTitle>
+        <DialogDescription>{submitted ? "Saved on this device. Blockchain confirmation and real payouts are not available yet." : `${selected?.rarity ?? ""} Pengu NFT · approve the purchase in your TON wallet.`}</DialogDescription>
+        {selected && <>
+          <img src={serverImages[selected.imageIndex]?.url} alt={selected.name} className="mx-auto aspect-square w-48 rounded-2xl object-cover" />
+          <dl className="space-y-2.5 rounded-2xl bg-secondary/60 p-4 text-sm">
+            <div className="flex justify-between"><dt className="text-muted-foreground">Price</dt><dd className="font-display font-bold text-accent">{selected.priceTon} TON</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Extra per 2h</dt><dd className="font-display font-bold text-success">+{selected.sessionReward} {COIN_SYMBOL}</dd></div>
+            <div className="flex justify-between"><dt className="text-muted-foreground">Wallet</dt><dd className="font-mono text-xs">{address ? shortAddress(address) : "Not connected"}</dd></div>
+          </dl>
+          <p className="text-xs text-muted-foreground">This replaces referrals only, not the withdrawal fee. Your wallet may charge an additional network fee.</p>
+          {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
+          {submitted ? <Button className="rounded-xl" onClick={() => setSelectedId(null)}><Check /> Done</Button> : <Button className="h-12 rounded-xl bg-peach-gradient font-display font-bold text-primary-foreground shadow-peach" disabled={busy} onClick={buy}>{busy ? <Loader2 className="animate-spin" /> : <Wallet />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</Button>}
+        </>}
+      </DialogContent>
+    </Dialog>
+  </AppScreen>;
+}

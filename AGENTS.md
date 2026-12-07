@@ -28,3 +28,18 @@ use the editor.
   own key and store it in Secrets.
 - **Secrets.** Lovable manages them. Do not put secret values in the repo.
 <!-- LOVABLE:END -->
+
+- Welcome balance is disabled; server-owned balances start at zero to respect removal of the bonus.
+- Keep generated STONE imagery in asset pointers and reuse the shared mint mark across navigation and balances so branding stays consistent.
+- Use shared reward-image pointers for game artwork across the five screens; global semantic tokens control the reference-inspired theme.
+
+- Mini games live in src/components/games; best scores are local while reward balances are server-owned, replay-verified, single-use per issued session and capped by UTC day.
+- Telegram identity comes only from signed initData or authenticated webhook deliveries; privileged data stays in server-only helpers.
+- Admin task writes require a database admin role or a freshly verified Telegram community owner; the /101 UI is not an authorization boundary.
+- Bot credentials use encrypted environment secrets; the bot label is separate and never alters the token.
+- Wallet submissions are pending payments, not verified ownership or withdrawal eligibility.
+
+- Telegram welcome photos upload JPEG bytes and fail retryably instead of substituting text, so gated image URLs cannot silently remove the requested photo.
+- TON wallet metadata uses a public API manifest and public asset pointer icon; preview connections use the stable dev API because regular pages may be hosting-gated.
+- Query data for mining, tasks, prices and referrals is mirrored to localStorage (src/lib/query-cache.ts) so pages paint instantly; the server stays the source of truth and refreshes it.
+- The background video and noise filter render once in __root, never per page, so navigation doesn't reload them.

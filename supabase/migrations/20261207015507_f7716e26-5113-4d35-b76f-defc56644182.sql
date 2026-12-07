@@ -1,0 +1,1 @@
+revoke execute on function public.lumi_is_admin() from authenticated;
