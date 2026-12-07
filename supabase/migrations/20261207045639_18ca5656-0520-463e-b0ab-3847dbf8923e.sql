@@ -1,0 +1,1 @@
+update public.lumi_players set state = jsonb_set(jsonb_set(state,'{coins}',to_jsonb(coalesce((state->>'coins')::numeric,0)+100)),'{freeGiftGranted}','true'::jsonb), version = version+1 where coalesce((state->>'freeGiftGranted')::boolean,false) = false;
