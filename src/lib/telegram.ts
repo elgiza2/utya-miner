@@ -18,27 +18,45 @@ interface TgWebApp {
   setHeaderColor?: (c: string) => void;
   setBackgroundColor?: (c: string) => void;
   isVersionAtLeast?: (v: string) => boolean;
+  isExpanded?: boolean;
   HapticFeedback?: { impactOccurred?: (s: "light" | "medium" | "heavy") => void };
 }
 
-export const getWebApp = (): TgWebApp | null => {
-  if (typeof window === "undefined") return null;
-  return (window as unknown as { Telegram?: { WebApp?: TgWebApp } }).Telegram?.WebApp ?? null;
-};
+/** App background — must match --background in styles.css so the Telegram
+ * chrome blends into the app instead of framing it. */
+export const TG_BACKGROUND = "#0b0b0b";
 
-export const initTelegramFullscreen = () => {
-  const app = getWebApp();
-  if (!app) return;
+/** Apply the fullscreen setup to a loaded WebApp object. Returns false when
+ * the object is missing so the caller can retry once the script loads. */
+export const applyTelegramFullscreen = (app: TgWebApp | null): boolean => {
+  if (!app) return false;
   try {
     app.ready?.();
     app.expand?.();
     if (app.isVersionAtLeast?.("8.0")) app.requestFullscreen?.();
     app.disableVerticalSwipes?.();
-    app.setHeaderColor?.("#0b080f");
-    app.setBackgroundColor?.("#0b080f");
+    app.setHeaderColor?.(TG_BACKGROUND);
+    app.setBackgroundColor?.(TG_BACKGROUND);
+    return true;
   } catch {
-    /* older clients */
+    return false;
   }
+};
+
+export const initTelegramFullscreen = () => {
+  if (applyTelegramFullscreen(getWebApp())) return;
+  // The Telegram script loads in <head> but may land after first paint —
+  // retry briefly instead of silently never going fullscreen.
+  let attempts = 0;
+  const timer = setInterval(() => {
+    attempts += 1;
+    if (applyTelegramFullscreen(getWebApp()) || attempts >= 20) clearInterval(timer);
+  }, 100);
+};
+
+export const getWebApp = (): TgWebApp | null => {
+  if (typeof window === "undefined") return null;
+  return (window as unknown as { Telegram?: { WebApp?: TgWebApp } }).Telegram?.WebApp ?? null;
 };
 
 export const getTelegramUser = (): TgUser | null => getWebApp()?.initDataUnsafe?.user ?? null;

@@ -248,7 +248,7 @@
 .stone-app {
   position: relative;
   isolation: isolate;
-  min-height: 100dvh;
+  min-height: var(--tg-viewport-stable-height, 100dvh);
   overflow-x: clip;
   background-color: transparent;
 }
@@ -343,7 +343,7 @@ html, body { background-color: var(--background); }
 
 @media (min-width: 900px) {
   .stone-main {
-    padding-top: 30px;
+    padding-top: calc(30px + env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px));
     padding-bottom: 48px;
   }
   .stone-dock-wrap {
@@ -401,9 +401,9 @@ html, body { background-color: var(--background); }
 @media(max-width:760px) { .shop-products { grid-template-columns:1fr; } .shop-media { max-height:220px; } }
 
 /* Editorial UTYA: crisp rules, monumental condensed type and flat poster fields. */
-html, body { height:100%; overflow:hidden; font-size:100%; }
-.stone-app { height:100dvh; background:var(--background); }
-.stone-main { height:100dvh; width:100%; max-width:1160px; overflow-y:auto; padding:calc(92px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 32px 100px; scrollbar-width:thin; }
+html, body { height:100%; overflow:hidden; font-size:100%; overscroll-behavior:none; }
+.stone-app { height:var(--tg-viewport-stable-height, 100dvh); background:var(--background); }
+.stone-main { height:var(--tg-viewport-stable-height, 100dvh); width:100%; max-width:1160px; overflow-y:auto; padding:calc(92px + var(--tg-safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) 32px 100px; scrollbar-width:thin; }
 .stone-main h1, .stone-main h2, .stone-main h3 { text-transform:uppercase; font-weight:400; }
 .stone-main h1 { font-size:48px; line-height:1.04; }
 .stone-main h2 { line-height:1.1; }
@@ -522,8 +522,8 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
    checklists. Old editorial and stone classes are untouched here so the
    /101 admin screen (still on AppScreen) keeps working; no v2 screen
    uses them. */
-.flint-app { position: relative; isolation: isolate; min-height: 100dvh; overflow-x: clip; background: var(--background); }
-.flint-main { position: relative; height: 100dvh; width: min(100%, 520px); margin: 0 auto; overflow-y: auto; padding: 20px 20px 132px; scrollbar-width: thin; }
+.flint-app { position: relative; isolation: isolate; min-height: var(--tg-viewport-stable-height, 100dvh); overflow-x: clip; background: var(--background); }
+.flint-main { position: relative; height: var(--tg-viewport-stable-height, 100dvh); width: min(100%, 520px); margin: 0 auto; overflow-y: auto; padding: calc(20px + env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)) 20px 132px; scrollbar-width: thin; }
 .flint-main h1, .flint-main h2, .flint-main h3 { text-transform: uppercase; font-weight: 400; }
 .flint-main h1 { font-size: 44px; line-height: 1.02; }
 .flint-kicker { font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: .35em; line-height: 1.6; }
@@ -638,7 +638,7 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 @keyframes flint-pop { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes flint-float { 50% { transform: translateY(-5px); } }
 .flint-float { animation: flint-float 4s ease-in-out infinite; }
-@media (min-width: 560px) { .flint-main { padding-top: 28px; } }
+@media (min-width: 560px) { .flint-main { padding-top: calc(28px + env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px)); } }
 @media (prefers-reduced-motion: reduce) { .flint-float, .flint-level-banner { animation: none !important; } }
 
 /* Luck page v4 — the luck stage: poster hero, box showcase, visual odds, reveal */

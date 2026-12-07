@@ -4,7 +4,6 @@ import {
   ArrowLeftRight,
   BadgeCheck,
   Banknote,
-  CircleHelp,
   Clapperboard,
   Diamond,
   Hourglass,
@@ -32,7 +31,7 @@ import {
   MIN_WITHDRAWAL,
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
-import { WITHDRAWAL_OPEN_LABEL, withdrawalWindow } from "@/lib/withdrawal-window";
+import { withdrawalWindow } from "@/lib/withdrawal-window";
 import { haptic } from "@/lib/telegram";
 import { toast } from "sonner";
 
@@ -239,13 +238,6 @@ function WalletPage() {
         </div>
       </div>
 
-      <p className="mt-4 flex items-start justify-center gap-2 text-center text-xs text-muted-foreground" data-flint-enter>
-        <CircleHelp className="mt-0.5 h-3.5 w-3.5 shrink-0" />
-        <span>
-          {windowOpen ? "Announced withdrawal date reached" : "Withdrawals scheduled for 10 December"} · {WITHDRAWAL_OPEN_LABEL}. Paying the fee does not guarantee a payout — the payout service is not active yet.
-        </span>
-      </p>
-
       <ConvertSheet
         open={sheet === "convert"}
         onClose={() => setSheet(null)}
@@ -433,7 +425,6 @@ function WithdrawSheet({
 
   return (
     <FlintSheet open={open} onClose={onClose} title="Withdraw">
-      <p className="mt-4 border-y border-border py-3 text-xs text-muted-foreground">Scheduled for {WITHDRAWAL_OPEN_LABEL}. Payout service is not active. Do not pay to expect an immediate withdrawal; the fee and NFT purchase do not guarantee a payout.</p>
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
           { id: "GRAM" as const, balance: gramBalance.toFixed(3), icon: <GramIcon className="h-10 w-10" /> },

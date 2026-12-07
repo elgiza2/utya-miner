@@ -3,6 +3,8 @@
  * convert it to GRAM at live market prices, then withdraw GRAM. Pure functions so they can be tested.
  */
 
+import type { BoxTier } from "./luckbox";
+
 export const COIN_SYMBOL = "FLNT";
 /** Full name of the in-game coin. The app is Ducky; the coin is FLINT (FLNT). */
 export const COIN_NAME = "FLINT";
@@ -103,7 +105,7 @@ export interface MiningState {
   spinsDay: string; // YYYY-MM-DD the spinsToday counter belongs to
   spinFreeDay: string; // YYYY-MM-DD the free daily spin was claimed ("" = never)
   paidSpins: number; // spin credits bought with TON
-  paidBoxes: Partial<Record<"diamond" | "mythic", number>>; // TON box credits by tier
+  paidBoxes: Partial<Record<BoxTier, number>>; // TON box credits by tier
   shopTicketsGranted: string[]; // order ids already converted to tickets/luck credits
   serverPurchases: ServerPurchase[]; // Local wallet submissions, NOT chain-verified payout entitlements.
 }
@@ -309,17 +311,17 @@ export const creditGramReward = (state: MiningState, amount: number, now = Date.
 };
 
 /** TON box credits: how many paid opens of a TON tier the player owns. */
-export const paidBoxCount = (state: MiningState, tier: "diamond" | "mythic"): number =>
+export const paidBoxCount = (state: MiningState, tier: BoxTier): number =>
   state.paidBoxes?.[tier] ?? 0;
 
 /** Grant one paid open of a TON box tier (after verified TON payment). */
-export const grantPaidBox = (state: MiningState, tier: "diamond" | "mythic"): MiningState => ({
+export const grantPaidBox = (state: MiningState, tier: BoxTier): MiningState => ({
   ...state,
   paidBoxes: { ...(state.paidBoxes ?? {}), [tier]: paidBoxCount(state, tier) + 1 },
 });
 
 /** Spend one paid open of a TON box tier. Unchanged when there are none. */
-export const spendPaidBox = (state: MiningState, tier: "diamond" | "mythic"): MiningState =>
+export const spendPaidBox = (state: MiningState, tier: BoxTier): MiningState =>
   paidBoxCount(state, tier) > 0
     ? { ...state, paidBoxes: { ...(state.paidBoxes ?? {}), [tier]: paidBoxCount(state, tier) - 1 } }
     : state;

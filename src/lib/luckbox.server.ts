@@ -14,13 +14,12 @@ import {
   recordSpin,
   spendPaidBox,
   spendPaidSpin,
-  spendTicket,
   spendTickets,
 } from "./mining";
 import {
   SPIN_TICKET_COST,
   boxCost,
-  isTonBox,
+  boxTonCost,
   rollBox,
   rollSpin,
   type BoxRoll,
@@ -64,17 +63,26 @@ export interface OpenBoxResult {
 
 const cryptoRandom = () => (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) / 4294967296;
 
-export async function openLuckBoxServer(initData: string, box: BoxTier): Promise<OpenBoxResult> {
+export async function openLuckBoxServer(initData: string, box: BoxTier, payment: "tickets" | "ton" = "tickets"): Promise<OpenBoxResult> {
   const user = await telegramIdentity(initData);
   const now = Date.now();
-  const tonBox = isTonBox(box);
   const cost = boxCost(box);
+  const ton = boxTonCost(box);
+  // Every box can be opened with tickets OR TON — the player chooses at open
+  // time. Diamond/Mythic have no ticket price, so they are TON-only.
+  if (payment === "tickets" && cost <= 0) {
+    throw new Error("This box can only be opened with TON.");
+  }
+  if (payment === "ton" && ton <= 0) {
+    throw new Error("This box cannot be bought with TON.");
+  }
+  const tonBox = payment === "ton";
   const roll = rollBox(box, cryptoRandom(), cryptoRandom());
   const cap = roll.currency === "FLNT" ? BOX_DAILY_CAP : GRAM_DAILY_CAP;
   for (let attempt = 0; attempt < 4; attempt++) {
     const { state, version } = await readPlayer(user.id);
     if (tonBox) {
-      if (paidBoxCount(state, box as "diamond" | "mythic") < 1) {
+      if (paidBoxCount(state, box) < 1) {
         throw new Error("No paid opens left for this box. Buy it with TON first.");
       }
     } else if (state.tickets < cost) {
@@ -96,8 +104,9 @@ export async function openLuckBoxServer(initData: string, box: BoxTier): Promise
       );
     }
     const paid = tonBox
-      ? spendPaidBox(state, box as "diamond" | "mythic")
-      : spendTicket(state);
+      ? spendPaidBox(state, box)
+      // Charge the box's full ticket cost (Silver 3, Gold 5) — never just 1.
+      : spendTickets(state, cost);
     const credited =
       roll.currency === "FLNT"
         ? creditBoxReward(paid, roll.amount, now)
@@ -192,7 +201,7 @@ export async function spinLuckWheelServer(initData: string, payment: SpinPayment
 export async function grantLuckCredit(
   playerId: number,
   orderId: string,
-  reward: { box?: string; spin?: number },
+  reward: { box?: string; spin?: number; count?: number },
 ) {
   const { grantPaidBox } = await import("./mining");
   for (let attempt = 0; attempt < 4; attempt++) {
@@ -200,9 +209,11 @@ export async function grantLuckCredit(
     if (state.shopTicketsGranted.includes(orderId)) return { state, granted: 0 };
     let next = { ...state, shopTicketsGranted: [...state.shopTicketsGranted, orderId] };
     let granted = 0;
-    if (reward.box === "diamond" || reward.box === "mythic") {
-      next = grantPaidBox(next, reward.box);
-      granted = 1;
+    if (typeof reward.box === "string" && reward.box) {
+      // Any tier can be a paid box now (wooden–mythic); bundles grant several.
+      const count = typeof reward.count === "number" && reward.count > 0 ? Math.floor(reward.count) : 1;
+      for (let i = 0; i < count; i++) next = grantPaidBox(next, reward.box as BoxTier);
+      granted = count;
     } else if (typeof reward.spin === "number" && reward.spin > 0) {
       next = grantPaidSpins(next, reward.spin);
       granted = reward.spin;

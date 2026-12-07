@@ -11,6 +11,7 @@ import {
   boxCost,
   boxTonCost,
   isTonBox,
+  isTonOnlyBox,
   rollBox,
   rollSpin,
   type BoxRarity,
@@ -44,15 +45,29 @@ describe("box costs", () => {
     expect(BOX_COSTS).toEqual({ wooden: 1, bronze: 1, silver: 3, gold: 5, diamond: 0, mythic: 0 });
   });
 
-  it("charges TON for Diamond / Mythic and marks them as TON boxes", () => {
+  it("charges TON for every box on a ladder that rises with prize size", () => {
+    expect(boxTonCost("wooden")).toBe(0.02);
+    expect(boxTonCost("bronze")).toBe(0.04);
+    expect(boxTonCost("silver")).toBe(0.08);
+    expect(boxTonCost("gold")).toBe(0.15);
     expect(boxTonCost("diamond")).toBe(0.2);
     expect(boxTonCost("mythic")).toBe(0.5);
-    expect(boxTonCost("gold")).toBe(0);
-    expect(BOX_TON_COSTS).toEqual({ wooden: 0, bronze: 0, silver: 0, gold: 0, diamond: 0.2, mythic: 0.5 });
-    expect(isTonBox("diamond")).toBe(true);
-    expect(isTonBox("mythic")).toBe(true);
-    expect(isTonBox("gold")).toBe(false);
+    expect(BOX_TON_COSTS).toEqual({ wooden: 0.02, bronze: 0.04, silver: 0.08, gold: 0.15, diamond: 0.2, mythic: 0.5 });
+    // Strictly increasing with tier: a bigger prize always costs more TON.
+    const ladder = (["wooden", "bronze", "silver", "gold", "diamond", "mythic"] as BoxTier[]).map(boxTonCost);
+    for (let i = 1; i < ladder.length; i++) expect(ladder[i]).toBeGreaterThan(ladder[i - 1]!);
+    for (const tier of ["wooden", "bronze", "silver", "gold", "diamond", "mythic"] as BoxTier[]) {
+      expect(isTonBox(tier)).toBe(true);
+    }
     expect(BOX_TIERS).toHaveLength(6);
+    expect(BOX_TIERS.every((t) => t.ton === boxTonCost(t.tier) && t.cost === boxCost(t.tier))).toBe(true);
+  });
+
+  it("marks only Diamond / Mythic as TON-only (no ticket price)", () => {
+    expect(isTonOnlyBox("diamond")).toBe(true);
+    expect(isTonOnlyBox("mythic")).toBe(true);
+    expect(isTonOnlyBox("gold")).toBe(false);
+    expect(isTonOnlyBox("wooden")).toBe(false);
   });
 });
 

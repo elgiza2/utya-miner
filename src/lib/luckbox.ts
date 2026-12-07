@@ -19,9 +19,9 @@ export interface BoxRoll {
 export interface BoxTierInfo {
   tier: BoxTier;
   name: string;
-  /** Ticket cost; 0 when the box is bought with TON instead. */
+  /** Ticket cost; 0 when the box can only be bought with TON. */
   cost: number; // tickets
-  /** TON price; 0 when the box costs tickets instead. */
+  /** TON price — every box can be bought with TON, or opened with tickets. */
   ton: number; // TON
   tagline: string;
   /** [min, max] FLNT per rarity, in Common / Rare / Epic / Legendary order. */
@@ -30,7 +30,7 @@ export interface BoxTierInfo {
   gramRanges: Record<BoxRarity, readonly [number, number]>;
 }
 
-/** Ticket cost per box tier (0 = this tier is bought with TON, not tickets). */
+/** Ticket cost per box tier (0 = this tier is bought with TON only, never tickets). */
 export const BOX_COSTS: Record<BoxTier, number> = {
   wooden: 1,
   bronze: 1,
@@ -40,28 +40,35 @@ export const BOX_COSTS: Record<BoxTier, number> = {
   mythic: 0,
 };
 
-/** TON price per box tier (0 = this tier costs tickets, not TON). */
+/**
+ * TON price per box tier — every box is buyable with TON. The ladder follows
+ * prize size and is strictly increasing: wooden 0.02 / bronze 0.04 /
+ * silver 0.08 / gold 0.15 / diamond 0.2 / mythic 0.5. Ticket costs are
+ * unchanged; at open time the player chooses tickets OR TON.
+ */
 export const BOX_TON_COSTS: Record<BoxTier, number> = {
-  wooden: 0,
-  bronze: 0,
-  silver: 0,
-  gold: 0,
+  wooden: 0.02,
+  bronze: 0.04,
+  silver: 0.08,
+  gold: 0.15,
   diamond: 0.2,
   mythic: 0.5,
 };
 
 export const boxCost = (tier: BoxTier): number => BOX_COSTS[tier];
 export const boxTonCost = (tier: BoxTier): number => BOX_TON_COSTS[tier];
-/** True when the box is bought with TON (a paid box credit) instead of tickets. */
+/** True when the box can be bought with TON (every tier now). */
 export const isTonBox = (tier: BoxTier): boolean => BOX_TON_COSTS[tier] > 0;
+/** True when the box can ONLY be opened with TON (no ticket price). */
+export const isTonOnlyBox = (tier: BoxTier): boolean => BOX_COSTS[tier] === 0;
 
 export const BOX_TIERS: BoxTierInfo[] = [
   {
     tier: "wooden",
     name: "Wooden Box",
     cost: 1,
-    ton: 0,
-    tagline: "A humble start. Small prize, small price.",
+    ton: 0.02,
+    tagline: "A humble start. 1 ticket or 0.02 TON.",
     ranges: { Common: [1, 2], Rare: [2, 4], Epic: [5, 8], Legendary: [9, 15] },
     gramRanges: { Common: [0.01, 0.02], Rare: [0.02, 0.04], Epic: [0.05, 0.08], Legendary: [0.09, 0.15] },
   },
@@ -69,8 +76,8 @@ export const BOX_TIERS: BoxTierInfo[] = [
     tier: "bronze",
     name: "Bronze Box",
     cost: 1,
-    ton: 0,
-    tagline: "A quick spin for a small win.",
+    ton: 0.04,
+    tagline: "A quick spin for a small win. 1 ticket or 0.04 TON.",
     ranges: { Common: [1, 3], Rare: [4, 8], Epic: [9, 15], Legendary: [16, 30] },
     gramRanges: { Common: [0.01, 0.03], Rare: [0.04, 0.08], Epic: [0.09, 0.15], Legendary: [0.16, 0.3] },
   },
@@ -78,8 +85,8 @@ export const BOX_TIERS: BoxTierInfo[] = [
     tier: "silver",
     name: "Silver Box",
     cost: 3,
-    ton: 0,
-    tagline: "Three tickets, a much bigger prize.",
+    ton: 0.08,
+    tagline: "Three tickets, a much bigger prize. Or 0.08 TON.",
     ranges: { Common: [3, 8], Rare: [9, 18], Epic: [19, 35], Legendary: [36, 70] },
     gramRanges: { Common: [0.03, 0.08], Rare: [0.09, 0.18], Epic: [0.19, 0.35], Legendary: [0.36, 0.7] },
   },
@@ -87,8 +94,8 @@ export const BOX_TIERS: BoxTierInfo[] = [
     tier: "gold",
     name: "Gold Box",
     cost: 5,
-    ton: 0,
-    tagline: "The big one. Up to 200 FLNT inside.",
+    ton: 0.15,
+    tagline: "The big one. Up to 200 FLNT inside. 5 tickets or 0.15 TON.",
     ranges: { Common: [8, 20], Rare: [21, 45], Epic: [46, 90], Legendary: [91, 200] },
     gramRanges: { Common: [0.08, 0.2], Rare: [0.21, 0.45], Epic: [0.46, 0.9], Legendary: [0.91, 2] },
   },
