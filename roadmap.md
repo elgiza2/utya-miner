@@ -7,3 +7,5 @@
 - [x] Admin at /101: payments count all time and last 24h
 - [x] Bot @gata67osbot linked; payments go to the saved TON address
 - [x] Publish and point bot links at the published site
+
+- [ ] Replace the app coin with a user-approved alternative; STON rejected, waiting for coin selection.
