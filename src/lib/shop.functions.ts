@@ -3,7 +3,7 @@ import { setResponseHeader } from '@tanstack/react-start/server';
 import { z } from 'zod';
 const identity = z.object({ initData: z.string().min(1).max(16384) });
 export const createShopOrder = createServerFn({ method: 'POST' })
-  .inputValidator(identity.extend({ product: z.enum(['box', 'attempts', 'boost']) }))
+  .inputValidator(identity.extend({ product: z.enum(['box', 'tickets', 'boost', 'diamond-box', 'mythic-box', 'spin']) }))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
     const { telegramIdentity } = await import('./lumi-identity.server');
@@ -19,6 +19,25 @@ export const verifyShopOrder = createServerFn({ method: 'POST' })
     const user = await telegramIdentity(data.initData);
     const { verifyOrder } = await import('./shop.server');
     return verifyOrder(user.id, data.orderId);
+  });
+/** Verify a luck-product order (TON box / spin) — never routes through the frozen shop RPC. */
+export const verifyLuckOrderFn = createServerFn({ method: 'POST' })
+  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { telegramIdentity } = await import('./lumi-identity.server');
+    const user = await telegramIdentity(data.initData);
+    const { verifyLuckOrder } = await import('./shop.server');
+    return verifyLuckOrder(user.id, data.orderId);
+  });
+export const grantShopTicketsFn = createServerFn({ method: 'POST' })
+  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { telegramIdentity } = await import('./lumi-identity.server');
+    const user = await telegramIdentity(data.initData);
+    const { grantShopTickets } = await import('./shop.server');
+    return grantShopTickets(user.id, data.orderId);
   });
 export const readShopOrders = createServerFn({ method: 'POST' })
   .inputValidator(identity)

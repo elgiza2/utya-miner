@@ -1,26 +1,24 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Check, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight, BadgeCheck, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
-import { AppScreen } from "@/components/gram/AppScreen";
-import { GramMark } from "@/components/gram/GramMark";
-import { UserHeader } from "@/components/gram/UserHeader";
+import { FlintShell } from "@/components/flint/FlintShell";
+import { Chip, FlintKicker } from "@/components/flint/primitives";
+import { FLINT_CAST, FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { useMining } from "@/hooks/use-mining";
 import { pricesQuery, usePrices } from "@/lib/gram-price";
 import { COIN_SYMBOL, TASK_USD, usdToCoins } from "@/lib/mining";
 import { type GramTask } from "@/lib/tasks";
 import { useTasks } from "@/hooks/use-tasks";
-import { rewardImages } from "@/lib/reward-images";
-import tasksArt from "@/assets/pengu/tasks-duck.webp.asset.json";
 import { haptic, openTelegramLink } from "@/lib/telegram";
 
 export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
-      { title: "Tasks — UTYA Miner" },
-      { name: "description", content: "Complete partner and community tasks to earn FLNT rewards at live prices." },
-      { property: "og:title", content: "Tasks — UTYA Miner" },
-      { property: "og:description", content: "Complete partner and community tasks to earn FLNT rewards at live prices." },
+      { title: "Missions — Ducky" },
+      { name: "description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
+      { property: "og:title", content: "Missions — Ducky" },
+      { property: "og:description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -36,59 +34,65 @@ function TasksPage() {
   const { tasks: TASKS } = useTasks();
   const completedCount = TASKS.filter((t) => state.completedTasks.includes(t.id)).length;
   const left = TASKS.filter((t) => !state.completedTasks.includes(t.id)).length;
-  const completionPct = TASKS.length > 0 ? Math.round((completedCount / TASKS.length) * 100) : 0;
 
   return (
-    <AppScreen>
-      <UserHeader balance={state.coins} />
-
-      <section className="mb-6 border-b border-border pb-6" data-enter>
-        <img src={tasksArt.url} alt="Duckling with a task checklist" width={1200} height={675} className="float-right ml-3 aspect-square w-24 rounded-lg object-cover" />
-        <div className="flex flex-wrap items-start justify-between gap-3">
-          <div>
-            <p className="text-xs font-semibold text-primary">UTYA / MISSIONS</p><h1 className="mt-1 font-display text-3xl font-bold">Make it count.</h1>
-            <p className="mt-1 text-sm text-muted-foreground">
-              {left === 0 ? "All tasks completed" : `${left} open · ${reward.toFixed(1)} ${COIN_SYMBOL} per task`}
-            </p>
-          </div>
-        </div>
-
-        <div className="mt-4">
-          <div className="mb-1.5 flex items-center justify-between text-xs">
-            <span className="font-medium text-muted-foreground">Progress</span>
-            <span className="font-display font-bold tabular-nums text-foreground">{completedCount} / {TASKS.length} completed</span>
-          </div>
-          <div className="stone-progress">
-            <div style={{ width: `${completionPct}%` }} />
-          </div>
+    <FlintShell>
+      <section className="flint-poster flex items-center gap-4 p-5" data-flint-enter>
+        <img src={FLINT_CHARACTERS.panther.url} alt={FLINT_CHARACTERS.panther.alt} className="h-24 w-24 shrink-0 rounded-2xl object-cover object-[center_25%]" />
+        <div className="min-w-0">
+          <FlintKicker>DUCKY / MISSIONS</FlintKicker>
+          <h1 className="flint-title mt-2 text-4xl">MAKE IT<br />COUNT.</h1>
+          <p className="mt-2 text-xs opacity-85">
+            {left === 0 ? "All missions completed" : `${left} open · ${reward.toFixed(1)} ${COIN_SYMBOL} per mission`}
+          </p>
         </div>
       </section>
 
-      <ul className="flex flex-col gap-4" data-enter>
-        {TASKS.map((task) => (
-          <TaskCard
+      {/* Progress as stamps, not a checklist bar. */}
+      <div className="mt-5 flex items-center justify-between gap-3" data-flint-enter>
+        <div className="flint-stamp-row">
+          {TASKS.map((task, i) => {
+            const done = state.completedTasks.includes(task.id);
+            return (
+              <span key={task.id} className={`flint-stamp ${done ? "flint-stamp-done" : ""}`} aria-label={done ? `${task.title} done` : task.title}>
+                {done ? <BadgeCheck className="size-4" /> : i + 1}
+              </span>
+            );
+          })}
+        </div>
+        <Chip tone={completedCount === TASKS.length && TASKS.length > 0 ? "green" : "plain"}>
+          {completedCount} / {TASKS.length} done
+        </Chip>
+      </div>
+
+      <ul className="mt-4 grid gap-3" data-flint-enter>
+        {TASKS.map((task, index) => (
+          <QuestCard
             key={task.id}
             task={task}
             reward={reward}
+            character={FLINT_CAST[index % FLINT_CAST.length] ?? 'hero'}
             done={state.completedTasks.includes(task.id)}
             onComplete={() => completeTaskReward(task.id, reward)}
           />
         ))}
       </ul>
-    </AppScreen>
+    </FlintShell>
   );
 }
 
 type Phase = "idle" | "checking" | "ready";
 
-function TaskCard({
+function QuestCard({
   task,
   reward,
+  character,
   done,
   onComplete,
 }: {
   task: GramTask;
   reward: number;
+  character: keyof typeof FLINT_CHARACTERS;
   done: boolean;
   onComplete: () => void;
 }) {
@@ -112,22 +116,22 @@ function TaskCard({
     setPhase("checking");
   };
 
+  const art = FLINT_CHARACTERS[character];
+
   return (
-    <li className={`stone-surface flex items-center gap-3.5 p-4 transition ${done ? "opacity-70" : "hover:border-primary/40"}`}>
-      <span className="flex h-12 w-12 shrink-0 items-center justify-center rounded-xl border border-border bg-background/70">
-        <CheckCircle2 className="h-6 w-6 text-primary" />
-      </span>
+    <li className={`flint-card flint-quest ${done ? "opacity-70" : ""}`}>
+      <img src={art.url} alt={art.alt} />
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
-          <p className="truncate font-display text-sm font-bold">{task.title}</p>
-          {done && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />}
+          <p className="truncate font-display text-base font-bold">{task.title}</p>
+          {done && <BadgeCheck className="h-4 w-4 shrink-0 text-success" />}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{task.handle}</p>
-        <div className="mt-2 inline-flex items-center gap-2 rounded-lg border border-border bg-background/60 px-2.5 py-1 text-xs">
-          <span className="inline-flex items-center gap-1 font-display font-bold tabular-nums text-foreground">
-            <GramMark className="h-3 w-3 text-primary" />
+        <div className="mt-2">
+          <Chip tone="gold">
+            <img src={FLINT_COIN.url} alt="" className="h-3 w-3 rounded-full object-cover" />
             +{reward.toFixed(1)} {COIN_SYMBOL}
-          </span>
+          </Chip>
         </div>
       </div>
       <Button
@@ -137,11 +141,11 @@ function TaskCard({
         className={
           done
             ? "h-10 shrink-0 rounded-xl border border-success/30 bg-success/15 px-3.5 text-xs font-bold text-success shadow-none"
-            : "h-10 shrink-0 rounded-xl bg-peach-gradient px-4 font-display text-xs font-bold text-primary-foreground shadow-peach disabled:bg-secondary disabled:bg-none disabled:text-muted-foreground disabled:shadow-none"
+            : "h-10 shrink-0 rounded-xl bg-primary px-4 font-display text-xs font-bold text-primary-foreground shadow-none"
         }
         data-ready={phase === "ready" && !done}
       >
-        {done ? <><Check className="h-3.5 w-3.5" /> Done</> : phase === "checking" ? <><Clock className="h-3.5 w-3.5 animate-pulse" /> Checking</> : phase === "ready" ? "Claim" : <>Open <ArrowUpRight className="h-3.5 w-3.5" /></>}
+        {done ? <><BadgeCheck className="h-3.5 w-3.5" /> Done</> : phase === "checking" ? <><Timer className="h-3.5 w-3.5 animate-pulse" /> Checking</> : phase === "ready" ? "Claim" : <>Open <ArrowRight className="h-3.5 w-3.5" /></>}
       </Button>
     </li>
   );

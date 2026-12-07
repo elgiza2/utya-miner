@@ -10,7 +10,7 @@ export const Route = createFileRoute("/tonconnect-manifest.json")({
           {
             "ton-connect-manifest-version": "2.0.0",
             url: origin,
-            name: "UTYA Miner",
+            name: "Ducky",
             iconUrl: `${origin}/stone-icon.png`,
           },
           { headers: { "Access-Control-Allow-Origin": "*", "Cache-Control": "public, max-age=60" } },

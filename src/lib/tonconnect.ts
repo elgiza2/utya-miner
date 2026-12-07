@@ -1,12 +1,24 @@
 /** Wallets fetch the manifest themselves, so it must be on a publicly reachable host. */
 export const PUBLISHED_APP_ORIGIN =
-  "https://utya-miner.lovable.app";
+  "https://stone-livid.vercel.app";
 
 /** Use the published public endpoint, never a temporary development deployment. */
 export const TON_MANIFEST_URL =
   `${PUBLISHED_APP_ORIGIN}/api/public/tonconnect-manifest.json`;
 
-/** Lovable preview hosts answer 401/403 to a wallet's own servers, and a phone cannot reach a dev machine. */
+/**
+ * Hosts whose own manifest a wallet can actually fetch. Only the published
+ * production host (and the legacy Lovable published host) qualify: Vercel
+ * preview deployments are behind Vercel's login wall, so a wallet's servers
+ * get a login page instead of the manifest JSON and the connection fails.
+ * Lovable preview hosts answer 401/403 to a wallet's own servers, and a
+ * phone cannot reach a dev machine.
+ */
+const PUBLIC_HOSTS = new Set([
+  "stone-livid.vercel.app",
+  "utya-miner.lovable.app",
+]);
+
 const isPublicHost = (host: string) => {
   const [hostname = ""] = host.split(":");
   if (
@@ -17,12 +29,7 @@ const isPublicHost = (host: string) => {
   ) {
     return false;
   }
-  const preview = /^(?:id-preview|preview)(?:-[a-z0-9]+)?--/.test(hostname);
-  const dev = /^project--.+-dev\./.test(hostname);
-  // Lovable project hosts other than the published one are gated or temporary.
-  if (hostname.endsWith(".lovableproject.com")) return false;
-  if (hostname.endsWith(".lovable.app") && hostname !== new URL(PUBLISHED_APP_ORIGIN).hostname) return false;
-  return !preview && !dev;
+  return PUBLIC_HOSTS.has(hostname);
 };
 
 /**
@@ -31,9 +38,16 @@ const isPublicHost = (host: string) => {
  * `url` check matches the dApp origin; on a private preview or dev host it
  * falls back to the published site, which a wallet can actually reach.
  */
+export const tonManifestUrlForHost = (host: string | null | undefined) => {
+  if (host && isPublicHost(host)) {
+    return `https://${host}/api/public/tonconnect-manifest.json`;
+  }
+  return TON_MANIFEST_URL;
+};
+
 export const tonManifestUrl = () => {
-  if (typeof window !== "undefined" && isPublicHost(window.location.host)) {
-    return `${window.location.origin}/api/public/tonconnect-manifest.json`;
+  if (typeof window !== "undefined") {
+    return tonManifestUrlForHost(window.location.host);
   }
   return TON_MANIFEST_URL;
 };

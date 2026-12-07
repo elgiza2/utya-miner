@@ -4,9 +4,9 @@ import { initialMiningState, nextSessionReward } from './mining';
 import { matchTonPayment } from './ton-payment';
 describe('approved TON store rules',()=>{
   it('charges 0.2 TON per box',()=>expect(SHOP_PRODUCTS.find(p=>p.id==='box')?.ton).toBe(0.2));
-  it('charges 0.1 TON per five attempts',()=>expect(SHOP_PRODUCTS.find(p=>p.id==='attempts')?.ton).toBe(0.1));
+  it('charges 0.1 TON per five tickets',()=>expect(SHOP_PRODUCTS.find(p=>p.id==='tickets')?.ton).toBe(0.1));
   it('charges 0.5 TON for a 24-hour boost',()=>expect(SHOP_PRODUCTS.find(p=>p.id==='boost')?.ton).toBe(0.5));
-  it('delivers 5/10/20 attempts with 70/25/5 probability intervals',()=>{
+  it('delivers 5/10/20 tickets with 70/25/5 probability intervals',()=>{
     expect([0,.6999,.7,.9499,.95,.9999].map(boxAttempts)).toEqual([5,5,10,10,20,20]);
   });
   it('doubles the base mining rate only during the paid 24 hours',()=>{

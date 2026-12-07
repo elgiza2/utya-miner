@@ -514,3 +514,257 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .game-hud { background:var(--poster-red); color:var(--poster-cream); }
 .game-hud .text-muted-foreground { color:color-mix(in oklab, var(--poster-cream) 82%, transparent); }
 
+
+/* ================= FLINT v2 — brand-new app layer =================
+   New component system. Same palette values (--poster-*, --primary),
+   completely new composition: phone-first single column, command bar,
+   poster heroes, rings instead of linear bars, stamps instead of
+   checklists. Old editorial and stone classes are untouched here so the
+   /101 admin screen (still on AppScreen) keeps working; no v2 screen
+   uses them. */
+.flint-app { position: relative; isolation: isolate; min-height: 100dvh; overflow-x: clip; background: var(--background); }
+.flint-main { position: relative; height: 100dvh; width: min(100%, 520px); margin: 0 auto; overflow-y: auto; padding: 20px 20px 132px; scrollbar-width: thin; }
+.flint-main h1, .flint-main h2, .flint-main h3 { text-transform: uppercase; font-weight: 400; }
+.flint-main h1 { font-size: 44px; line-height: 1.02; }
+.flint-kicker { font-size: 10px; text-transform: uppercase; font-weight: 700; letter-spacing: .35em; line-height: 1.6; }
+.flint-kicker::after { content: ''; display: block; width: 34px; height: 2px; background: currentColor; margin-top: 10px; }
+.flint-title { font-family: var(--font-display); font-weight: 400; text-transform: uppercase; line-height: .95; color: var(--poster-cream); }
+.flint-poster { background: var(--poster-red); color: var(--poster-cream); border-radius: 24px; overflow: hidden; position: relative; }
+.flint-card { background: var(--card); border: 1px solid var(--border); border-radius: 20px; }
+.flint-chip { display: inline-flex; align-items: center; gap: 6px; border-radius: 999px; border: 1px solid var(--border); background: var(--card); padding: 5px 10px; font-size: 11px; font-weight: 700; }
+.flint-chip-red { background: var(--primary); border-color: var(--primary); color: var(--primary-foreground); }
+.flint-chip-gold { background: var(--accent); border-color: var(--accent); color: var(--accent-foreground); }
+.flint-chip-green { background: color-mix(in oklab, var(--success) 18%, transparent); border-color: color-mix(in oklab, var(--success) 40%, transparent); color: var(--success); }
+.flint-big-button { height: 56px; width: 100%; border-radius: 16px; font-family: var(--font-display); font-size: 18px; font-weight: 400; text-transform: uppercase; letter-spacing: .04em; }
+.flint-big-button-red { background: var(--primary); color: var(--primary-foreground); }
+.flint-big-button-dark { background: var(--poster-ink); color: var(--poster-cream); }
+.flint-big-button-cream { background: var(--poster-cream); color: var(--poster-ink); }
+.flint-ring { position: relative; flex-shrink: 0; }
+.flint-ring-track { stroke: color-mix(in oklab, var(--poster-cream) 22%, transparent); }
+.flint-ring-fill { stroke: var(--poster-yellow); transition: stroke-dashoffset .65s cubic-bezier(.22, 1, .36, 1); }
+.flint-ring-center { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center; }
+.flint-ring-img { width: 100%; height: 100%; border-radius: 50%; object-fit: cover; object-position: center 30%; }
+
+/* Command bar */
+.flint-command-wrap { position: fixed; z-index: 40; inset-inline: 0; bottom: 0; pointer-events: none; }
+.flint-command { pointer-events: auto; width: min(100%, 520px); margin: 0 auto; display: grid; grid-template-columns: 1fr 1fr auto 1fr 1fr; align-items: end; background: color-mix(in oklab, var(--background) 92%, transparent); backdrop-filter: blur(14px); border-top: 1px solid var(--border); padding: 8px 10px max(10px, env(safe-area-inset-bottom)); }
+.flint-command-item { display: flex; flex-direction: column; align-items: center; gap: 4px; min-height: 48px; justify-content: center; font-size: 10px; font-weight: 700; color: var(--muted-foreground); }
+.flint-command-item svg { width: 20px; height: 20px; }
+.flint-command-item[data-active="true"] { color: var(--primary); }
+.flint-command-mine { display: flex; flex-direction: column; align-items: center; gap: 4px; font-size: 10px; font-weight: 700; color: var(--poster-cream); margin: 0 6px; }
+.flint-command-mine-disc { display: flex; align-items: center; justify-content: center; width: 60px; height: 60px; margin-top: -30px; border-radius: 50%; background: var(--primary); color: var(--primary-foreground); border: 4px solid var(--background); box-shadow: 0 6px 24px color-mix(in oklab, var(--primary) 55%, transparent); }
+.flint-command-mine-disc svg { width: 26px; height: 26px; }
+.flint-command-mine[data-active="true"] .flint-command-mine-disc { outline: 2px solid var(--poster-yellow); outline-offset: 2px; }
+
+/* Home hero */
+.flint-hero { padding: 22px 22px 0; }
+.flint-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.flint-hero-balance { font-family: var(--font-display); font-size: 58px; line-height: .95; color: var(--poster-cream); overflow-wrap: anywhere; }
+.flint-hero-balance small { font-size: 20px; color: var(--poster-yellow); }
+.flint-hero-character { display: flex; justify-content: center; margin-top: 8px; }
+.flint-hero-img { display: block; width: 100%; height: 300px; object-fit: cover; object-position: center 18%; border-radius: 18px 18px 0 0; }
+.flint-avatar-btn { display: flex; align-items: center; gap: 8px; border: 1px solid color-mix(in oklab, var(--poster-cream) 35%, transparent); border-radius: 999px; padding: 4px 10px 4px 4px; color: var(--poster-cream); font-size: 12px; font-weight: 700; }
+.flint-avatar-btn img { width: 28px; height: 28px; border-radius: 50%; object-fit: cover; }
+
+/* Horizontal swipe strip */
+.flint-strip { display: flex; gap: 12px; overflow-x: auto; scroll-snap-type: x mandatory; padding-bottom: 6px; scrollbar-width: none; }
+.flint-strip::-webkit-scrollbar { display: none; }
+.flint-strip-card { scroll-snap-align: start; flex: 0 0 208px; border-radius: 20px; overflow: hidden; background: var(--card); border: 1px solid var(--border); text-align: left; padding: 0; }
+.flint-strip-card img { width: 100%; height: 150px; object-fit: cover; display: block; }
+.flint-strip-body { padding: 12px 14px 14px; }
+.flint-strip-body h3 { font-size: 20px; }
+
+/* Quest cards + stamps */
+.flint-quest { display: flex; gap: 12px; align-items: flex-start; padding: 14px; }
+.flint-quest img { width: 64px; height: 64px; border-radius: 16px; object-fit: cover; object-position: center 25%; flex-shrink: 0; }
+.flint-stamp-row { display: flex; gap: 8px; flex-wrap: wrap; }
+.flint-stamp { width: 34px; height: 34px; border-radius: 50%; border: 2px dashed var(--border); display: flex; align-items: center; justify-content: center; font-size: 12px; font-weight: 700; color: var(--muted-foreground); }
+.flint-stamp-done { border-style: solid; border-color: var(--success); background: color-mix(in oklab, var(--success) 18%, transparent); color: var(--success); }
+
+/* Shop swipe cards */
+.flint-product { scroll-snap-align: start; flex: 0 0 86%; border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.flint-product-media { position: relative; }
+.flint-product-media video, .flint-product-media img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; background: var(--background); }
+.flint-product-price { font-family: var(--font-display); font-size: 44px; line-height: 1; }
+
+/* Receipt list */
+.flint-receipt { border-radius: 20px; overflow: hidden; }
+.flint-receipt-row { display: flex; align-items: center; gap: 12px; padding: 14px 16px; border-bottom: 1px solid var(--border); }
+.flint-receipt-row:last-child { border-bottom: 0; }
+
+/* NFT poster wall */
+.flint-nft-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.flint-nft { display: block; width: 100%; height: auto; padding: 0; background: transparent; border: 0; border-radius: 0; text-align: left; }
+.flint-nft-media { position: relative; aspect-ratio: 3/4; overflow: hidden; background: var(--poster-red); border-radius: 20px; }
+.flint-nft-media img { width: 100%; height: 100%; object-fit: cover; }
+.flint-nft-title { position: absolute; bottom: 12px; left: 12px; right: 10px; font-family: var(--font-display); font-size: 34px; text-transform: uppercase; line-height: .95; color: var(--poster-cream); }
+.flint-nft-edition { position: absolute; left: 12px; top: 12px; font-size: 9px; letter-spacing: .2em; color: var(--poster-cream); }
+.flint-nft-owned { position: absolute; right: 10px; top: 10px; display: flex; height: 26px; width: 26px; align-items: center; justify-content: center; border-radius: 50%; background: var(--success); color: var(--poster-ink); }
+
+/* Bottom sheet */
+.flint-sheet { margin: 0 auto; max-height: 92dvh; max-width: 520px; overflow-y: auto; border-radius: 24px 24px 0 0; border: 1px solid var(--border); border-bottom: 0; background: var(--popover); padding: 0 20px 32px; }
+.flint-sheet-full { height: 94dvh; max-height: 94dvh; }
+.flint-sheet-head { display: flex; align-items: center; justify-content: space-between; padding-top: 14px; padding-bottom: 8px; position: sticky; top: 0; background: var(--popover); z-index: 1; }
+.flint-sheet-title { font-family: var(--font-display); font-size: 24px; font-weight: 400; text-transform: uppercase; }
+.flint-sheet-close { display: flex; height: 36px; width: 36px; align-items: center; justify-content: center; border-radius: 12px; border: 1px solid var(--border); color: var(--muted-foreground); }
+
+/* Game screens */
+.flint-game-hero { position: relative; border-radius: 24px; overflow: hidden; background: var(--poster-red); color: var(--poster-cream); }
+.flint-game-hero img { width: 100%; height: 240px; object-fit: cover; object-position: center 20%; display: block; }
+.flint-game-hero-copy { padding: 20px; }
+.flint-game-card { display: block; width: 100%; height: auto; padding: 0; background: transparent; border: 0; border-radius: 0; text-align: left; }
+.flint-game-cover { position: relative; aspect-ratio: 4/3; overflow: hidden; border-radius: 20px; background: var(--poster-red); }
+.flint-game-cover img { width: 100%; height: 100%; object-fit: cover; }
+.flint-game-cover-name { position: absolute; left: 0; right: 0; bottom: 0; padding: 10px 12px; background: var(--poster-ink); font-family: var(--font-display); font-size: 26px; text-transform: uppercase; color: var(--poster-cream); }
+.flint-game-cover-art { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; object-position: center 25%; }
+.flint-level-banner { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 5; background: var(--poster-yellow); color: var(--poster-ink); font-family: var(--font-display); font-size: 26px; text-transform: uppercase; padding: 8px 18px; border-radius: 999px; animation: flint-pop .5s cubic-bezier(.22, 1, .36, 1); white-space: nowrap; }
+.flint-game-char { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: center 25%; border: 3px solid var(--poster-cream); }
+/* Vault v3 — membership card + fee ticket stub + action tiles */
+.flint-vault-card { background: var(--poster-ink); color: var(--poster-cream); border-radius: 24px; padding: 20px; position: relative; overflow: hidden; }
+.flint-vault-card::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: var(--poster-red); opacity: .55; }
+.flint-vault-top { display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 1; }
+.flint-vault-disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--poster-red); color: var(--poster-cream); flex-shrink: 0; }
+.flint-vault-stamp { width: 56px; height: 56px; border-radius: 16px; object-fit: cover; object-position: center 25%; border: 2px solid color-mix(in oklab, var(--poster-cream) 40%, transparent); flex-shrink: 0; }
+.flint-vault-balances { display: flex; align-items: stretch; gap: 16px; margin-top: 20px; position: relative; z-index: 1; }
+.flint-vault-balances > div:first-child, .flint-vault-balances > div:last-child { flex: 1; min-width: 0; }
+.flint-vault-divider { width: 1px; background: color-mix(in oklab, var(--poster-cream) 25%, transparent); }
+.flint-vault-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed color-mix(in oklab, var(--poster-cream) 30%, transparent); font-size: 11px; font-weight: 700; letter-spacing: .08em; opacity: .85; position: relative; z-index: 1; }
+.flint-fee-stub { display: flex; align-items: center; gap: 16px; margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; }
+.flint-fee-stub-main { flex: 1; min-width: 0; }
+.flint-fee-stub-side { flex-shrink: 0; }
+.flint-fee-paid { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 18px; color: var(--success); }
+.flint-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; text-align: left; }
+.flint-tile-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--primary); color: var(--primary-foreground); }
+@keyframes flint-pop { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
+@keyframes flint-float { 50% { transform: translateY(-5px); } }
+.flint-float { animation: flint-float 4s ease-in-out infinite; }
+@media (min-width: 560px) { .flint-main { padding-top: 28px; } }
+@media (prefers-reduced-motion: reduce) { .flint-float, .flint-level-banner { animation: none !important; } }
+
+/* Luck page v4 — the luck stage: poster hero, box showcase, visual odds, reveal */
+.luck-hero-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 25%; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.luck-hero-img { display: block; width: 100%; height: 240px; object-fit: cover; object-position: center 18%; border-radius: 18px; }
+.luck-balance { display: flex; align-items: center; gap: 14px; margin-top: 18px; }
+.luck-balance-ticket { width: 52px; height: 52px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+.luck-balance-num { font-family: var(--font-display); font-size: 52px; line-height: .9; color: var(--poster-cream); }
+.luck-progress { margin-top: 18px; }
+.luck-progress-track { height: 10px; border-radius: 999px; background: color-mix(in oklab, var(--poster-cream) 22%, transparent); overflow: hidden; }
+.luck-progress-fill { height: 100%; border-radius: 999px; background: var(--poster-yellow); transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.luck-stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+.luck-strip { display: flex; gap: 14px; overflow-x: auto; scroll-snap-type: x mandatory; margin: 0 -20px; padding: 0 20px 8px; scrollbar-width: none; }
+.luck-strip::-webkit-scrollbar { display: none; }
+.luck-box { scroll-snap-align: start; flex: 0 0 86%; border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); }
+.luck-box-media { position: relative; }
+.luck-box-media img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.luck-box-best { position: absolute; left: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 6px 10px; font-size: 10px; font-weight: 800; letter-spacing: .12em; }
+.luck-box-cost { position: absolute; right: 12px; top: 12px; display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: color-mix(in oklab, var(--poster-ink) 72%, transparent); color: var(--poster-cream); padding: 6px 10px; font-size: 11px; font-weight: 800; }
+.luck-box-body { padding: 16px 16px 18px; }
+.luck-max { font-family: var(--font-display); font-size: 40px; line-height: 1; color: var(--poster-yellow); }
+.luck-odds-row { display: flex; align-items: center; gap: 10px; padding: 11px 0; border-bottom: 1px solid var(--border); }
+.luck-odds-row:last-child { border-bottom: 0; }
+.luck-odds-bar { flex: 1; min-width: 0; height: 8px; border-radius: 999px; background: color-mix(in oklab, var(--foreground) 12%, transparent); overflow: hidden; }
+.luck-odds-fill { height: 100%; border-radius: 999px; }
+.luck-reveal-art { border-radius: 20px; overflow: hidden; }
+.luck-reveal-art img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.luck-reveal-amount { font-family: var(--font-display); font-size: 64px; line-height: 1; color: var(--poster-yellow); }
+@keyframes luck-shake { 0%, 100% { transform: rotate(0deg) scale(1); } 20% { transform: rotate(-4deg) scale(1.04); } 40% { transform: rotate(4deg) scale(1.06); } 60% { transform: rotate(-3deg) scale(1.05); } 80% { transform: rotate(2deg) scale(1.03); } }
+.luck-shake { animation: luck-shake .9s ease-in-out; }
+@keyframes luck-glow { 0%, 100% { box-shadow: 0 0 0 0 rgba(250, 204, 21, 0); } 50% { box-shadow: 0 0 32px 6px rgba(250, 204, 21, .55); } }
+.luck-glow { animation: luck-glow .9s ease-in-out; }
+@keyframes luck-burst { 0% { transform: scale(.7); opacity: 0; } 60% { transform: scale(1.06); opacity: 1; } 100% { transform: scale(1); opacity: 1; } }
+.luck-burst { animation: luck-burst .5s cubic-bezier(.22, 1, .36, 1); }
+@media (prefers-reduced-motion: reduce) { .luck-shake, .luck-glow, .luck-burst { animation: none !important; } }
+
+/* Lucky spin wheel. */
+.luck-wheel-wrap { position: relative; display: flex; justify-content: center; margin-top: 20px; }
+.luck-wheel-ring { position: relative; width: 280px; height: 280px; margin-top: 12px; }
+.luck-wheel-pointer { position: absolute; top: 0; left: 50%; transform: translateX(-50%); width: 0; height: 0; border-left: 12px solid transparent; border-right: 12px solid transparent; border-top: 20px solid var(--poster-yellow); filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .4)); z-index: 2; }
+.luck-wheel { position: relative; width: 280px; height: 280px; border-radius: 50%; border: 6px solid var(--poster-cream); box-shadow: 0 10px 30px rgba(0, 0, 0, .35); transition: transform 3s cubic-bezier(.15, .9, .25, 1); overflow: hidden; }
+.luck-wheel-label { position: absolute; left: 50%; top: 50%; font-size: 10px; font-weight: 800; letter-spacing: .02em; color: #fff; text-shadow: 0 1px 3px rgba(0, 0, 0, .75); white-space: nowrap; transform: rotate(0deg) translate(-50%, -108px); }
+.luck-wheel-hub { position: absolute; left: 50%; top: 50%; width: 76px; height: 76px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 4px solid var(--poster-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .4); z-index: 2; }
+.luck-wheel-hub img { width: 100%; height: 100%; object-fit: cover; }
+@media (prefers-reduced-motion: reduce) { .luck-wheel { transition: none; } }
+
+/* ================= Luck page v7 + Store v7 =================
+   Full rebuild: vault grid instead of the swipe strip, a real SVG wheel
+   with a bulb rim and tiger hub, rarity cards instead of bar rows, and a
+   shop with a featured mystery pack + 2-column pack grid. Mechanics
+   (costs, odds, caps, server rolls, TON flows) are untouched. */
+.luck7-hero { padding: 22px 22px 20px; }
+.luck7-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.luck7-hero-avatar { width: 56px; height: 56px; border-radius: 50%; object-fit: cover; object-position: center 30%; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.luck7-hero-art { position: relative; margin-top: 16px; border-radius: 18px; overflow: hidden; }
+.luck7-hero-art img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center 25%; }
+.luck7-hero-stamp { position: absolute; left: 12px; bottom: 12px; background: var(--poster-yellow); color: var(--poster-ink); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.luck7-wallet { display: flex; align-items: center; gap: 14px; margin-top: 18px; background: var(--poster-ink); border-radius: 20px; padding: 14px 16px; }
+.luck7-wallet-ticket { width: 52px; height: 52px; object-fit: cover; border-radius: 14px; flex-shrink: 0; }
+.luck7-wallet-num { font-family: var(--font-display); font-size: 52px; line-height: .9; color: var(--poster-cream); }
+.luck7-caps { display: grid; grid-template-columns: 1fr 1fr; gap: 12px; margin-top: 18px; }
+.luck7-caps > p { grid-column: 1 / -1; }
+.luck7-cap-track { height: 10px; border-radius: 999px; background: color-mix(in oklab, var(--poster-cream) 22%, transparent); overflow: hidden; }
+.luck7-cap-fill { height: 100%; border-radius: 999px; transition: width .6s cubic-bezier(.22, 1, .36, 1); }
+.luck7-stage-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; margin: 28px 0 12px; }
+.luck7-ticket-pill { display: inline-flex; align-items: center; gap: 5px; border-radius: 999px; background: color-mix(in oklab, var(--primary) 12%, transparent); color: var(--primary); padding: 7px 12px; font-size: 12px; font-weight: 800; flex-shrink: 0; }
+.luck7-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; }
+.luck7-box { border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.luck7-box-ton { background: var(--poster-ink); color: var(--poster-cream); border-color: color-mix(in oklab, var(--poster-yellow) 45%, transparent); }
+.luck7-box-ton .text-muted-foreground { color: color-mix(in oklab, var(--poster-cream) 68%, transparent); }
+.luck7-box-ton h3 { color: var(--poster-cream); }
+.luck7-box-featured { grid-column: 1 / -1; }
+.luck7-box-featured .luck7-box-art img { aspect-ratio: 16/9; object-position: center 30%; }
+.luck7-box-art { position: relative; }
+.luck7-box-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.luck7-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 5px 9px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.luck7-cost { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: color-mix(in oklab, var(--poster-ink) 78%, transparent); color: var(--poster-cream); padding: 5px 9px; font-size: 11px; font-weight: 800; }
+.luck7-box-body { padding: 14px 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.luck7-box-body .mt-3 { margin-top: auto; padding-top: 12px; }
+.luck7-max { font-family: var(--font-display); font-size: 30px; line-height: 1.05; color: var(--poster-yellow); margin-top: 8px; }
+.luck7-odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }
+.luck7-odds-card { position: relative; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; padding: 14px 12px 12px; }
+.luck7-odds-bar { position: absolute; left: 0; right: 0; top: 0; height: 4px; }
+.luck7-odds-num { font-family: var(--font-display); font-size: 34px; line-height: 1.05; margin-top: 8px; }
+.luck7-reveal-art { border-radius: 20px; overflow: hidden; }
+.luck7-reveal-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.luck7-reveal-prize { margin-top: 16px; display: flex; justify-content: center; }
+.luck7-reveal-amount { font-family: var(--font-display); font-size: 56px; line-height: 1; color: var(--primary); }
+
+/* Lucky spin wheel v7 — dark stage, SVG wedges, bulb rim, tiger hub. */
+.wheel7-stage { margin-top: 24px; background: var(--poster-ink); color: var(--poster-cream); border-radius: 24px; padding: 20px; }
+.wheel7-stage .flint-kicker { color: var(--poster-cream); }
+.wheel7-wrap { position: relative; display: flex; justify-content: center; margin-top: 22px; }
+.wheel7-pointer { position: absolute; top: -4px; left: 50%; transform: translateX(-50%); z-index: 3; filter: drop-shadow(0 2px 3px rgba(0, 0, 0, .5)); }
+.wheel7-pointer-tip { display: block; width: 0; height: 0; border-left: 14px solid transparent; border-right: 14px solid transparent; border-top: 26px solid var(--poster-yellow); }
+.wheel7-rim { position: relative; width: 300px; height: 300px; border-radius: 50%; border: 6px solid var(--poster-yellow); background: var(--poster-ink); box-shadow: 0 14px 34px rgba(0, 0, 0, .5), inset 0 0 0 4px #1c1917; margin-top: 16px; }
+.wheel7-bulb { position: absolute; width: 10px; height: 10px; margin: -5px 0 0 -5px; border-radius: 50%; background: var(--poster-yellow); box-shadow: 0 0 8px 2px rgba(250, 204, 21, .8); animation: wheel7-bulb 1.2s ease-in-out infinite alternate; z-index: 2; }
+@keyframes wheel7-bulb { from { opacity: .3; } to { opacity: 1; } }
+.wheel7-rotor { position: absolute; inset: 4px; border-radius: 50%; overflow: hidden; transition: transform 3.4s cubic-bezier(.12, .8, .24, 1); }
+.wheel7-rotor svg { display: block; width: 100%; height: 100%; }
+.wheel7-seg-win { filter: brightness(1.3) drop-shadow(0 0 8px rgba(250, 204, 21, .95)); }
+.wheel7-hub { position: absolute; left: 50%; top: 50%; width: 78px; height: 78px; transform: translate(-50%, -50%); border-radius: 50%; overflow: hidden; border: 4px solid var(--poster-cream); box-shadow: 0 4px 14px rgba(0, 0, 0, .45); z-index: 2; }
+.wheel7-hub img { width: 100%; height: 100%; object-fit: cover; object-position: center 30%; }
+@media (prefers-reduced-motion: reduce) { .wheel7-rotor { transition: none; } .wheel7-bulb { animation: none !important; } }
+
+/* Store v7 — poster hero, featured mystery pack, 2-column pack grid. */
+.shop7-hero { padding: 22px 22px 20px; }
+.shop7-hero-top { display: flex; align-items: flex-start; justify-content: space-between; gap: 12px; }
+.shop7-hero-ticket { width: 56px; height: 56px; object-fit: cover; border-radius: 14px; border: 3px solid var(--poster-cream); flex-shrink: 0; }
+.shop7-hero-art { position: relative; margin-top: 16px; border-radius: 18px; overflow: hidden; }
+.shop7-hero-art img { display: block; width: 100%; aspect-ratio: 1/1; object-fit: cover; object-position: center 25%; }
+.shop7-hero-stamp { position: absolute; left: 12px; bottom: 12px; background: var(--poster-yellow); color: var(--poster-ink); border-radius: 999px; padding: 7px 12px; font-size: 11px; font-weight: 800; letter-spacing: .12em; }
+.shop7-featured { margin-top: 16px; border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.shop7-featured-art img { width: 100%; aspect-ratio: 4/3; object-fit: cover; display: block; }
+.shop7-featured-body { padding: 16px 16px 18px; display: flex; flex-direction: column; flex: 1; }
+.shop7-stamp { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 5px 9px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
+.shop7-stamp-on { background: var(--success); color: var(--poster-ink); }
+.shop7-price { font-family: var(--font-display); font-size: 44px; line-height: 1; }
+.shop7-price-sm { font-family: var(--font-display); font-size: 32px; line-height: 1; }
+.shop7-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 12px; margin-top: 12px; }
+.shop7-pack { border-radius: 24px; overflow: hidden; background: var(--card); border: 1px solid var(--border); display: flex; flex-direction: column; }
+.shop7-pack-dark { background: var(--poster-ink); color: var(--poster-cream); border-color: color-mix(in oklab, var(--poster-yellow) 45%, transparent); }
+.shop7-pack-dark .text-muted-foreground { color: color-mix(in oklab, var(--poster-cream) 68%, transparent); }
+.shop7-pack-dark h2 { color: var(--poster-cream); }
+.shop7-pack-art { position: relative; }
+.shop7-pack-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
+.shop7-pack-art .shop7-stamp { position: absolute; left: 10px; top: 10px; }
+.shop7-pack-body { padding: 14px 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.shop7-pack-body .mb-3 { margin-top: auto; }

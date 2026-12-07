@@ -4,7 +4,9 @@ import { toast } from 'sonner';
 import { Button } from '@/components/ui/button';
 import { ENGINES, W, H, C, type S } from './engines';
 import { VIDEO_TICKS, advanceVideo, tickInput, type VideoProof } from '@/lib/video-replay';
-import { videoGame, type VideoGameId } from '@/lib/video-games';
+import { FEATURED_GAME_CHARACTER, videoGame, videoReward, type VideoGameId } from '@/lib/video-games';
+import { FLINT_CHARACTERS } from '@/lib/flint-characters';
+import { haptic } from '@/lib/telegram';
 import type { GameSession } from '@/lib/game-replay';
 
 /**
@@ -32,9 +34,31 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
   const [level, setLevel] = useState(1), [lives, setLives] = useState(3);
   const [paused, setPaused] = useState(false), pausedRef = useRef(false);
   const [newBest, setNewBest] = useState(false), [finalLevel, setFinalLevel] = useState(1);
+  const [levelFlash, setLevelFlash] = useState(false);
+  const prevLevelRef = useRef(1), prevLivesRef = useRef(3), overHapticRef = useRef(false);
+  const flashTimeoutRef = useRef<number | undefined>(undefined);
   const input = useRef<number[]>([]), pending = useRef<{ px: number | null; tap: { x: number; y: number } | null }>({ px: null, tap: null });
   const engine = ENGINES[game], title = videoGame(game)?.name ?? 'Arcade';
   const meta = videoGame(game);
+  const char = FLINT_CHARACTERS[(FEATURED_GAME_CHARACTER as Record<string, keyof typeof FLINT_CHARACTERS>)[game] ?? 'hero'];
+  // Haptics: light on level-up, medium on losing a life, heavy on game over.
+  useEffect(() => {
+    if (!session) return;
+    if (over) {
+      if (!overHapticRef.current) { overHapticRef.current = true; haptic('heavy'); }
+      return;
+    }
+    if (level > prevLevelRef.current) {
+      haptic('light');
+      setLevelFlash(true);
+      window.clearTimeout(flashTimeoutRef.current);
+      flashTimeoutRef.current = window.setTimeout(() => setLevelFlash(false), 1600);
+    } else if (lives < prevLivesRef.current) {
+      haptic('medium');
+    }
+    prevLevelRef.current = level; prevLivesRef.current = lives;
+  }, [level, lives, over, session]);
+  useEffect(() => () => window.clearTimeout(flashTimeoutRef.current), []);
   useEffect(() => { const saved = Number(localStorage.getItem(`utya-video-best-${game}`) ?? 0); setBest(Number.isFinite(saved) ? saved : 0); setLevel(1); setLives(3); setNewBest(false); }, [game]);
   const togglePause = () => {
     if (!session || over) return;
@@ -85,7 +109,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
   }, [session, game]);
   const start = async () => {
     setBusy(true);
-    try { const run = await onStart(); input.current = []; pending.current = { px: null, tap: null }; setPoints(0); setOver(false); setLevel(1); setLives(3); setNewBest(false); setPaused(false); pausedRef.current = false; setSession(run); }
+    try { const run = await onStart(); input.current = []; pending.current = { px: null, tap: null }; setPoints(0); setOver(false); setLevel(1); setLives(3); setNewBest(false); setPaused(false); pausedRef.current = false; prevLevelRef.current = 1; prevLivesRef.current = 3; overHapticRef.current = false; setLevelFlash(false); setSession(run); }
     catch (e) { toast.error(e instanceof Error ? e.message : 'Could not start game'); }
     finally { setBusy(false); }
   };
@@ -107,20 +131,23 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
     </div>
     <div className="video-game-stage">
       <canvas ref={canvas} width={W} height={H} className="video-game-canvas" aria-label={`${title} game`} onPointerDown={e => pointer(e, true)} onPointerMove={e => { if (e.buttons) pointer(e, false); }} />
+      {session && !over && levelFlash && <div className="flint-level-banner" role="status">Level up — LVL {level}</div>}
       {(!session || over) && <div className="video-game-overlay">
-        <p className="editorial-kicker">{over ? 'Game over' : 'STONE / ARCADE'}</p>
+        <img src={char.url} alt={char.alt} className="flint-game-char" />
+        <p className="flint-kicker">{over ? 'Game over' : 'DUCKY / ARCADE'}</p>
         <h2>{over ? `${points} PTS` : title}</h2>
         {over && <p className="text-sm text-muted-foreground">Level {finalLevel} reached · Best {best}{newBest ? ' · NEW BEST' : ''}</p>}
+        {over && <p className="text-sm font-bold">{rewardAvailable ? `≈ ${videoReward(game, points)} FLNT earned` : 'Practice · local scores only'}</p>}
         {!over && <>
           <p className="max-w-xs text-center text-sm text-muted-foreground">{meta?.goal ?? engine?.hint}</p>
-          <p className="text-xs text-muted-foreground">{engine?.hint ?? 'Play'} · 3 lives · levels get faster</p>
+          <p className="text-xs text-muted-foreground">{meta?.how ?? engine?.hint} · 3 lives · levels get faster</p>
         </>}
         <Button onClick={() => void start()} disabled={busy || saving} size="lg">{busy || saving ? <Loader2 className="animate-spin" /> : over ? <RotateCcw /> : <Play />}{saving ? 'Saving result…' : busy ? 'Preparing…' : rewardAvailable ? 'Watch ad & play' : over ? 'Play again · practice' : 'Play · practice'}</Button>
         <p className="text-xs text-muted-foreground">{rewardAvailable ? 'FLNT reward after verified play' : 'Practice · local scores only'}</p>
         {over && onExit && <Button variant="ghost" onClick={onExit}><ArrowLeft />Back to games</Button>}
       </div>}
       {session && !over && paused && <div className="video-game-overlay">
-        <p className="editorial-kicker">Paused</p>
+        <p className="flint-kicker">Paused</p>
         <h2>{title}</h2>
         <p className="text-sm text-muted-foreground">{points} PTS · Level {level} · {lives} {lives === 1 ? 'life' : 'lives'} left</p>
         <Button onClick={togglePause} size="lg"><Play />Resume</Button>

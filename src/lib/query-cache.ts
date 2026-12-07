@@ -1,9 +1,5 @@
 import type { QueryClient } from "@tanstack/react-query";
-import homeArt from "@/assets/pengu/home-ducks.webp.asset.json";
-import referArt from "@/assets/pengu/refer-ducks.webp.asset.json";
-import tasksArt from "@/assets/pengu/tasks-duck.webp.asset.json";
-import flightArt from "@/assets/arcade/drop-rush.png.asset.json";
-import g2048Art from "@/assets/arcade/memory-match.png.asset.json";
+import { FLINT_CHARACTERS } from "./flint-characters";
 
 const KEY = "lumi-cache-v1";
 const CACHED = new Set(["lumi-mining", "lumi-tasks", "prices", "telegram-referrals"]);
@@ -29,6 +25,7 @@ export function persistQueries(client: QueryClient) {
     }, 500);
   });
   // Warm the browser cache so page art appears immediately on navigation.
-  for (const art of [homeArt, referArt, tasksArt, flightArt, g2048Art]) new Image().src = art.url;
+  // Bundled character art only — the old Lovable-hosted pointers 404 everywhere.
+  for (const art of Object.values(FLINT_CHARACTERS)) new Image().src = art.url;
   return unsubscribe;
 }

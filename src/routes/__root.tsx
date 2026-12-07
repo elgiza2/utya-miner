@@ -18,7 +18,7 @@ import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
 import { APP_LINK } from "../lib/bot";
-import { BottomNav } from "../components/gram/BottomNav";
+import { CommandBar } from "../components/flint/CommandBar";
 
 
 
@@ -95,10 +95,10 @@ export const Route = createRootRouteWithContext<{ queryClient: QueryClient }>()(
           "width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover",
       },
       { name: "theme-color", content: "#e10600" },
-      { title: "STONE — Ston Currency Compass" },
-      { name: "description", content: "Mine FLNT with STONE on Telegram and cash out in GRAM." },
-      { property: "og:title", content: "STONE — Ston Currency Compass" },
-      { property: "og:description", content: "Mine FLNT with STONE on Telegram and cash out in GRAM." },
+      { title: "Ducky — Mine FLNT, Win Big" },
+      { name: "description", content: "Mine FLNT with Ducky on Telegram and cash out in GRAM." },
+      { property: "og:title", content: "Ducky — Mine FLNT, Win Big" },
+      { property: "og:description", content: "Mine FLNT with Ducky on Telegram and cash out in GRAM." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
@@ -156,7 +156,7 @@ function RootComponent() {
           </filter>
         </svg>
         <Outlet />
-        <BottomNav />
+        <CommandBar />
         <Toaster theme="dark" position="top-center" />
       </TonConnectUIProvider>
     </QueryClientProvider>
