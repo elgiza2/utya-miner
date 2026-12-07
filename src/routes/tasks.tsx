@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { ArrowUpRight, Check, CheckCircle2, Clock } from "lucide-react";
+import { ArrowRight, BadgeCheck, Timer } from "lucide-react";
 import { useEffect, useState } from "react";
 import { Button } from "@/components/ui/button";
 import { FlintShell } from "@/components/flint/FlintShell";
@@ -56,7 +56,7 @@ function TasksPage() {
             const done = state.completedTasks.includes(task.id);
             return (
               <span key={task.id} className={`flint-stamp ${done ? "flint-stamp-done" : ""}`} aria-label={done ? `${task.title} done` : task.title}>
-                {done ? <Check className="size-4" /> : i + 1}
+                {done ? <BadgeCheck className="size-4" /> : i + 1}
               </span>
             );
           })}
@@ -125,7 +125,7 @@ function QuestCard({
       <div className="min-w-0 flex-1">
         <div className="flex items-center gap-2">
           <p className="truncate font-display text-base font-bold">{task.title}</p>
-          {done && <CheckCircle2 className="h-4 w-4 shrink-0 text-success" />}
+          {done && <BadgeCheck className="h-4 w-4 shrink-0 text-success" />}
         </div>
         <p className="mt-0.5 truncate text-xs text-muted-foreground">{task.handle}</p>
         <div className="mt-2">
@@ -146,7 +146,7 @@ function QuestCard({
         }
         data-ready={phase === "ready" && !done}
       >
-        {done ? <><Check className="h-3.5 w-3.5" /> Done</> : phase === "checking" ? <><Clock className="h-3.5 w-3.5 animate-pulse" /> Checking</> : phase === "ready" ? "Claim" : <>Open <ArrowUpRight className="h-3.5 w-3.5" /></>}
+        {done ? <><BadgeCheck className="h-3.5 w-3.5" /> Done</> : phase === "checking" ? <><Timer className="h-3.5 w-3.5 animate-pulse" /> Checking</> : phase === "ready" ? "Claim" : <>Open <ArrowRight className="h-3.5 w-3.5" /></>}
       </Button>
     </li>
   );

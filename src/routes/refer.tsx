@@ -1,5 +1,5 @@
 import { createFileRoute } from "@tanstack/react-router";
-import { Check, Clock, Copy, Gift, Share, Users } from "lucide-react";
+import { BadgeCheck, Clipboard, Hourglass, Package, Share2, UsersRound } from "lucide-react";
 import { useState, type ReactNode } from "react";
 import { Button } from "@/components/ui/button";
 import { FlintShell } from "@/components/flint/FlintShell";
@@ -86,7 +86,7 @@ function ReferPage() {
               disabled={!link}
               className="h-11 flex-1 rounded-xl bg-[--poster-cream] font-display text-sm font-bold text-[--poster-ink]"
             >
-              {copied ? <Check className="h-4 w-4 text-success" /> : <Copy className="h-4 w-4" />}
+              {copied ? <BadgeCheck className="h-4 w-4 text-success" /> : <Clipboard className="h-4 w-4" />}
               {copied ? "Copied" : "Copy link"}
             </Button>
             <Button
@@ -95,26 +95,26 @@ function ReferPage() {
               disabled={!link}
               className="h-11 flex-1 rounded-xl bg-[--poster-ink] font-display text-sm font-bold text-[--poster-cream]"
             >
-              <Share className="h-4 w-4" /> Share
+              <Share2 className="h-4 w-4" /> Share
             </Button>
           </div>
         </div>
       </section>
 
       <section className="mt-4 grid grid-cols-3 gap-2" data-flint-enter>
-        <Stat icon={<Users className="h-4 w-4" />} value={referrals.data?.qualified ?? 0} label="QUALIFIED" highlight />
-        <Stat icon={<Clock className="h-4 w-4" />} value={referrals.data?.pending ?? 0} label="PENDING" />
+        <Stat icon={<UsersRound className="h-4 w-4" />} value={referrals.data?.qualified ?? 0} label="QUALIFIED" highlight />
+        <Stat icon={<Hourglass className="h-4 w-4" />} value={referrals.data?.pending ?? 0} label="PENDING" />
         <Stat icon={<GramMark className="h-4 w-4" />} value={Number(earned.toFixed(1))} label="EARNED" />
       </section>
 
-      {!referrals.inTelegram && <Button variant="outline" className="mt-4 h-12 w-full rounded-xl" onClick={() => openTelegramLink(BOT_URL)}>Open Telegram bot <Share className="h-4 w-4" /></Button>}
+      {!referrals.inTelegram && <Button variant="outline" className="mt-4 h-12 w-full rounded-xl" onClick={() => openTelegramLink(BOT_URL)}>Open Telegram bot <Share2 className="h-4 w-4" /></Button>}
       {referrals.error && <div role="alert" className="mt-4 text-sm text-destructive">{referrals.error.message}<Button variant="ghost" onClick={() => void referrals.refetch()}>Retry</Button></div>}
       {(referrals.data?.awaitingPriceUsd ?? 0) > 0 && <p className="mt-4 text-sm text-muted-foreground">${referrals.data?.awaitingPriceUsd} awaiting {COIN_SYMBOL} market price.</p>}
       {referrals.data && referrals.data.friends.length > 0 && <section className="flint-card mt-4 p-5" data-flint-enter>
         <h2 className="font-display text-xl">RECENT FRIENDS · {referrals.data.total}</h2>
         <ul className="mt-3 divide-y divide-border">{referrals.data.friends.map((friend, index) => <li key={`${friend.joinedAt}-${index}`} className="flex items-center justify-between gap-3 py-3 text-sm">
           <span className="min-w-0 break-words">{friend.name || "Telegram friend"}</span>
-          <span className={`flex shrink-0 items-center gap-1 ${friend.qualified ? "text-success" : "text-muted-foreground"}`}>{friend.qualified ? <Check className="h-4 w-4" /> : <Clock className="h-4 w-4" />}{friend.qualified ? "Qualified" : "Pending verification"}</span>
+          <span className={`flex shrink-0 items-center gap-1 ${friend.qualified ? "text-success" : "text-muted-foreground"}`}>{friend.qualified ? <BadgeCheck className="h-4 w-4" /> : <Hourglass className="h-4 w-4" />}{friend.qualified ? "Qualified" : "Pending verification"}</span>
         </li>)}</ul>
       </section>}
 
@@ -137,7 +137,7 @@ function ReferPage() {
       </section>
 
       <div className="mt-4 flex items-center gap-2 text-xs text-muted-foreground" data-flint-enter>
-        <Gift className="size-4 text-primary" />
+        <Package className="size-4 text-primary" />
         <span>Your crew, your cut — every qualified friend pays you in FLNT.</span>
         <Chip tone="gold" >{state.referrals} friends</Chip>
       </div>

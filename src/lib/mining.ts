@@ -91,6 +91,13 @@ export interface MiningState {
   feePaid: boolean;
   gamesEarnedToday: number;
   gamesDay: string;
+  // Tickets & luck boxes (replaces arcade game rewards).
+  tickets: number;
+  ticketsDay: string; // YYYY-MM-DD the daily free ticket belongs to
+  boxesOpenedToday: number;
+  boxesDay: string; // YYYY-MM-DD the boxesOpenedToday/boxesEarnedToday counters belong to
+  boxesEarnedToday: number;
+  shopTicketsGranted: string[]; // order ids already converted to tickets
   serverPurchases: ServerPurchase[]; // Local wallet submissions, NOT chain-verified payout entitlements.
 }
 
@@ -110,6 +117,12 @@ export const initialMiningState = (now = Date.now()): MiningState => ({
   feePaid: false,
   gamesEarnedToday: 0,
   gamesDay: dayKey(now),
+  tickets: 0,
+  ticketsDay: dayKey(now),
+  boxesOpenedToday: 0,
+  boxesDay: dayKey(now),
+  boxesEarnedToday: 0,
+  shopTicketsGranted: [],
   serverPurchases: [],
 });
 
@@ -234,6 +247,52 @@ export const checkWithdrawal = (input: {
         ? "balance"
         : "ready";
   return { balanceOk, feePaid: input.feePaid, nftOk, nextStep, allowed: nextStep === "ready" };
+};
+
+// Tickets & luck boxes. Box FLNT rewards are capped per UTC day.
+export const BOX_DAILY_CAP = 20;
+
+/** One free ticket per day. A new day also resets the box counters. */
+export const grantDailyTicket = (state: MiningState, now = Date.now()): MiningState => {
+  const today = dayKey(now);
+  if (state.ticketsDay === today) return state;
+  return {
+    ...state,
+    tickets: state.tickets + 1,
+    ticketsDay: today,
+    boxesOpenedToday: 0,
+    boxesEarnedToday: 0,
+    boxesDay: today,
+  };
+};
+
+/** Spend one ticket to open a luck box. Returns state unchanged when there are none. */
+export const spendTicket = (state: MiningState): MiningState =>
+  state.tickets > 0 ? { ...state, tickets: state.tickets - 1 } : state;
+
+/** Credit a box reward in FLNT, up to the daily cap. Mirrors creditGameScore. */
+export const creditBoxReward = (state: MiningState, amount: number, now = Date.now()): MiningState => {
+  const sameDay = state.boxesDay === dayKey(now);
+  const earned = sameDay ? state.boxesEarnedToday : 0;
+  const reward = Math.min(amount, Math.max(0, BOX_DAILY_CAP - earned));
+  if (reward <= 0) return state;
+  return {
+    ...state,
+    coins: round(state.coins + reward),
+    boxesEarnedToday: round(earned + reward),
+    boxesOpenedToday: sameDay ? state.boxesOpenedToday : 0,
+    boxesDay: dayKey(now),
+  };
+};
+
+/** Count one opened box, resetting the counter on a new day. */
+export const recordBoxOpened = (state: MiningState, now = Date.now()): MiningState => {
+  const sameDay = state.boxesDay === dayKey(now);
+  return {
+    ...state,
+    boxesOpenedToday: (sameDay ? state.boxesOpenedToday : 0) + 1,
+    boxesDay: dayKey(now),
+  };
 };
 
 // Mini games pay FLNT from their final score, up to a daily cap.

@@ -1,11 +1,19 @@
-import p1 from "@/assets/nft/poster-duck-1.webp.asset.json";
-import p2 from "@/assets/nft/poster-duck-2.webp.asset.json";
-import p3 from "@/assets/nft/poster-duck-3.webp.asset.json";
-import p4 from "@/assets/nft/poster-duck-4.webp.asset.json";
-import p5 from "@/assets/nft/poster-duck-5.webp.asset.json";
-import p6 from "@/assets/nft/poster-duck-6.webp.asset.json";
-import p7 from "@/assets/nft/poster-duck-7.webp.asset.json";
-import p8 from "@/assets/nft/poster-duck-8.webp.asset.json";
-import p9 from "@/assets/nft/poster-duck-9.webp.asset.json";
+/**
+ * The 9 Duck NFT posters — real bundled files, not Lovable-hosted pointers.
+ * The old *.asset.json pointers (/__l5e/...) 404 on every non-Lovable host,
+ * which is why the collection, profile and home teaser showed broken images.
+ * Order matches SERVERS in mining.ts: index 0 = Royal Duck … 8 = Prism Duck.
+ */
+import royal from "@/assets/ducks/duck-royal.webp";
+import cool from "@/assets/ducks/duck-cool.webp";
+import dj from "@/assets/ducks/duck-dj.webp";
+import astro from "@/assets/ducks/duck-astro.webp";
+import blossom from "@/assets/ducks/duck-blossom.webp";
+import pirate from "@/assets/ducks/duck-pirate.webp";
+import wizard from "@/assets/ducks/duck-wizard.webp";
+import cyber from "@/assets/ducks/duck-cyber.webp";
+import prism from "@/assets/ducks/duck-prism.webp";
 
-export const serverImages = [p1, p2, p3, p4, p5, p6, p7, p8, p9];
+export const serverImages = [royal, cool, dj, astro, blossom, pirate, wizard, cyber, prism].map(
+  (url) => ({ url }),
+);

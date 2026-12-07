@@ -619,6 +619,22 @@ html, body { height:100%; overflow:hidden; font-size:100%; }
 .flint-game-cover-art { width: 56px; height: 56px; border-radius: 14px; object-fit: cover; object-position: center 25%; }
 .flint-level-banner { position: absolute; left: 50%; top: 18%; transform: translateX(-50%); z-index: 5; background: var(--poster-yellow); color: var(--poster-ink); font-family: var(--font-display); font-size: 26px; text-transform: uppercase; padding: 8px 18px; border-radius: 999px; animation: flint-pop .5s cubic-bezier(.22, 1, .36, 1); white-space: nowrap; }
 .flint-game-char { width: 92px; height: 92px; border-radius: 50%; object-fit: cover; object-position: center 25%; border: 3px solid var(--poster-cream); }
+/* Vault v3 — membership card + fee ticket stub + action tiles */
+.flint-vault-card { background: var(--poster-ink); color: var(--poster-cream); border-radius: 24px; padding: 20px; position: relative; overflow: hidden; }
+.flint-vault-card::after { content: ''; position: absolute; right: -40px; top: -40px; width: 160px; height: 160px; border-radius: 50%; background: var(--poster-red); opacity: .55; }
+.flint-vault-top { display: flex; align-items: flex-start; gap: 12px; position: relative; z-index: 1; }
+.flint-vault-disc { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--poster-red); color: var(--poster-cream); flex-shrink: 0; }
+.flint-vault-stamp { width: 56px; height: 56px; border-radius: 16px; object-fit: cover; object-position: center 25%; border: 2px solid color-mix(in oklab, var(--poster-cream) 40%, transparent); flex-shrink: 0; }
+.flint-vault-balances { display: flex; align-items: stretch; gap: 16px; margin-top: 20px; position: relative; z-index: 1; }
+.flint-vault-balances > div:first-child, .flint-vault-balances > div:last-child { flex: 1; min-width: 0; }
+.flint-vault-divider { width: 1px; background: color-mix(in oklab, var(--poster-cream) 25%, transparent); }
+.flint-vault-foot { display: flex; justify-content: space-between; gap: 8px; margin-top: 16px; padding-top: 12px; border-top: 1px dashed color-mix(in oklab, var(--poster-cream) 30%, transparent); font-size: 11px; font-weight: 700; letter-spacing: .08em; opacity: .85; position: relative; z-index: 1; }
+.flint-fee-stub { display: flex; align-items: center; gap: 16px; margin-top: 12px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; }
+.flint-fee-stub-main { flex: 1; min-width: 0; }
+.flint-fee-stub-side { flex-shrink: 0; }
+.flint-fee-paid { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-display); font-size: 18px; color: var(--success); }
+.flint-tile { display: flex; flex-direction: column; align-items: flex-start; gap: 8px; background: var(--card); border: 1px solid var(--border); border-radius: 20px; padding: 16px; text-align: left; }
+.flint-tile-icon { display: flex; align-items: center; justify-content: center; width: 44px; height: 44px; border-radius: 14px; background: var(--primary); color: var(--primary-foreground); }
 @keyframes flint-pop { from { opacity: 0; transform: translateX(-50%) scale(.8); } to { opacity: 1; transform: translateX(-50%) scale(1); } }
 @keyframes flint-float { 50% { transform: translateY(-5px); } }
 .flint-float { animation: flint-float 4s ease-in-out infinite; }

@@ -1,6 +1,6 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
-import { Check, Loader2, Wallet, Zap } from "lucide-react";
+import { BadgeCheck, Bolt, KeyRound, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { BigButton, FlintKicker, FlintSheet } from "@/components/flint/primitives";
@@ -81,13 +81,13 @@ function ServersPage() {
             <img src={serverImages[nft.imageIndex]?.url} alt={nft.name} loading="lazy" />
             <span className="flint-nft-edition">UTYA / {String(nft.imageIndex + 1).padStart(2, "0")}<br />{nft.rarity.toUpperCase()}</span>
             <span className="flint-nft-title">{POSTER_WORDS[nft.imageIndex]}</span>
-            {isOwned && <span className="flint-nft-owned"><Check className="h-3.5 w-3.5" /></span>}
+            {isOwned && <span className="flint-nft-owned"><BadgeCheck className="h-3.5 w-3.5" /></span>}
           </div>
           <div className="px-1 py-3">
             <p className="truncate font-display text-base font-bold">{nft.name}</p>
             <div className="mt-1 flex items-center justify-between gap-2 text-xs">
               <span className="font-display font-bold tabular-nums text-accent">{nft.priceTon} TON</span>
-              <span className="inline-flex items-center gap-0.5 font-semibold text-success tabular-nums"><Zap className="h-3 w-3" />+{nft.sessionReward}</span>
+              <span className="inline-flex items-center gap-0.5 font-semibold text-success tabular-nums"><Bolt className="h-3 w-3" />+{nft.sessionReward}</span>
             </div>
           </div>
         </button>;
@@ -116,7 +116,7 @@ function ServersPage() {
         <p className="mt-3 text-xs text-muted-foreground">Payment submission is pending, not proof of NFT ownership. On-chain NFT delivery and withdrawal eligibility are not available yet. Network fees may apply.</p>
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
         <div className="mt-5">
-          {submitted ? <BigButton variant="dark" onClick={() => setSelectedId(null)}><Check className="mr-2 inline size-5" /> Done</BigButton> : <BigButton variant="red" disabled={busy} onClick={() => void buy()}>{busy ? <Loader2 className="mr-2 inline size-5 animate-spin" /> : <Wallet className="mr-2 inline size-5" />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</BigButton>}
+          {submitted ? <BigButton variant="dark" onClick={() => setSelectedId(null)}><BadgeCheck className="mr-2 inline size-5" /> Done</BigButton> : <BigButton variant="red" disabled={busy} onClick={() => void buy()}>{busy ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <KeyRound className="mr-2 inline size-5" />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</BigButton>}
         </div>
       </>}
     </FlintSheet>

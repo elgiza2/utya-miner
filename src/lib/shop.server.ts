@@ -17,6 +17,9 @@ export async function createOrder(playerId: number, product: ProductId) {
   if(pendingError) throw new Error('Could not check pending purchases');
   if(pending) return orderTransaction(pending);
   const random = (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) / 4294967296;
+  // Reward JSON shape is frozen: lumi_deliver_ton_shop grants extraAttempts from
+  // reward.attempts. Ticket products keep { attempts: N } here; the tickets are
+  // converted into state.tickets by grantShopTickets after payment is confirmed.
   const reward = product === 'boost' ? { hours:24 } : { attempts:product === 'box' ? boxAttempts(random) : 5 };
   const { data: order, error } = await supabaseAdmin.from('lumi_shop_orders').insert({player_id:playerId,product,ton_nano:Math.round(item.ton * 1e9),reward}).select('id,ton_nano').single();
   if (error || !order) throw new Error('Could not create purchase');
@@ -42,4 +45,25 @@ export async function verifyOrder(playerId:number, orderId:string) {
   const {data:saved,error:saveError}=await supabaseAdmin.rpc('lumi_deliver_ton_shop',{p_order:order.id,p_player:playerId,p_nano:order.ton_nano,p_charge:charge});
   if(saveError || !saved) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
   return {paid:true,reward:order.reward};
+}
+/**
+ * Convert a paid ticket order into state.tickets. Call after verifyOrder
+ * reports paid. Idempotent: an order id already in shopTicketsGranted grants
+ * nothing a second time. Boost orders grant no tickets.
+ */
+export async function grantShopTickets(playerId:number, orderId:string) {
+  const { data:order,error }=await supabaseAdmin.from('lumi_shop_orders').select('*').eq('id',orderId).eq('player_id',playerId).single();
+  if(error || !order) throw new Error('Purchase not found');
+  if(order.status!=='paid') throw new Error('Purchase is not paid yet');
+  const tickets = typeof (order.reward as {attempts?:unknown} | null)?.attempts === 'number' ? (order.reward as {attempts:number}).attempts : 0;
+  if(!tickets || tickets <= 0) throw new Error('This purchase does not grant tickets');
+  for(let attempt=0; attempt<4; attempt++) {
+    const {state,version}=await readPlayer(playerId);
+    if(state.shopTicketsGranted.includes(order.id)) return {state,granted:0,tickets:state.tickets};
+    const next={...state,tickets:state.tickets+tickets,shopTicketsGranted:[...state.shopTicketsGranted,order.id]};
+    const {data:saved,error:saveError}=await supabaseAdmin.rpc('lumi_save_state',{p_id:playerId,p_version:version,p_state:JSON.parse(JSON.stringify(next))});
+    if(saveError) throw new Error('Could not save your tickets.');
+    if(saved) return {state:next,granted:tickets,tickets:next.tickets};
+  }
+  throw new Error('Balance changed. Please try again.');
 }

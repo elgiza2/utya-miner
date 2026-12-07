@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from "@tanstack/react-router";
-import { ArrowUpRight, Gem, Users, Wallet } from "lucide-react";
+import { ArrowRight, Diamond, Landmark, UsersRound } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { Chip, FlintKicker } from "@/components/flint/primitives";
@@ -59,14 +59,14 @@ function ProfilePage() {
         <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">FLNT BALANCE</p><p className="mt-1 font-display text-2xl tabular-nums">{state.coins.toFixed(2)}</p></div>
         <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">GRAM BALANCE</p><p className="mt-1 font-display text-2xl tabular-nums">{state.gram.toFixed(3)}</p></div>
         <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">MINED TODAY</p><p className="mt-1 font-display text-2xl tabular-nums">{minedToday.toFixed(2)} {COIN_SYMBOL}</p></div>
-        <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">GAMES EARNED</p><p className="mt-1 font-display text-2xl tabular-nums">{state.gamesEarnedToday.toFixed(2)} {COIN_SYMBOL}</p></div>
+        <div className="flint-card p-4 text-center"><p className="text-[10px] font-bold text-muted-foreground">LUCK BOXES TODAY</p><p className="mt-1 font-display text-2xl tabular-nums">{state.boxesOpenedToday} opened</p></div>
       </section>
 
       {/* Owned ducks. */}
       <section className="mt-6" data-flint-enter>
         <div className="mb-3 flex items-end justify-between">
           <div><FlintKicker className="text-primary">YOUR DUCKS</FlintKicker><h2 className="mt-1 font-display text-3xl">{owned.length} / 9 OWNED</h2></div>
-          <Link to="/servers" className="flex items-center gap-1 text-xs font-bold text-primary">Collection <ArrowUpRight className="size-3" /></Link>
+          <Link to="/servers" className="flex items-center gap-1 text-xs font-bold text-primary">Collection <ArrowRight className="size-3" /></Link>
         </div>
         {owned.length === 0 ? (
           <div className="flint-card flex items-center gap-3 p-4">
@@ -91,19 +91,19 @@ function ProfilePage() {
       {/* Quick links. */}
       <section className="mt-6 grid gap-2" data-flint-enter>
         <Link to="/wallet" className="flint-card flex items-center gap-3 p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Wallet className="size-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Landmark className="size-5" /></span>
           <span className="flex-1"><span className="block font-display text-lg">VAULT</span><span className="text-xs text-muted-foreground">Convert FLNT, withdraw to TON</span></span>
-          <ArrowUpRight className="size-5 text-primary" />
+          <ArrowRight className="size-5 text-primary" />
         </Link>
         <Link to="/servers" className="flint-card flex items-center gap-3 p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Gem className="size-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Diamond className="size-5" /></span>
           <span className="flex-1"><span className="block font-display text-lg">COLLECTION</span><span className="text-xs text-muted-foreground">9 ducks · boost your mining</span></span>
-          <ArrowUpRight className="size-5 text-primary" />
+          <ArrowRight className="size-5 text-primary" />
         </Link>
         <Link to="/refer" className="flint-card flex items-center gap-3 p-4">
-          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><Users className="size-5" /></span>
+          <span className="flex h-11 w-11 items-center justify-center rounded-2xl bg-primary/15 text-primary"><UsersRound className="size-5" /></span>
           <span className="flex-1"><span className="block font-display text-lg">INVITE CREW</span><span className="text-xs text-muted-foreground">{qualified} qualified friends · earn $7 each</span></span>
-          <ArrowUpRight className="size-5 text-primary" />
+          <ArrowRight className="size-5 text-primary" />
         </Link>
       </section>
     </FlintShell>

@@ -1,5 +1,5 @@
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { ArrowUpRight, Gift, Users, Zap } from 'lucide-react';
+import { ArrowRight, Bolt, Package, UsersRound } from 'lucide-react';
 import { useEffect, useState } from 'react';
 import { FlintShell } from '@/components/flint/FlintShell';
 import { BigButton, Chip, FlintKicker, Ring } from '@/components/flint/primitives';
@@ -9,13 +9,14 @@ import { useTasks } from '@/hooks/use-tasks';
 import { formatUsd, GRAM_SWAP_URL, pricesQuery, usePrices } from '@/lib/gram-price';
 import { COIN_SYMBOL, dailyMiningCap, nextSessionReward, REFERRAL_USD, SESSION_MS, sessionProgress } from '@/lib/mining';
 import { getTelegramUser, haptic, type TgUser } from '@/lib/telegram';
-import { videoCovers } from '@/lib/video-covers';
 import { serverImages } from '@/lib/server-images';
-import { FEATURED_GAMES } from '@/lib/video-games';
+import bronzeBox from '@/assets/boxes/box-bronze.webp';
+import silverBox from '@/assets/boxes/box-silver.webp';
+import goldBox from '@/assets/boxes/box-gold.webp';
 
 export const Route = createFileRoute('/')({
   head: () => ({ meta: [
-    { title: 'STONE — Mining Overview' }, { name: 'description', content: 'Your STONE account: FLNT mining, arcade, collectible ducks, tasks and TON purchases.' },
+    { title: 'STONE — Mining Overview' }, { name: 'description', content: 'Your STONE account: FLNT mining, tickets, luck boxes, collectible ducks, tasks and TON purchases.' },
     { property: 'og:title', content: 'STONE — Mining Overview' }, { property: 'og:description', content: 'Your mining balance, active session and next STONE challenge in one place.' },
     { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
   ] }), loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery), component: HomePage,
@@ -65,7 +66,7 @@ function HomePage() {
         </p>
         <div className="mx-auto mt-4 max-w-xs">
           <BigButton variant="cream" disabled={mining && !done} onClick={() => { haptic('medium'); if (done) claim(); else if (!mining) start(); }}>
-            {done ? <><Gift className="mr-2 inline size-5" />Claim {reward} FLNT</> : mining ? <>Mining · {formatRemaining(remaining)}</> : reward > 0 ? <><Zap className="mr-2 inline size-5" />Start mining</> : 'Daily limit reached'}
+            {done ? <><Package className="mr-2 inline size-5" />Claim {reward} FLNT</> : mining ? <>Mining · {formatRemaining(remaining)}</> : reward > 0 ? <><Bolt className="mr-2 inline size-5" />Start mining</> : 'Daily limit reached'}
           </BigButton>
         </div>
       </div>
@@ -78,20 +79,24 @@ function HomePage() {
       <div className="flint-card px-3 py-3 text-center"><p className="text-[10px] font-bold text-muted-foreground">YOUR DUCKS</p><p className="mt-1 font-display text-2xl">{state.serverPurchases.length} / 9</p></div>
     </div>
 
-    {/* Tonight's drops — swipeable strip. */}
+    {/* Tonight's drops — luck boxes + the collection. */}
     <section className="mt-6" data-flint-enter>
       <div className="mb-3 flex items-end justify-between">
-        <div><FlintKicker className="text-primary">TONIGHT'S DROPS</FlintKicker><h2 className="mt-1 font-display text-3xl">PLAY SOMETHING.</h2></div>
-        <Link to="/games" className="flex items-center gap-1 text-xs font-bold text-primary">All games <ArrowUpRight className="size-3" /></Link>
+        <div><FlintKicker className="text-primary">TONIGHT'S DROPS</FlintKicker><h2 className="mt-1 font-display text-3xl">FEELING LUCKY?</h2></div>
+        <Link to="/games" className="flex items-center gap-1 text-xs font-bold text-primary">All boxes <ArrowRight className="size-3" /></Link>
       </div>
       <div className="flint-strip">
-        {FEATURED_GAMES.map((id) => (
-          <Link key={id} to="/games" className="flint-strip-card">
-            <img src={videoCovers[id].url} alt="" />
+        {([
+          { name: "Bronze Box", img: bronzeBox, cost: "1 ticket", tag: "Small thrill" },
+          { name: "Silver Box", img: silverBox, cost: "3 tickets", tag: "Bigger prizes" },
+          { name: "Gold Box", img: goldBox, cost: "5 tickets", tag: "The big one" },
+        ] as const).map((box) => (
+          <Link key={box.name} to="/games" className="flint-strip-card">
+            <img src={box.img} alt={box.name} />
             <div className="flint-strip-body">
-              <h3>{id === 'runner' ? 'Duck Subway' : id === 'flappy' ? 'Flap Duck' : 'Neon Snake'}</h3>
-              <p className="mt-1 text-xs text-muted-foreground">{id === 'runner' ? 'Endless runner' : id === 'flappy' ? 'Fly the gaps' : 'Eat and grow'}</p>
-              <span className="mt-3 inline-block"><Chip tone="red">Play</Chip></span>
+              <h3>{box.name}</h3>
+              <p className="mt-1 text-xs text-muted-foreground">{box.tag}</p>
+              <span className="mt-3 inline-block"><Chip tone="red">{box.cost}</Chip></span>
             </div>
           </Link>
         ))}
@@ -114,7 +119,7 @@ function HomePage() {
           <p className="font-display text-xl">MISSIONS</p>
           <p className="text-xs text-muted-foreground">{openTasks === 0 ? 'All missions done — nice work' : `${openTasks} open · earn FLNT per mission`}</p>
         </div>
-        <ArrowUpRight className="size-5 shrink-0 text-primary" />
+        <ArrowRight className="size-5 shrink-0 text-primary" />
       </Link>
       <Link to="/refer" className="flint-poster flex items-center gap-3 p-4">
         <img src={FLINT_CHARACTERS.fox.url} alt={FLINT_CHARACTERS.fox.alt} className="h-16 w-16 rounded-2xl object-cover object-[center_25%]" />
@@ -122,7 +127,7 @@ function HomePage() {
           <p className="font-display text-xl text-[--poster-cream]">BRING YOUR CREW</p>
           <p className="text-xs opacity-85">Earn ${REFERRAL_USD} in {COIN_SYMBOL} per qualified friend</p>
         </div>
-        <Users className="size-5 shrink-0" />
+        <UsersRound className="size-5 shrink-0" />
       </Link>
     </section>
   </FlintShell>;

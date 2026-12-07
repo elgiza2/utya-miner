@@ -1,0 +1,20 @@
+import { createServerFn } from "@tanstack/react-start";
+import { setResponseHeader } from "@tanstack/react-start/server";
+import { z } from "zod";
+const identity = z.object({ initData: z.string().min(1).max(16384) });
+
+export const claimDailyTicket = createServerFn({ method: "POST" })
+  .inputValidator(identity)
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { claimDailyTicketServer } = await import("./luckbox.server");
+    return claimDailyTicketServer(data.initData);
+  });
+
+export const openLuckBox = createServerFn({ method: "POST" })
+  .inputValidator(identity.extend({ box: z.enum(["bronze", "silver", "gold"]) }))
+  .handler(async ({ data }) => {
+    setResponseHeader("Cache-Control", "no-store");
+    const { openLuckBoxServer } = await import("./luckbox.server");
+    return openLuckBoxServer(data.initData, data.box);
+  });
