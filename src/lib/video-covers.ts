@@ -1,0 +1,17 @@
+import type { VideoGameId } from "./video-games";
+import runner from "@/assets/arcade/play-covers/runner-game.webp.asset.json";
+import flappy from "@/assets/arcade/play-covers/flappy-game.webp.asset.json";
+import snake from "@/assets/arcade/play-covers/snake-game.webp.asset.json";
+import breakout from "@/assets/arcade/play-covers/breakout-game.webp.asset.json";
+import stack from "@/assets/arcade/play-covers/stack-game.webp.asset.json";
+import shooter from "@/assets/arcade/play-covers/shooter-game.webp.asset.json";
+import rain from "@/assets/arcade/play-covers/rain-game.webp.asset.json";
+import catchCover from "@/assets/arcade/play-covers/catch-game.webp.asset.json";
+import whack from "@/assets/arcade/play-covers/whack-game.webp.asset.json";
+import tiles from "@/assets/arcade/play-covers/tiles-game.webp.asset.json";
+import jumper from "@/assets/arcade/play-covers/jumper-game.webp.asset.json";
+import pong from "@/assets/arcade/play-covers/pong-game.webp.asset.json";
+import asteroid from "@/assets/arcade/play-covers/asteroid-game.webp.asset.json";
+import timing from "@/assets/arcade/play-covers/timing-game.webp.asset.json";
+import lanes from "@/assets/arcade/play-covers/lanes-game.webp.asset.json";
+export const videoCovers: Record<VideoGameId, { url: string }> = { runner, flappy, snake, breakout, stack, shooter, rain, catch: catchCover, whack, tiles, jumper, pong, asteroid, timing, lanes };

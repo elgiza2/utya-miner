@@ -45,10 +45,14 @@ use the editor.
 - The background video and noise filter render once in __root, never per page, so navigation doesn't reload them.
 - Include both asset contract addresses in the price query key so persisted prices cannot cross currency changes.
 
-- Arcade uses seeded deterministic Drop Rush and Memory Match replays; legacy game engines remain only for old sessions and regression tests.
+- Reward arcade simulations use seeded fixed-step engines shared by canvas play and server replay; client scores alone never authorize a reward, and each rewarded start consumes one confirmed provider ad atomically. Legacy engines remain for old sessions and regression tests.
 - Signal Tap and Number Grid keep scores local and issue no HPO rewards, but authenticated starts atomically consume the shared arcade attempts through beginPractice; signed-out starts are explicitly practice. Sudoku uses sudoku-gen for puzzle validity.
 - Games-placement ads grant one extra attempt only through an authenticated, idempotent provider postback; hide playback behind server-reported configuration, never grant from SDK completion.
 - Store product media uses immutable video/poster asset pairs with visibility-aware playback and reduced-motion posters to avoid multiple hidden loops on phones.
 - Paid game attempts and timed boosts are delivered atomically from server-verified TON events with order-specific comments and unique event IDs, never from wallet submission alone.
 - New visual roles use global semantic tokens and bundled sans-serif typography so all screens share the refreshed mobile design.
-- Render the layered image/video spotlight once in the root; animate mask coordinates directly without React frame updates so navigation preserves playback and mobile remains responsive.
+- Shared navigation and semantic design tokens define the editorial shell; legacy background media stays unmounted because the replacement visual direction uses flat poster fields.
+
+- The announced withdrawal date is shared configuration, not an entitlement; keep fee collection disabled when payout fulfillment is unavailable so the UI never sells a guaranteed unlock.
+
+- Arcade cover pointers show captured gameplay, not collectible art, so players can inspect each game before opening it.

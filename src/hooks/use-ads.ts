@@ -12,7 +12,7 @@ export function useAds(placement:AdPlacement) {
   const availability=useServerFn(adAvailability);
   const config=useQuery({queryKey:['rewarded-ad-availability'],queryFn:()=>availability(),staleTime:60000,retry:false});
   const showAd=async()=>{
-    if(busy)return;const initData=getWebApp()?.initData ?? '';
+    if(busy)return undefined;const initData=getWebApp()?.initData ?? '';
     if(!config.data?.available)throw new Error('Rewarded ads are not configured yet.');
     if(!initData)throw new Error('Open Utya from Telegram to watch rewarded ads.');
     setBusy(true);setPending(false);
@@ -26,8 +26,8 @@ export function useAds(placement:AdPlacement) {
       const sdk=getSdk();if(!sdk)throw new Error('Ads are unavailable right now.');
       const view=await start({data:{initData,placement}});const previous=client.getQueryData<{adsWatched:number;extraAttempts?:number}>(['lumi-mining']) ?? {adsWatched:0};await sdk({ymid:view.id,requestVar:placement});
       // The SDK completion alone cannot authorize a financial entitlement.
-      for(let attempt=0;attempt<6;attempt++){const state=await read({data:{initData}});client.setQueryData(['lumi-mining'],state);if(adPlayConfirmed(previous,state,placement)){toast.success(placement==='games'?'Ad confirmed. One extra play added.':'Ad confirmed.');return;}await new Promise(resolve=>setTimeout(resolve,1500));}
-      setPending(true);toast.info('Ad completed. Waiting for Monetag confirmation.');
+      for(let attempt=0;attempt<6;attempt++){const state=await read({data:{initData}});client.setQueryData(['lumi-mining'],state);if(adPlayConfirmed(previous,state,placement)){toast.success(placement==='games'?'Ad confirmed. One extra play added.':'Ad confirmed.');return view.id;}await new Promise(resolve=>setTimeout(resolve,1500));}
+      setPending(true);toast.info('Ad completed. Waiting for Monetag confirmation.');return undefined;
     }finally{setBusy(false);}
   };
   return {busy,pending,showAd,available:config.data?.available ?? false,checking:config.isPending};

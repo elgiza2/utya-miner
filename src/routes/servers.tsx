@@ -58,10 +58,11 @@ function ServersPage() {
   return <AppScreen>
     <UserHeader balance={state.coins} />
     <header className="mb-5" data-enter>
-      <h1 className="font-display text-3xl font-bold">Duck NFTs</h1>
-      <p className="mt-1 text-sm text-muted-foreground">9 collectibles · each one boosts your mining</p>
+      <h1 className="font-display text-3xl font-bold">THE COLLECTION.</h1>
+      <p className="mt-1 text-sm text-muted-foreground">9 editions. One unmistakable collection.</p>
     </header>
 
+    <p className="mb-5 border-y border-border py-3 text-xs text-muted-foreground">Collectible previews. On-chain NFT delivery is not active yet. A payment submission does not prove NFT ownership or unlock a payout.</p>
     <div className="grid grid-cols-2 gap-3 sm:grid-cols-3" data-enter>
       {SERVERS.map((nft) => {
         const isOwned = owned(nft.id);
@@ -71,14 +72,14 @@ function ServersPage() {
           variant="secondary"
           disabled={isOwned}
           onClick={() => { setSelectedId(nft.id); setSubmitted(false); setError(null); }}
-          className="stone-surface group block h-auto overflow-hidden p-0 text-left transition active:scale-[0.98]"
+          className="nft-item group block text-left"
         >
-          <div className="relative aspect-square overflow-hidden">
+          <div className="poster-nft">
             <img src={serverImages[nft.imageIndex]?.url} alt={nft.name} className="h-full w-full object-cover transition duration-500 group-hover:scale-105" loading="lazy" />
-            <span className="absolute left-2 top-2 rounded-full bg-background/70 px-2 py-0.5 text-[10px] font-bold backdrop-blur-sm">{nft.rarity}</span>
+            <span className="poster-edition">UTYA / {String(nft.imageIndex + 1).padStart(2, "0")}<br/>{nft.rarity.toUpperCase()}</span><span className="poster-title">{["NOIR", "ORBIT", "SCARLET", "GOLD", "COBALT", "CHROME", "FOLD", "EMBER", "ICON"][nft.imageIndex]}</span>
             {isOwned && <span className="absolute right-2 top-2 flex h-6 w-6 items-center justify-center rounded-full bg-success text-primary-foreground"><Check className="h-3.5 w-3.5" /></span>}
           </div>
-          <div className="p-3">
+          <div className="nft-details">
             <p className="truncate font-display text-sm font-bold">{nft.name}</p>
             <div className="mt-1 flex items-center justify-between gap-2 text-xs">
               <span className="font-display font-bold tabular-nums text-accent">{nft.priceTon} TON</span>
@@ -94,15 +95,15 @@ function ServersPage() {
         <DialogTitle className="font-display">{submitted ? "Transaction submitted" : selected?.name}</DialogTitle>
         <DialogDescription>{submitted ? "Saved on this device. Blockchain confirmation and real payouts are not available yet." : `${selected?.rarity ?? ""} Duck NFT · approve the purchase in your TON wallet.`}</DialogDescription>
         {selected && <>
-          <img src={serverImages[selected.imageIndex]?.url} alt={selected.name} className="mx-auto aspect-square w-48 rounded-2xl object-cover" />
+          <img src={serverImages[selected.imageIndex]?.url} alt={selected.name} className="mx-auto aspect-[3/4] w-48 object-cover" />
           <dl className="space-y-2.5 rounded-2xl bg-secondary/60 p-4 text-sm">
             <div className="flex justify-between"><dt className="text-muted-foreground">Price</dt><dd className="font-display font-bold text-accent">{selected.priceTon} TON</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Extra per 2h</dt><dd className="font-display font-bold text-success">+{selected.sessionReward} {COIN_SYMBOL}</dd></div>
             <div className="flex justify-between"><dt className="text-muted-foreground">Wallet</dt><dd className="font-mono text-xs">{address ? shortAddress(address) : "Not connected"}</dd></div>
           </dl>
-          <p className="text-xs text-muted-foreground">This replaces referrals only, not the withdrawal fee. Your wallet may charge an additional network fee.</p>
+          <p className="text-xs text-muted-foreground">Payment submission is pending, not proof of NFT ownership. On-chain NFT delivery and withdrawal eligibility are not available yet. Network fees may apply.</p>
           {error && <p role="alert" className="text-sm text-destructive">{error}</p>}
-          {submitted ? <Button className="rounded-xl" onClick={() => setSelectedId(null)}><Check /> Done</Button> : <Button className="h-12 rounded-xl bg-peach-gradient font-display font-bold text-primary-foreground shadow-peach" disabled={busy} onClick={buy}>{busy ? <Loader2 className="animate-spin" /> : <Wallet />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</Button>}
+          {submitted ? <Button className="rounded-xl" onClick={() => setSelectedId(null)}><Check /> Done</Button> : <Button className="h-12 rounded-xl bg-peach-gradient font-display font-bold text-primary-foreground shadow-peach" disabled={busy || !!address} onClick={buy}>{busy ? <Loader2 className="animate-spin" /> : <Wallet />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</Button>}
         </>}
       </DialogContent>
     </Dialog>

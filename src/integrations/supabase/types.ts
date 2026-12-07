@@ -1937,6 +1937,7 @@ export type Database = {
           id: string
           placement: string
           player_id: number
+          used_game_run: string | null
           zone_id: string
         }
         ComputedFields: never
@@ -1946,6 +1947,7 @@ export type Database = {
           id?: string
           placement: string
           player_id: number
+          used_game_run?: string | null
           zone_id?: string
         }
         Update: {
@@ -1954,6 +1956,7 @@ export type Database = {
           id?: string
           placement?: string
           player_id?: number
+          used_game_run?: string | null
           zone_id?: string
         }
         Relationships: [
@@ -5578,6 +5581,10 @@ export type Database = {
       }
       lumi_begin_arcade: {
         Args: { p_game: string; p_player: number; p_seed: number }
+        Returns: string
+      }
+      lumi_begin_video: {
+        Args: { p_ad: string; p_game: string; p_player: number; p_seed: number }
         Returns: string
       }
       lumi_confirm_ad: { Args: { p_view: string }; Returns: boolean }

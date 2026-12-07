@@ -1,7 +1,7 @@
 import { SERVERS, WITHDRAWAL_FEE } from "./mining";
 
 /** Every in-app payment lands on this TON address. */
-export const PAYMENT_ADDRESS = "UQCaWjsGzw2hgiU4zP9VrLjcXgKTwN_DKvpV9lyQZoxoN_9C";
+export const PAYMENT_ADDRESS = "UQCRRmR5FNQNGPQqT-pl_jNdHWz_MoPU84uFf9RXT7BdxQ2n";
 
 export const toNano = (gram: number) => String(Math.round(gram * 1e9));
 

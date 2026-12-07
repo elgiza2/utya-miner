@@ -32,6 +32,7 @@ import {
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
 import hpoIcon from "@/assets/hpo-icon.svg.asset.json";
+import { WITHDRAWAL_OPEN_LABEL, withdrawalWindow } from "@/lib/withdrawal-window";
 import { haptic } from "@/lib/telegram";
 
 export const Route = createFileRoute("/wallet")({
@@ -57,7 +58,7 @@ export const Route = createFileRoute("/wallet")({
 
 function WalletPage() {
   const prices = usePrices(Route.useLoaderData());
-  const { state, convert, markFeePaid } = useMining();
+  const { state, now, convert, markFeePaid } = useMining();
   const referrals = useReferrals();
   const ads = useAds("wallet-verification");
   const [tonConnectUI] = useTonConnectUI();
@@ -94,6 +95,8 @@ function WalletPage() {
 
   return (
     <AppScreen>
+      <header className="mb-6"><p className="editorial-kicker mb-4 text-primary">UTYA / FINANCE</p><h1>Your wallet.</h1></header>
+      <div className="mb-6 border-y border-border py-4"><p className="text-sm font-semibold">{now > 0 && withdrawalWindow(now).open ? 'Announced withdrawal date reached' : 'Withdrawals scheduled for 10 December'}</p><p className="mt-1 text-xs text-muted-foreground">Global opening: {WITHDRAWAL_OPEN_LABEL}. Verification fee: 0.5 TON, then an NFT purchase is required. Paying does not guarantee a payout. The payout service is not active yet.</p></div>
       <section className="pt-4 text-center" data-enter>
         <button
           type="button"
@@ -196,7 +199,7 @@ function WalletPage() {
         referrals={referrals.data?.qualified ?? 0}
         adsWatched={state.adsWatched}
         onWatchAd={ads.showAd}
-        purchasedServer={state.serverPurchases.length > 0}
+        purchasedServer={false}
         address={address}
         onConnect={connectForWithdrawal}
         onPayFee={async () => {
@@ -398,7 +401,7 @@ function WithdrawSheet({
   feePaid: boolean;
   referrals: number;
   adsWatched: number;
-  onWatchAd: () => Promise<void>;
+  onWatchAd: () => Promise<unknown>;
   purchasedServer: boolean;
   address: string;
   onConnect: () => void;
@@ -449,6 +452,7 @@ function WithdrawSheet({
 
   return (
     <Sheet open={open} onClose={onClose} title="Withdraw">
+      <p className="mt-4 border-y border-border py-3 text-xs text-muted-foreground">Scheduled for {WITHDRAWAL_OPEN_LABEL}. Payout service is not active. Do not pay to expect an immediate withdrawal; the fee and NFT purchase do not guarantee a payout.</p>
       <div className="mt-4 space-y-2" role="radiogroup" aria-label="Withdrawal currency">
         {([
           { id: "GRAM" as const, balance: gramBalance.toFixed(3), icon: <GramIcon className="h-10 w-10" /> },
@@ -504,7 +508,7 @@ function WithdrawSheet({
           <p className="mt-3 text-center text-xs text-muted-foreground">
             Wallet: {address ? shortAddress(address) : "Not connected"}
           </p>
-          <PrimaryButton onClick={address ? payFee : onConnect} disabled={paying}>
+          <PrimaryButton onClick={address ? payFee : onConnect} disabled={paying || !!address}>
             {paying ? <Loader2 className="h-5 w-5 animate-spin" /> : address ? <><Wallet className="h-5 w-5" /> Pay {WITHDRAWAL_FEE} TON</> : <><Wallet className="h-5 w-5" /> Connect wallet</>}
           </PrimaryButton>
         </>

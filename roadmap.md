@@ -1,13 +1,15 @@
 # Roadmap
 
-- [ ] Replace the shared design and page layouts with clean editorial red/cream/black typography inspired by the three uploaded references.
-- [ ] Show the new nine duck collectible posters with clear prices and honest pending-payment states.
-- [ ] Add and exercise fifteen distinct canvas arcade games, with seeded server replay and capped rewards.
-- [ ] Enforce one verified, single-use games ad before each rewarded start; keep paid/practice access clearly separated.
-- [ ] Clarify the three-day withdrawal start point, show the correct notice, and never imply that fees guarantee a payout.
-- [ ] Validate the existing admin task add/edit/delete flow with an authorized session if available.
-- [ ] Check phone/desktop pages, media, relevant tests and save changes.
+- [x] Replace the shared design and page layouts with clean editorial red/cream/black typography inspired by the three uploaded references.
+- [x] Show the new nine duck collectible posters with clear prices and honest pending-payment states.
+- [x] Add and exercise fifteen distinct canvas arcade games, with seeded server replay and capped rewards.
+- [x] Enforce one verified, single-use games ad before each rewarded start; keep paid/practice access clearly separated.
+- [x] Show the global withdrawal date: 10 December 2026 at 04:19 UTC (three days after the owner clarification); never imply that fees guarantee a payout.
+- [ ] Verify admin task add/edit/delete end-to-end — blocked: no authorized session can be supplied for this external Supabase project; validation and permission tests pass.
+- [x] Check phone/desktop pages, media, relevant tests and save changes.
+
+- [x] Replace the merchant TON address with the owner-provided address across all payment flows and test the exact destination.
 
 ## External blockers
-- Rewarded ads need Monetag configuration (previously deferred by owner).
+- Existing Monetag zone retained; provider confirmation is not configured, so rewarded play stays inactive and only practice is available.
 - Live Telegram rewards, funded TON payments and NFT/payout delivery need authorized real-service sessions; do not claim tested without them.

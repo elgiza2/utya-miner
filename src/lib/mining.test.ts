@@ -187,7 +187,7 @@ describe("game rewards", () => {
     expect(gameRewardFor("g2048", -1)).toBe(0);
   });
   it("retains the exact receiving address", () => {
-    expect(PAYMENT_ADDRESS).toBe("UQCaWjsGzw2hgiU4zP9VrLjcXgKTwN_DKvpV9lyQZoxoN_9C");
+    expect(PAYMENT_ADDRESS).toBe("UQCRRmR5FNQNGPQqT-pl_jNdHWz_MoPU84uFf9RXT7BdxQ2n");
   });
 });
 

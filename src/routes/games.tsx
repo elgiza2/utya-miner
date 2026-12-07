@@ -1,102 +1,49 @@
-import { createFileRoute } from "@tanstack/react-router";
-import { AppScreen } from "@/components/gram/AppScreen";
-import { UserHeader } from "@/components/gram/UserHeader";
-import { DropRush } from "@/components/games/DropRush";
-import { MemoryMatch } from "@/components/games/MemoryMatch";
-import { NumberGrid, SignalTap } from "@/components/games/PracticeGames";
-import signalArt from "@/assets/arcade/game-signal.webp.asset.json";
-import gridArt from "@/assets/arcade/game-grid.webp.asset.json";
-import { useState } from "react";
-import { ArrowLeft, ArrowUpRight, Gamepad2, Ticket } from "lucide-react";
-import { Link } from "@tanstack/react-router";
-import { Button } from "@/components/ui/button";
-import { useMining } from "@/hooks/use-mining";
-import dropArt from "@/assets/arcade/drop-rush.png.asset.json";
-import memoryArt from "@/assets/arcade/memory-match.png.asset.json";
-import { attemptsRemaining } from "@/lib/arcade";
-import { COIN_SYMBOL, GAME_DAILY_CAP, dayKey } from "@/lib/mining";
+import { createFileRoute } from '@tanstack/react-router';
+import { useState } from 'react';
 import { useServerFn } from '@tanstack/react-start';
 import { useQueryClient } from '@tanstack/react-query';
-import { beginPractice } from '@/lib/practice.functions';
+import { ArrowLeft, ArrowUpRight, Play, Ticket } from 'lucide-react';
+import { AppScreen } from '@/components/gram/AppScreen';
+import { UserHeader } from '@/components/gram/UserHeader';
+import { Button } from '@/components/ui/button';
+import { VideoGame } from '@/components/games/video/VideoGame';
+import { VIDEO_GAMES, videoGame, type VideoGameId } from '@/lib/video-games';
+import { beginVideoGame, finishVideoGame } from '@/lib/video-games.functions';
+import { useMining } from '@/hooks/use-mining';
+import { useAds } from '@/hooks/use-ads';
 import { getWebApp } from '@/lib/telegram';
-import { PlayAccess } from '@/components/gram/PlayAccess';
+import { GAME_DAILY_CAP, dayKey } from '@/lib/mining';
+import { videoCovers } from '@/lib/video-covers';
+import { serverImages } from '@/lib/server-images';
 
-export const Route = createFileRoute("/games")({
-  head: () => ({
-    meta: [
-      { title: "Arcade — UTYA Miner" },
-      { name: "description", content: "Play Signal Tap, Number Grid, Drop Rush and Memory Match in the UTYA arcade." },
-      { property: "og:title", content: "Arcade — UTYA Miner" },
-      {
-        property: "og:description",
-        content: "Four skill games with shared attempts, local-score challenges and daily verified HPO reward games.",
-      },
-      { property: "og:type", content: "website" },
-      { name: "twitter:card", content: "summary_large_image" },
-    ],
-  }),
-  component: GamesPage,
+export const Route = createFileRoute('/games')({
+  head: () => ({ meta: [
+    { title: '15 Arcade Games — UTYA Miner' }, { name: 'description', content: 'Play Duck Subway, Night Racer, Sky Blaster and twelve more UTYA arcade challenges. Verified games earn capped HPO rewards.' },
+    { property: 'og:title', content: '15 Arcade Games — UTYA Miner' }, { property: 'og:description', content: 'An arcade of fifteen skill games. Practice freely; rewarded play requires a confirmed ad and verified session.' },
+    { property: 'og:type', content: 'website' }, { name: 'twitter:card', content: 'summary_large_image' },
+  ] }), component: GamesPage,
 });
-
 function GamesPage() {
-  const { state, now, rewardGame, startGame } = useMining();
-  const begin = useServerFn(beginPractice), client = useQueryClient();
-  const startChallenge = async (game: 'signal' | 'sudoku') => {
-    const initData = getWebApp()?.initData ?? '';
-    if (!initData) return;
-    await begin({ data: { initData, game } });
-    await client.invalidateQueries({ queryKey: ['lumi-mining'] });
+  const { state, now } = useMining(), client = useQueryClient();
+  const [open, setOpen] = useState<VideoGameId | null>(null);
+  const begin = useServerFn(beginVideoGame), finish = useServerFn(finishVideoGame), ads = useAds('games');
+  const signed = now > 0 && !!getWebApp()?.initData;
+  const rewardAvailable = signed && ads.available;
+  const earned = state.gamesDay === dayKey(now) ? state.gamesEarnedToday : 0;
+  const start = async () => {
+    if (!open) throw new Error('Select a game');
+    if (!rewardAvailable) return { id: 'practice', seed: crypto.getRandomValues(new Uint32Array(1))[0] ?? 1 };
+    const adId = await ads.showAd();
+    if (!adId) throw new Error('Waiting for ad confirmation. Try again after confirmation.');
+    const result = await begin({ data: { initData: getWebApp()?.initData ?? '', game: open, adId } });
+    await client.invalidateQueries({ queryKey: ['lumi-mining'] }); return result;
   };
-  const [open, setOpen] = useState<"drop" | "memory" | "signal" | "sudoku" | null>(null);
-  const earned = now > 0 && state.gamesDay === dayKey(now) ? state.gamesEarnedToday : 0;
-  return (
-    <AppScreen>
-      <UserHeader balance={state.coins} />
-      <header className="mb-5 flex items-center justify-between" data-enter>
-        <div><p className="mb-1 text-xs font-semibold text-primary">UTYA / ARCADE</p><h1 className="text-3xl font-bold">Your daily play.</h1>
-        <p className="mt-1 text-sm text-muted-foreground">
-          Reward games · today {earned.toFixed(2)} / {GAME_DAILY_CAP} {COIN_SYMBOL}
-        </p>
-        </div><Gamepad2 className="size-8 shrink-0 text-primary"/>
-      </header>
-      <div className="mb-6 flex items-center justify-between border-y border-border py-3 text-sm"><span className="flex items-center gap-2"><Ticket className="size-4 text-primary"/>{attemptsRemaining(state, dayKey(now))} plays available</span><Button asChild variant="link" className="h-auto p-0"><Link to="/shop">Get more <ArrowUpRight/></Link></Button></div>
-      {now > 0 && !getWebApp()?.initData && <p className="mb-4 text-xs text-muted-foreground">Practice session · no HPO rewards</p>}
-      {open === null && <PlayAccess/>}
-      {open === null ? (
-        <div className="grid grid-cols-2 gap-3" data-enter>
-          {([
-            { id: "signal" as const, name: "Signal Tap", detail: "Reflex / Local scores", art: signalArt, fresh: true },
-            { id: "sudoku" as const, name: "Number Grid", detail: "Sudoku / Local scores", art: gridArt, fresh: true },
-            { id: "drop" as const, name: "Drop Rush", detail: "Skill / HPO rewards", art: dropArt, fresh: false },
-            { id: "memory" as const, name: "Memory Match", detail: "Pairs / HPO rewards", art: memoryArt, fresh: false },
-          ]).map((game) => (
-            <Button
-              key={game.id}
-              type="button"
-              onClick={() => setOpen(game.id)}
-              variant="secondary"
-              className="group relative block h-auto overflow-hidden rounded-lg border border-border bg-card p-0 text-left transition active:scale-[0.98]"
-            >
-              <img src={game.art.url} alt="" width={1152} height={1440} className="aspect-square w-full object-cover motion-safe:animate-coin-float" />
-              {game.fresh && <span className="absolute left-3 top-3 rounded-sm bg-accent px-2 py-1 text-[10px] font-semibold text-accent-foreground">NEW</span>}
-              <span className="relative block border-t border-border p-3 text-base font-bold">
-                {game.name}<span className="mt-1 block whitespace-normal text-xs font-normal text-muted-foreground">{game.detail}</span>
-              </span>
-            </Button>
-          ))}
-        </div>
-      ) : (
-        <div data-enter>
-          <Button variant="ghost" type="button" onClick={() => setOpen(null)} className="mb-3 inline-flex items-center gap-1.5 text-sm font-semibold text-muted-foreground">
-            <ArrowLeft className="h-4 w-4" /> All games
-          </Button>
-          {open === "signal" ? <SignalTap onStart={() => startChallenge('signal')}/> : open === "sudoku" ? <NumberGrid onStart={() => startChallenge('sudoku')}/> : open === "drop" ? (
-            <DropRush onStart={() => startGame("drop")} onFinish={(score, proof) => rewardGame("drop", score, proof)} />
-          ) : (
-            <MemoryMatch onStart={() => startGame("memory")} onFinish={(score, proof) => rewardGame("memory", score, proof)} />
-          )}
-        </div>
-      )}
-    </AppScreen>
-  );
+  return <AppScreen><UserHeader balance={state.coins}/>
+    {open ? <><div className="mb-4 flex items-center gap-3"><Button variant="outline" size="icon" aria-label="Back to games" onClick={() => setOpen(null)}><ArrowLeft/></Button><h1 className="text-3xl">{videoGame(open)?.name}</h1></div><VideoGame key={open} game={open} rewardAvailable={rewardAvailable} onStart={start} onFinish={async (score, proof) => { if (proof.runId === 'practice') return; const result = await finish({ data: { initData: getWebApp()?.initData ?? '', score, ...proof } }); client.setQueryData(['lumi-mining'], result); }}/></> : <>
+      <section className="arcade-feature"><div className="arcade-feature-copy"><p className="editorial-kicker">UTYA / ISSUE 15</p><h1>PLAY<br/>IT HARD.</h1><Button variant="secondary" onClick={() => setOpen('runner')}><Play/>Duck Subway<ArrowUpRight/></Button></div><img src={serverImages[2]?.url} alt="Duck in a red scarf"/></section>
+      <div className="mb-6 flex flex-wrap items-center justify-between gap-3 border-y border-border py-3 text-xs"><span className="flex items-center gap-2"><Ticket className="size-4 text-primary"/>15 games · {rewardAvailable ? 'Ad before every rewarded play' : 'Practice available'}</span><span className="text-muted-foreground">{earned.toFixed(2)} / {GAME_DAILY_CAP} HPO today</span></div>
+      {!ads.checking && !ads.available && <p className="mb-5 text-xs text-muted-foreground">Rewarded ads unavailable. Practice scores are not withdrawable.</p>}
+      <div className="arcade-catalog">{VIDEO_GAMES.map((game, index) => <Button key={game.id} variant="ghost" className="arcade-entry" onClick={() => setOpen(game.id)} aria-label={`Open ${game.name}`}><div className="arcade-cover"><img src={videoCovers[game.id].url} alt="" loading="lazy"/><span className="arcade-cover-number">UTYA / {String(index + 1).padStart(2, '0')}</span><span className="arcade-cover-name">{game.name}</span></div><div className="arcade-entry-meta"><span>{game.tag}</span><ArrowUpRight className="size-3"/></div></Button>)}</div>
+    </>}
+  </AppScreen>;
 }
