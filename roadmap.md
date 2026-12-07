@@ -1,9 +1,10 @@
 # Roadmap
 
-- [ ] Refresh all screens with a modern mobile-first visual system.
-- [ ] Replace Flight and 2048 with Drop Rush and Memory Match, retaining verified rewards.
-- [ ] Add TON purchases for extra attempts, timed upgrades and disclosed reward boxes.
-- [ ] Verify games and purchases; use approved TON prices (0.2 box, 0.1 extra plays, 0.5 boost); keep TON store inside Telegram as explicitly requested; disclose Telegram policy incompatibility.
+- [x] Refresh all screens with a modern mobile-first visual system.
+- [x] Replace Flight and 2048 with Drop Rush and Memory Match, retaining verified rewards.
+- [x] Add TON purchases for extra attempts, timed upgrades and disclosed reward boxes.
+- [x] Validate mobile/desktop pages, practice games and 52 targeted tests; use approved TON prices and keep TON store inside Telegram as requested.
+- [ ] Verify live Telegram reward persistence and a funded TON purchase — blocked by unavailable Telegram session and no authorized payment; not claimed as tested.
 
 - [x] Rebrand to UTYA Miner (coin UTYA) with duck NFT character and new artwork
 - [x] Apply AXON-style design (black, monospace, lavender accent, particle cloud)
