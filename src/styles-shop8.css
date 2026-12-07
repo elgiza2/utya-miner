@@ -1,0 +1,69 @@
+/**
+ * STONE Store v8 + Luck dual-price styles. Owned by the store rebuild —
+ * kept separate from src/styles.css so the v7 shell stays untouched.
+ * Uses the shared poster tokens (--poster-*, --primary, --accent, --card,
+ * --border, --muted-foreground) so the shop matches the rest of the app.
+ */
+
+/* ===== STORE v8 — compact header strip (no big poster hero) ===== */
+.shop8-head { display: flex; align-items: flex-end; justify-content: space-between; gap: 12px; padding: 4px 2px 0; }
+.shop8-head h1 { font-size: 2.1rem; line-height: 0.95; letter-spacing: 0.01em; }
+.shop8-chips { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 12px; }
+
+/* ===== Featured deal — horizontal card, art left / offer right ===== */
+.shop8-deal { display: flex; gap: 0; margin-top: 16px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--poster-red); color: var(--poster-cream); }
+.shop8-deal-art { position: relative; flex: 0 0 44%; min-height: 190px; }
+.shop8-deal-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop8-deal-body { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; }
+.shop8-deal-body h2 { font-size: 1.6rem; line-height: 1; }
+.shop8-deal-list { margin: 10px 0 0; padding: 0; list-style: none; display: grid; gap: 5px; font-size: 12px; font-weight: 600; }
+.shop8-deal-list li { display: flex; align-items: center; gap: 6px; }
+.shop8-deal-list svg { width: 14px; height: 14px; color: var(--poster-yellow); flex-shrink: 0; }
+.shop8-deal-foot { margin-top: auto; padding-top: 14px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.shop8-price { font-size: 1.9rem; line-height: 1; font-weight: 800; }
+.shop8-price small { font-size: 11px; font-weight: 700; opacity: 0.75; margin-left: 3px; }
+.shop8-price-sm { font-size: 1.45rem; line-height: 1; font-weight: 800; }
+.shop8-price-sm small { font-size: 10px; font-weight: 700; opacity: 0.75; margin-left: 3px; }
+.shop8-save { display: inline-block; margin-top: 6px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 3px 8px; font-size: 10px; font-weight: 800; letter-spacing: 0.08em; }
+.shop8-stamp { display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 4px 8px; font-size: 9px; font-weight: 800; letter-spacing: 0.12em; }
+
+/* ===== Section rails — horizontal snap-scroll shelves ===== */
+.shop8-section { margin-top: 26px; }
+.shop8-section-head { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; padding: 0 2px; }
+.shop8-section-head h2 { font-size: 1.4rem; line-height: 1; }
+.shop8-section-head p { font-size: 11px; color: var(--muted-foreground); }
+.shop8-rail { display: flex; gap: 12px; margin: 12px -4px 0; padding: 4px 4px 10px; overflow-x: auto; scroll-snap-type: x mandatory; -webkit-overflow-scrolling: touch; scrollbar-width: none; }
+.shop8-rail::-webkit-scrollbar { display: none; }
+.shop8-card { flex: 0 0 216px; scroll-snap-align: start; display: flex; flex-direction: column; overflow: hidden; border: 1px solid var(--border); border-radius: 16px; background: var(--card); }
+.shop8-card-art { position: relative; aspect-ratio: 1 / 1; overflow: hidden; background: var(--poster-red); }
+.shop8-card-art img { display: block; width: 100%; height: 100%; object-fit: cover; }
+.shop8-card-art .shop8-stamp { position: absolute; left: 8px; top: 8px; }
+.shop8-card-body { flex: 1; display: flex; flex-direction: column; padding: 12px; }
+.shop8-card-body h3 { font-size: 1.25rem; line-height: 1.05; }
+.shop8-value { margin-top: 2px; font-size: 13px; font-weight: 800; color: var(--accent); }
+.shop8-detail { margin-top: 6px; font-size: 11px; line-height: 1.45; color: var(--muted-foreground); }
+.shop8-per { margin-top: 6px; font-size: 10px; font-weight: 700; color: var(--muted-foreground); }
+.shop8-card-foot { margin-top: auto; padding-top: 12px; display: flex; align-items: baseline; justify-content: space-between; gap: 8px; }
+.shop8-card .flint-big-button { margin-top: 10px; }
+
+/* ===== Wide bundle card (Gold ×3) ===== */
+.shop8-wide { display: flex; gap: 0; margin-top: 12px; overflow: hidden; border: 1px solid var(--border); border-radius: 18px; background: var(--card); }
+.shop8-wide-art { position: relative; flex: 0 0 40%; min-height: 170px; }
+.shop8-wide-art img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: cover; }
+.shop8-wide-body { flex: 1; min-width: 0; padding: 16px; display: flex; flex-direction: column; }
+.shop8-wide-body h3 { font-size: 1.5rem; line-height: 1; }
+
+/* ===== How it works strip ===== */
+.shop8-steps { display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px; margin-top: 26px; }
+.shop8-step { border: 1px solid var(--border); border-radius: 14px; background: var(--card); padding: 12px 10px; text-align: center; }
+.shop8-step b { display: block; margin-top: 6px; font-size: 12px; }
+.shop8-step span { display: block; margin-top: 2px; font-size: 10px; line-height: 1.4; color: var(--muted-foreground); }
+.shop8-step svg { width: 18px; height: 18px; color: var(--accent); }
+
+/* ===== Luck page — dual price badge + payment choice ===== */
+.shop8-cost { display: flex; flex-direction: column; align-items: flex-end; gap: 2px; line-height: 1.25; }
+.shop8-cost-row { display: inline-flex; align-items: center; gap: 4px; }
+.shop8-cost-row svg { width: 12px; height: 12px; }
+.shop8-cost-or { font-size: 8px; font-weight: 800; letter-spacing: 0.14em; opacity: 0.7; }
+.shop8-pay { display: grid; gap: 8px; margin-top: 12px; }
+.shop8-pay-note { font-size: 11px; color: var(--muted-foreground); text-align: center; }
