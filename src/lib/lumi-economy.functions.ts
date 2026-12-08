@@ -8,7 +8,36 @@ export const readMining = createServerFn({ method: "POST" })
     setResponseHeader("Cache-Control", "no-store");
     const { telegramIdentity, readPlayer } = await import("./lumi-identity.server");
     const user = await telegramIdentity(data.initData);
-    return (await readPlayer(user.id)).state;
+    const first = await readPlayer(user.id);
+    if (first.state.welcomeClaimed) return first.state;
+    // First open for a player who has not received the welcome bonus yet:
+    // credit it once, in FLNT at the live price. Prices are only fetched
+    // when a credit is actually pending, so normal reads add no extra call.
+    const { fetchPrices } = await import("./gram-price");
+    const prices = await fetchPrices();
+    // No real price yet: leave the state untouched; the next open retries.
+    if (!prices.coin) return first.state;
+    const { creditWelcomeBalance } = await import("./mining");
+    const { supabaseAdmin } = await import("@/integrations/supabase/client.server");
+    let current = first;
+    for (let attempt = 0; attempt < 2; attempt++) {
+      const credited = creditWelcomeBalance(current.state, prices.coin, user.id);
+      if (credited === current.state) return current.state;
+      try {
+        const { data: saved } = await supabaseAdmin.rpc("lumi_save_state", {
+          p_id: user.id,
+          p_version: current.version,
+          p_state: JSON.parse(JSON.stringify(credited)),
+        });
+        if (saved) return credited;
+      } catch {
+        // Saving failed: return the last read state; the next open retries.
+        return current.state;
+      }
+      // Version conflict (another write won): re-read once and retry.
+      current = await readPlayer(user.id);
+    }
+    return current.state;
   });
 export const miningAction = createServerFn({ method: "POST" })
   .inputValidator(

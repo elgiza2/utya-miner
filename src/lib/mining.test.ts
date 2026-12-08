@@ -161,6 +161,33 @@ describe("rewards", () => {
     expect(creditWelcomeBalance(credited, 1, 1_500_000_000).coins).toBe(28);
   });
 
+  it("pays the exact age tiers: $26 for 1 year, $44 for 4 years, $92 for 12 years", () => {
+    expect(accountAgeRewardUsd(1)).toBe(26);
+    expect(accountAgeRewardUsd(4)).toBe(44);
+    expect(accountAgeRewardUsd(12)).toBe(92);
+    // Clamped: never below the 1-year tier, never above the 12-year tier.
+    expect(accountAgeRewardUsd(0)).toBe(26);
+    expect(accountAgeRewardUsd(20)).toBe(92);
+  });
+
+  it("credits each age tier once in FLNT at a fixed live price", () => {
+    // At $0.01 per FLNT the USD tiers convert to exact FLNT amounts.
+    const oneYear = creditWelcomeBalance(initialMiningState(0), 0.01, 8_200_000_000);
+    expect(oneYear.accountYears).toBe(1);
+    expect(oneYear.welcomeUsd).toBe(26);
+    expect(oneYear.coins).toBe(2600);
+    const fourYears = creditWelcomeBalance(initialMiningState(0), 0.01, 5_000_000_000);
+    expect(fourYears.accountYears).toBe(4);
+    expect(fourYears.welcomeUsd).toBe(44);
+    expect(fourYears.coins).toBe(4400);
+    const twelveYears = creditWelcomeBalance(initialMiningState(0), 0.01, 80_000_000);
+    expect(twelveYears.accountYears).toBe(12);
+    expect(twelveYears.welcomeUsd).toBe(92);
+    expect(twelveYears.coins).toBe(9200);
+    // A second credit is a no-op even at a different price.
+    expect(creditWelcomeBalance(fourYears, 0.02, 5_000_000_000).coins).toBe(4400);
+  });
+
   it("pays USD rewards in coins at the live price", () => {
     expect(usdToCoins(7, 0.1)).toBe(70);
     expect(usdToCoins(7, null)).toBe(0);
