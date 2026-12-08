@@ -9,9 +9,12 @@ import {
   convertCoins,
   estimateTelegramAccountYears,
   initialMiningState,
+  isPayoutAddress,
+  MIN_CONVERT_RECEIVE_GRAM,
   MIN_WITHDRAWAL,
   MIN_WELCOME_USD,
   REFERRAL_USD,
+  requestWithdrawal,
   TASK_REWARD_FLNT,
   usdToCoins,
   WITHDRAWAL_FEE,
@@ -23,6 +26,7 @@ import {
   creditGameScore,
   gameRewardFor,
 } from "./mining";
+import { WITHDRAWAL_OPEN_AT } from "./withdrawal-window";
 import { PAYMENT_ADDRESS, feeComment, nftComment, serverPurchaseTx, withdrawalFeeTx } from "./payments";
 import { decodeTonComment } from "./ton-payment";
 
@@ -230,3 +234,73 @@ describe("game rewards", () => {
 });
 
 it("requires exactly one hundred ads for withdrawal",()=>{expect(checkWithdrawal({...ready,adsWatched:99}).allowed).toBe(false);expect(checkWithdrawal({...ready,adsWatched:100}).allowed).toBe(true);});
+
+describe("withdrawal requests", () => {
+  const ADDRESS = "UQAp1QxnLJ2z44IooUovvtVShw7hJBEdxCRV3RlbCYC3D8qj";
+  const OPEN = WITHDRAWAL_OPEN_AT + 1000;
+  const withdrawable = () => ({
+    ...initialMiningState(0),
+    feePaid: true,
+    serverPurchases: [{ serverId: "server-1", submittedAt: 0, boc: "boc-1" }],
+    adsWatched: 100,
+    referrals: 3,
+    gram: 5,
+    coins: 200,
+  });
+
+  it("records a GRAM withdrawal and deducts the balance once", () => {
+    const state = withdrawable();
+    const next = requestWithdrawal(state, { asset: "GRAM", amount: 2, address: ADDRESS, now: OPEN });
+    expect(next).not.toBe(state);
+    expect(next.gram).toBe(3);
+    expect(next.coins).toBe(200);
+    expect(next.withdrawals).toHaveLength(1);
+    expect(next.withdrawals[0]).toMatchObject({ asset: "GRAM", amount: 2, address: ADDRESS, status: "pending" });
+  });
+
+  it("records a FLNT withdrawal only at the 150 minimum", () => {
+    const state = withdrawable();
+    expect(requestWithdrawal(state, { asset: "FLNT", amount: 149, address: ADDRESS, now: OPEN })).toBe(state);
+    const next = requestWithdrawal(state, { asset: "FLNT", amount: 150, address: ADDRESS, now: OPEN });
+    expect(next.coins).toBe(50);
+    expect(next.withdrawals).toHaveLength(1);
+  });
+
+  it("rejects requests while the withdrawal window is closed", () => {
+    const state = withdrawable();
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: 1, address: ADDRESS, now: WITHDRAWAL_OPEN_AT - 1 })).toBe(state);
+  });
+
+  it("rejects requests when a withdrawal step is unmet", () => {
+    const base = withdrawable();
+    const noFee = { ...base, feePaid: false };
+    expect(requestWithdrawal(noFee, { asset: "GRAM", amount: 1, address: ADDRESS, now: OPEN })).toBe(noFee);
+    const noNft = { ...base, serverPurchases: [] };
+    expect(requestWithdrawal(noNft, { asset: "GRAM", amount: 1, address: ADDRESS, now: OPEN })).toBe(noNft);
+    const fewAds = { ...base, adsWatched: 99 };
+    expect(requestWithdrawal(fewAds, { asset: "GRAM", amount: 1, address: ADDRESS, now: OPEN })).toBe(fewAds);
+  });
+
+  it("rejects bad amounts and addresses", () => {
+    const state = withdrawable();
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: 0, address: ADDRESS, now: OPEN })).toBe(state);
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: -1, address: ADDRESS, now: OPEN })).toBe(state);
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: 6, address: ADDRESS, now: OPEN })).toBe(state);
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: 1, address: "", now: OPEN })).toBe(state);
+    expect(requestWithdrawal(state, { asset: "GRAM", amount: 1, address: "short", now: OPEN })).toBe(state);
+    expect(isPayoutAddress(ADDRESS)).toBe(true);
+    expect(isPayoutAddress("")).toBe(false);
+  });
+
+  it("allows only one pending request per asset", () => {
+    const state = withdrawable();
+    const first = requestWithdrawal(state, { asset: "GRAM", amount: 1, address: ADDRESS, now: OPEN });
+    expect(requestWithdrawal(first, { asset: "GRAM", amount: 1, address: ADDRESS, now: OPEN + 1 })).toBe(first);
+    const other = requestWithdrawal(first, { asset: "FLNT", amount: 150, address: ADDRESS, now: OPEN + 1 });
+    expect(other.withdrawals).toHaveLength(2);
+  });
+
+  it("sets the smallest convertible GRAM receipt at 0.001", () => {
+    expect(MIN_CONVERT_RECEIVE_GRAM).toBe(0.001);
+  });
+});

@@ -4,6 +4,7 @@
  */
 
 import type { BoxTier } from "./luckbox";
+import { withdrawalWindow } from "./withdrawal-window";
 
 export const COIN_SYMBOL = "FLNT";
 /** Full name of the in-game coin. The app is Ducky; the coin is FLINT (FLNT). */
@@ -77,6 +78,22 @@ export const SERVERS = NFTS.map(([name, rarity, priceTon], index) => ({
 }));
 export interface ServerPurchase { serverId: string; submittedAt: number; boc: string }
 
+/**
+ * A withdrawal request recorded server-side. There is NO automatic payout:
+ * the balance is deducted when the request is recorded and the Ducky team
+ * pays it manually after review. `status` stays "pending" until a human
+ * (or a future payout system) marks it paid — the UI must never promise an
+ * instant payout.
+ */
+export interface WithdrawalRequest {
+  id: string;
+  asset: typeof COIN_SYMBOL | "GRAM";
+  amount: number;
+  address: string;
+  status: "pending";
+  createdAt: number;
+}
+
 export interface MiningState {
   boostUntil?: number;
   extraAttempts?: number;
@@ -112,6 +129,7 @@ export interface MiningState {
   paidBoxes: Partial<Record<BoxTier, number>>; // TON box credits by tier
   shopTicketsGranted: string[]; // order ids already converted to tickets/luck credits
   serverPurchases: ServerPurchase[]; // Local wallet submissions, NOT chain-verified payout entitlements.
+  withdrawals: WithdrawalRequest[]; // recorded withdrawal requests (pending manual payout)
 }
 
 export const initialMiningState = (now = Date.now()): MiningState => ({
@@ -144,6 +162,7 @@ export const initialMiningState = (now = Date.now()): MiningState => ({
   paidBoxes: {},
   shopTicketsGranted: [],
   serverPurchases: [],
+  withdrawals: [],
 });
 
 export const dayKey = (now: number) => new Date(now).toISOString().slice(0, 10);
@@ -155,6 +174,11 @@ export const usdToCoins = (usd: number, coinUsd: number | null) =>
 /** COIN → GRAM at live prices of both. */
 export const coinsToGram = (coins: number, coinUsd: number | null, gramUsd: number | null) =>
   coinUsd && gramUsd && coinUsd > 0 && gramUsd > 0 ? Math.floor(((coins * coinUsd) / gramUsd) * 1e6) / 1e6 : 0;
+
+/** Smallest GRAM amount a convert may credit. Below this the convert is a
+ * no-op — the UI disables the button and says so instead of silently
+ * closing the sheet. */
+export const MIN_CONVERT_RECEIVE_GRAM = 0.001;
 
 /** Reward available for the next session, limited by what's left of today's cap. */
 export const nextSessionReward = (state: MiningState, now = Date.now()) => {
@@ -267,6 +291,67 @@ export const checkWithdrawal = (input: {
         ? "balance"
         : "ready";
   return { balanceOk, feePaid: input.feePaid, nftOk, nextStep, allowed: nextStep === "ready" };
+};
+
+/** A TON wallet address is only a payout destination here — recording a
+ * request never proves ownership of the wallet. Keep the check light: a
+ * non-empty trimmed string of plausible length, no spaces. */
+export const isPayoutAddress = (address: string) => {
+  const trimmed = address.trim();
+  return trimmed.length >= 40 && trimmed.length <= 128 && !/\s/.test(trimmed);
+};
+
+/**
+ * Record a GRAM (or FLNT) withdrawal request. Returns the state unchanged
+ * (same reference) when anything is wrong: window closed, a withdrawal
+ * step unmet, bad amount/address, or an identical pending request already
+ * exists for the asset. On success the amount is deducted from the balance
+ * immediately — so the same funds can never be withdrawn twice — and the
+ * request is stored as pending manual payout. No automatic payout exists.
+ */
+export const requestWithdrawal = (
+  state: MiningState,
+  input: { asset: typeof COIN_SYMBOL | "GRAM"; amount: number; address: string; now?: number },
+): MiningState => {
+  const now = input.now ?? Date.now();
+  const balance = input.asset === "GRAM" ? state.gram : state.coins;
+  const check = checkWithdrawal({
+    balance: input.amount,
+    asset: input.asset,
+    feePaid: state.feePaid,
+    referrals: state.referrals,
+    purchasedServer: state.serverPurchases.length > 0,
+    adsWatched: state.adsWatched,
+  });
+  const pending = (state.withdrawals ?? []).some(
+    (w) => w.asset === input.asset && w.status === "pending",
+  );
+  if (
+    !withdrawalWindow(now).open ||
+    !check.allowed ||
+    !Number.isFinite(input.amount) ||
+    input.amount <= 0 ||
+    input.amount > balance ||
+    !isPayoutAddress(input.address)
+  ) {
+    return state;
+  }
+  if (pending) return state;
+  const request: WithdrawalRequest = {
+    id: `w-${now}-${input.asset}`,
+    asset: input.asset,
+    amount: round(input.amount),
+    address: input.address.trim(),
+    status: "pending",
+    createdAt: now,
+  };
+  return {
+    ...state,
+    ...(input.asset === "GRAM"
+      ? { gram: round(state.gram - request.amount) }
+      : { coins: round(state.coins - request.amount) }),
+    withdrawals: [...(state.withdrawals ?? []), request],
+  };
 };
 
 // Tickets & luck boxes. Box FLNT rewards are capped per UTC day.

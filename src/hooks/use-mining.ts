@@ -60,6 +60,8 @@ export const useMining = () => {
     completeTaskReward: (taskId: string, _coins: number) => run({ action: "task", taskId }),
     convert: (amount: number, _coin: number | null, _gram: number | null) =>
       run({ action: "convert", amount }),
+    withdraw: (asset: "FLNT" | "GRAM", amount: number, address: string) =>
+      run({ action: "withdraw", asset, amount, address }),
     markFeePaid: (reference?: string) => {
       if (reference) run({ action: "fee", reference });
       else toast.info("Payment sent. We're checking it now — this usually takes a few seconds.");

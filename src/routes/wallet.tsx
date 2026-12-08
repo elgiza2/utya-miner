@@ -32,10 +32,12 @@ import {
   coinsToGram,
   WITHDRAWAL_FEE,
   MIN_WITHDRAWAL,
+  MIN_CONVERT_RECEIVE_GRAM,
+  type WithdrawalRequest,
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
 import { verifyFeeFn } from "@/lib/shop.functions";
-import { withdrawalWindow } from "@/lib/withdrawal-window";
+import { WITHDRAWAL_OPEN_LABEL, withdrawalWindow } from "@/lib/withdrawal-window";
 import { getTelegramUser, getWebApp, haptic, openTelegramLink } from "@/lib/telegram";
 import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from "sonner";
@@ -70,7 +72,7 @@ export const Route = createFileRoute("/wallet")({
  */
 function WalletPage() {
   const prices = usePrices(Route.useLoaderData());
-  const { state, now, convert, markFeePaid } = useMining();
+  const { state, now, convert, withdraw, markFeePaid } = useMining();
   const referrals = useReferrals();
   const recordLinkAd = useServerFn(recordWithdrawalLinkAd);
   // Withdrawal verification ads are the user's own link, not the Monetag
@@ -258,6 +260,27 @@ function WalletPage() {
         </div>
       </div>
 
+      {/* Pending withdrawal requests — recorded, paid manually after review. */}
+      {(state.withdrawals ?? []).filter((w) => w.status === "pending").length > 0 && (
+        <div className="mt-4 space-y-2" data-flint-enter>
+          {(state.withdrawals ?? [])
+            .filter((w) => w.status === "pending")
+            .map((w) => (
+              <div key={w.id} className="flint-card px-4 py-3">
+                <p className="flex items-center gap-1.5 text-[10px] font-bold tracking-[0.2em] text-muted-foreground">
+                  <Hourglass className="size-3.5" /> WITHDRAWAL PENDING
+                </p>
+                <p className="mt-1 text-sm font-bold tabular-nums">
+                  {w.amount.toFixed(w.asset === "GRAM" ? 3 : 2)} {w.asset} → {shortAddress(w.address)}
+                </p>
+                <p className="mt-1 text-xs text-muted-foreground">
+                  Request recorded. Payouts are processed manually by the Ducky team after review — no instant payout is guaranteed.
+                </p>
+              </div>
+            ))}
+        </div>
+      )}
+
       <ConvertSheet
         open={sheet === "convert"}
         onClose={() => setSheet(null)}
@@ -282,6 +305,15 @@ function WalletPage() {
         purchasedServer={state.serverPurchases.length > 0}
         address={address}
         onConnect={connectForWithdrawal}
+        windowOpen={windowOpen}
+        pending={state.withdrawals ?? []}
+        onWithdraw={async (asset, amount, walletAddress) => {
+          const initData = getWebApp()?.initData ?? "";
+          if (!initData) { toast.info("Open Ducky from Telegram to withdraw."); return; }
+          // The server confirms by returning the new state (the sheet then
+          // shows the pending request); a rejection surfaces as an error toast.
+          await withdraw(asset, amount, walletAddress);
+        }}
         feeAttempted={feeAttempted}
         onCheckFee={async () => {
           const initData = getWebApp()?.initData ?? "";
@@ -321,6 +353,8 @@ function ConvertSheet({
   const [amount, setAmount] = useState("");
   const value = Math.min(Number(amount) || 0, coins);
   const receive = coinsToGram(value, coinUsd, gramUsd);
+  const flntPerGram = coinUsd && gramUsd && coinUsd > 0 ? gramUsd / coinUsd : null;
+  const tooSmall = value > 0 && receive < MIN_CONVERT_RECEIVE_GRAM;
 
   return (
     <FlintSheet open={open} onClose={onClose} title={`Convert ${COIN_SYMBOL}`}>
@@ -361,7 +395,7 @@ function ConvertSheet({
       </div>
       <Button
         type="button"
-        disabled={value <= 0 || receive <= 0}
+        disabled={value <= 0 || receive < MIN_CONVERT_RECEIVE_GRAM}
         onClick={() => {
           haptic("heavy");
           onConvert(value);
@@ -372,9 +406,17 @@ function ConvertSheet({
       >
         Convert to GRAM
       </Button>
-      <p className="mt-3 text-center text-xs text-muted-foreground">
-        Live FLNT rate · no hidden fees
-      </p>
+      <div className="mt-3 space-y-1 text-center text-xs text-muted-foreground">
+        <p>
+          {flntPerGram != null
+            ? `Live rate: 1 GRAM ≈ ${flntPerGram.toFixed(2)} ${COIN_SYMBOL} · 1 ${COIN_SYMBOL} ≈ ${formatUsd(coinUsd ?? 0)}`
+            : "Live rate: loading prices…"}
+        </p>
+        <p>Minimum receive: {MIN_CONVERT_RECEIVE_GRAM} GRAM · no maximum · no hidden fees</p>
+        {tooSmall && (
+          <p className="text-destructive">Too small — enter an amount that gives at least {MIN_CONVERT_RECEIVE_GRAM} GRAM.</p>
+        )}
+      </div>
     </FlintSheet>
   );
 }
@@ -397,6 +439,9 @@ function WithdrawSheet({
   onPayFee,
   feeAttempted,
   onCheckFee,
+  windowOpen,
+  pending,
+  onWithdraw,
 }: {
   open: boolean;
   onClose: () => void;
@@ -415,6 +460,9 @@ function WithdrawSheet({
   onPayFee: () => Promise<void>;
   feeAttempted: boolean;
   onCheckFee: () => Promise<void>;
+  windowOpen: boolean;
+  pending: WithdrawalRequest[];
+  onWithdraw: (asset: typeof COIN_SYMBOL | "GRAM", amount: number, address: string) => Promise<void>;
 }) {
   const check = checkWithdrawal({
     balance: amount,
@@ -466,6 +514,28 @@ function WithdrawSheet({
     { id: "ads", label: "Watch ads", detail: `${Math.min(adsWatched, WITHDRAWAL_ADS)} / ${WITHDRAWAL_ADS}`, done: adsWatched >= WITHDRAWAL_ADS },
     { id: "balance", label: asset === COIN_SYMBOL ? `Reach ${MIN_WITHDRAWAL} ${COIN_SYMBOL}` : "Add GRAM balance", detail: asset === COIN_SYMBOL ? `${amount.toFixed(2)} / ${MIN_WITHDRAWAL} ${COIN_SYMBOL} minimum` : `Convert ${COIN_SYMBOL} to GRAM first`, done: check.balanceOk },
   ];
+  // Withdrawal request form (ready step only): amount defaults to the full
+  // balance; an empty field means "withdraw everything".
+  const [withdrawAmount, setWithdrawAmount] = useState("");
+  useEffect(() => { if (open) setWithdrawAmount(""); }, [open, asset]);
+  const pendingForAsset = pending.find((w) => w.asset === asset && w.status === "pending");
+  const submitAmount = withdrawAmount === "" ? amount : Math.min(Number(withdrawAmount) || 0, amount);
+  const submitDisabled =
+    paying ||
+    submitAmount <= 0 ||
+    (asset === COIN_SYMBOL && submitAmount < MIN_WITHDRAWAL);
+  const submitWithdrawal = async () => {
+    setError(null);
+    setPaying(true);
+    try {
+      await onWithdraw(asset, submitAmount, address);
+      haptic("heavy");
+    } catch (error) {
+      setError(userErrorMessage(error, "Could not submit your withdrawal. Try again."));
+    } finally {
+      setPaying(false);
+    }
+  };
   const watchAd = async () => {
     setError(null);
     setPaying(true);
@@ -567,9 +637,72 @@ function WithdrawSheet({
         </Link>
       )}
       {check.nextStep === "ready" && (
-        <p role="status" className="mt-4 rounded-2xl bg-secondary/60 p-3 text-center text-sm text-muted-foreground">
-          All steps complete. Withdrawal service unavailable right now.
-        </p>
+        <>
+          {pendingForAsset ? (
+            <div role="status" className="mt-4 rounded-2xl bg-secondary/60 p-4 text-center">
+              <p className="font-display text-lg font-bold">Request recorded</p>
+              <p className="mt-1 text-sm font-bold tabular-nums">
+                {pendingForAsset.amount.toFixed(asset === "GRAM" ? 3 : 2)} {asset} → {shortAddress(pendingForAsset.address)}
+              </p>
+              <p className="mt-1 text-xs text-muted-foreground">
+                Payouts are processed manually by the Ducky team after review — no instant payout is guaranteed.
+              </p>
+            </div>
+          ) : !windowOpen ? (
+            <div role="status" className="mt-4 rounded-2xl bg-secondary/60 p-4 text-center">
+              <p className="font-display text-lg font-bold">Withdrawals open soon</p>
+              <p className="mt-1 text-sm text-muted-foreground">
+                Payouts open {WITHDRAWAL_OPEN_LABEL}. Your balance is safe until then.
+              </p>
+            </div>
+          ) : (
+            <>
+              <div className="mt-4 rounded-2xl bg-secondary/60 p-4">
+                <div className="flex items-center justify-between text-sm text-muted-foreground">
+                  <span>You withdraw</span>
+                  <Button
+                    type="button"
+                    variant="link"
+                    className="h-auto p-0 font-medium text-accent"
+                    onClick={() => setWithdrawAmount(String(amount))}
+                  >
+                    Max {amount.toFixed(asset === "GRAM" ? 3 : 2)}
+                  </Button>
+                </div>
+                <div className="mt-2 flex items-center gap-3">
+                  <input
+                    inputMode="decimal"
+                    value={withdrawAmount}
+                    onChange={(e) => setWithdrawAmount(e.target.value.replace(/[^0-9.]/g, ""))}
+                    placeholder={amount.toFixed(asset === "GRAM" ? 3 : 2)}
+                    className="min-w-0 flex-1 bg-transparent text-3xl font-extrabold tabular-nums outline-none placeholder:text-muted-foreground"
+                  />
+                  <span className="font-bold">{asset}</span>
+                </div>
+                <p className="mt-2 text-xs text-muted-foreground">
+                  To: {address ? shortAddress(address) : "No wallet connected"}
+                </p>
+              </div>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                Your request is recorded and paid manually by the Ducky team after review — no instant payout is guaranteed.
+              </p>
+              {address ? (
+                <PrimaryButton onClick={submitWithdrawal} disabled={submitDisabled}>
+                  {paying ? <LoaderCircle className="h-5 w-5 animate-spin" /> : <><Send className="h-5 w-5" /> Submit withdrawal request</>}
+                </PrimaryButton>
+              ) : (
+                <PrimaryButton onClick={onConnect}>
+                  <KeyRound className="h-5 w-5" /> Connect wallet
+                </PrimaryButton>
+              )}
+              {asset === COIN_SYMBOL && submitAmount > 0 && submitAmount < MIN_WITHDRAWAL && (
+                <p className="mt-2 text-center text-xs text-destructive">
+                  Minimum {COIN_SYMBOL} withdrawal is {MIN_WITHDRAWAL}.
+                </p>
+              )}
+            </>
+          )}
+        </>
       )}
     </FlintSheet>
   );
