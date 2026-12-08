@@ -29,4 +29,21 @@ describe("Telegram welcome photo delivery", () => {
     await expect(sendTelegramPhoto("test-only-token", 123, "https://example.org/image.jpg", "Welcome", [])).rejects.toThrow("Invalid bot image");
     expect(fetcher).not.toHaveBeenCalled();
   });
+  it("accepts a same-origin Vite-bundled asset under /assets/", async () => {
+    const fetcher = vi.fn()
+      .mockResolvedValueOnce(new Response(new Uint8Array([255, 216, 255]), { status: 200 }))
+      .mockResolvedValueOnce(Response.json({ ok: true, result: { photo: [{ file_id: "photo-result" }] } }));
+    vi.stubGlobal("fetch", fetcher);
+    await expect(
+      sendTelegramPhoto("test-only-token", 123, `${MINI_APP_URL}/assets/hero-abc123.webp`, "Welcome", []),
+    ).resolves.toEqual({ delivered: true, hasPhoto: true });
+    expect(fetcher).toHaveBeenCalledTimes(2);
+  });
+  it("rejects a same-origin non-asset path before making any request", async () => {
+    const fetcher = vi.fn(); vi.stubGlobal("fetch", fetcher);
+    await expect(
+      sendTelegramPhoto("test-only-token", 123, `${MINI_APP_URL}/api/public/secret`, "Welcome", []),
+    ).rejects.toThrow("Invalid bot image");
+    expect(fetcher).not.toHaveBeenCalled();
+  });
 });

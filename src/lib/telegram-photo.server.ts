@@ -8,11 +8,15 @@ export async function sendTelegramPhoto(
   keyboard: BotKeyboard,
 ) {
   // Upload the actual JPEG rather than asking Telegram to fetch a potentially gated URL.
+  // Only same-origin bundled assets are allowed: Vite emits them under /assets/
+  // on Vercel, while Lovable serves them under /__l5e/assets-v1/. Anything else
+  // (other hosts, or same-origin non-asset paths) is rejected before any fetch.
   const source = new URL(photo);
-  if (
-    source.origin !== new URL(MINI_APP_URL).origin ||
-    !source.pathname.startsWith("/__l5e/assets-v1/")
-  )
+  const appOrigin = new URL(MINI_APP_URL).origin;
+  const isBundledAsset =
+    source.pathname.startsWith("/assets/") ||
+    source.pathname.startsWith("/__l5e/assets-v1/");
+  if (source.origin !== appOrigin || !isBundledAsset)
     throw new Error("Invalid bot image.");
   const image = await fetch(source.href);
   if (!image.ok) throw new Error("Could not load the welcome image.");
