@@ -716,7 +716,13 @@ html, body { height:100%; overflow:hidden; font-size:100%; overscroll-behavior:n
 .luck7-box-art img { width: 100%; aspect-ratio: 1/1; object-fit: cover; display: block; }
 .luck7-tag { position: absolute; left: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: var(--poster-yellow); color: var(--poster-ink); padding: 5px 9px; font-size: 9px; font-weight: 800; letter-spacing: .12em; }
 .luck7-cost { position: absolute; right: 10px; top: 10px; display: inline-flex; align-items: center; gap: 4px; border-radius: 999px; background: color-mix(in oklab, var(--poster-ink) 78%, transparent); color: var(--poster-cream); padding: 5px 9px; font-size: 11px; font-weight: 800; }
-.luck7-box-body { padding: 14px 14px 16px; display: flex; flex-direction: column; flex: 1; }
+.luck7-box-body { padding: 12px 12px 16px; display: flex; flex-direction: column; flex: 1; }
+/* Compact pay buttons for the narrow 2-column vault cards: the default
+ * 56px/18px BigButton with "Buy with TON · 0.02" spilled past the card and
+ * was clipped at the screen edge on a ~370px phone. Short labels (see
+ * games.tsx) + this sizing fit inside the card. */
+.luck7-pay-btn { height: 46px; font-size: 13px; padding-inline: 8px; gap: 6px; letter-spacing: .02em; min-width: 0; overflow: hidden; white-space: nowrap; }
+.luck7-pay-btn svg { width: 16px; height: 16px; margin-right: 0; }
 .luck7-box-body .mt-3 { margin-top: auto; padding-top: 12px; }
 .luck7-max { font-family: var(--font-display); font-size: 30px; line-height: 1.05; color: var(--poster-yellow); margin-top: 8px; }
 .luck7-odds-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 14px; }

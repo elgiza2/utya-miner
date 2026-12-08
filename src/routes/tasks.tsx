@@ -6,8 +6,7 @@ import { FlintShell } from "@/components/flint/FlintShell";
 import { Chip, FlintKicker } from "@/components/flint/primitives";
 import { FLINT_CAST, FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { useMining } from "@/hooks/use-mining";
-import { pricesQuery, usePrices } from "@/lib/gram-price";
-import { COIN_SYMBOL, TASK_USD, usdToCoins } from "@/lib/mining";
+import { COIN_SYMBOL, TASK_REWARD_FLNT } from "@/lib/mining";
 import { type GramTask } from "@/lib/tasks";
 import { useTasks } from "@/hooks/use-tasks";
 import { haptic, openTelegramLink } from "@/lib/telegram";
@@ -16,20 +15,18 @@ export const Route = createFileRoute("/tasks")({
   head: () => ({
     meta: [
       { title: "Missions — Ducky" },
-      { name: "description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
+      { name: "description", content: "Complete partner and community missions to earn FLNT." },
       { property: "og:title", content: "Missions — Ducky" },
-      { property: "og:description", content: "Complete partner and community missions to earn FLNT rewards at live prices." },
+      { property: "og:description", content: "Complete partner and community missions to earn FLNT." },
       { property: "og:type", content: "website" },
       { name: "twitter:card", content: "summary_large_image" },
     ],
   }),
-  loader: ({ context }) => context.queryClient.ensureQueryData(pricesQuery),
   component: TasksPage,
 });
 
 function TasksPage() {
-  const prices = usePrices(Route.useLoaderData());
-  const reward = usdToCoins(TASK_USD, prices.coin);
+  const reward = TASK_REWARD_FLNT;
   const { state, completeTaskReward } = useMining();
   const { tasks: TASKS } = useTasks();
   const completedCount = TASKS.filter((t) => state.completedTasks.includes(t.id)).length;
@@ -43,7 +40,7 @@ function TasksPage() {
           <FlintKicker>DUCKY / MISSIONS</FlintKicker>
           <h1 className="flint-title mt-2 text-4xl">MAKE IT<br />COUNT.</h1>
           <p className="mt-2 text-xs opacity-85">
-            {left === 0 ? "All missions completed" : `${left} open · ${reward.toFixed(1)} ${COIN_SYMBOL} per mission`}
+            {left === 0 ? "All missions completed" : `${left} open · ${reward} ${COIN_SYMBOL} per mission`}
           </p>
         </div>
       </section>
@@ -130,7 +127,7 @@ function QuestCard({
         <div className="mt-2">
           <Chip tone="gold">
             <img src={FLINT_COIN.url} alt="" className="h-3 w-3 rounded-full object-cover" />
-            +{reward.toFixed(1)} {COIN_SYMBOL}
+            +{reward} {COIN_SYMBOL}
           </Chip>
         </div>
       </div>

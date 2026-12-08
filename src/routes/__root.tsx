@@ -157,7 +157,16 @@ function RootComponent() {
         </svg>
         <Outlet />
         <CommandBar />
-        <Toaster theme="dark" position="top-center" />
+        {/* Toasts sit below the Telegram header / safe area instead of sliding
+            under the floating close button (the default 32px offset lands
+            them right on top of it). */}
+        <Toaster
+          theme="dark"
+          position="top-center"
+          offset={{
+            top: "calc(env(safe-area-inset-top, 0px) + var(--tg-safe-area-inset-top, 0px) + var(--tg-content-safe-area-inset-top, 0px) + 12px)",
+          }}
+        />
       </TonConnectUIProvider>
     </QueryClientProvider>
   );
