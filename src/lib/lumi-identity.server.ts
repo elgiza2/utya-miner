@@ -5,7 +5,14 @@ import { referralId } from "./referrals";
 
 export async function telegramIdentity(initData: string) {
   const token = process.env["TELEGRAM_BOT_TOKEN"];
-  if (!token) throw new Error("Telegram is temporarily unavailable.");
+  if (!token) {
+    // Server misconfiguration, NOT Telegram being down: the bot token was
+    // never set as a Vercel env var, so no initData can be verified at all
+    // (identity, mining, wallet actions and the /start webhook all fail).
+    // Say so plainly instead of blaming Telegram.
+    console.error("TELEGRAM_BOT_TOKEN is not configured; cannot verify Telegram identity");
+    throw new Error("Telegram sign-in is not set up on the server yet.");
+  }
   const identity = await verifyTelegramInitData(initData, token);
   await registerPlayer(identity.user.id, identity.user.first_name, referralId(identity.startParam));
   return identity.user;

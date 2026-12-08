@@ -12,7 +12,7 @@ import {
   MIN_WITHDRAWAL,
   MIN_WELCOME_USD,
   REFERRAL_USD,
-  TASK_USD,
+  TASK_REWARD_FLNT,
   usdToCoins,
   WITHDRAWAL_FEE,
   WITHDRAWAL_REFERRALS,
@@ -136,7 +136,11 @@ describe("rewards", () => {
     expect(accountAgeRewardUsd(oldestYears)).toBeGreaterThan(accountAgeRewardUsd(newestYears));
   });
 
-  it("pays $5 per task", () => expect(TASK_USD).toBe(5));
+  it("pays a small flat FLNT reward per mission, not $5 at the live price", () => {
+    expect(TASK_REWARD_FLNT).toBe(3);
+    // Six missions pay 18 FLNT total — about a week of mining, not 500 days.
+    expect(TASK_REWARD_FLNT * 6).toBeLessThan(20);
+  });
   it("pays $7 per qualified referral", () => expect(REFERRAL_USD).toBe(7));
   it("automatically credits the age-based USD reward once at the live price", () => {
     const state = initialMiningState(0);

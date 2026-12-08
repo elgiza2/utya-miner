@@ -157,7 +157,7 @@ function GamesPage() {
   const doOpen = async (tier: BoxTier, payment: 'tickets' | 'ton' = 'tickets') => {
     if (!signed || opening) return;
     if (payment === 'tickets' && state.tickets < boxCost(tier)) return;
-    if (payment === 'ton' && paidBoxCount(state, tier as 'diamond' | 'mythic') < 1) return;
+    if (payment === 'ton' && paidBoxCount(state, tier) < 1) return;
     setOpeningTier(tier);
     setOpening(true);
     try {
@@ -277,7 +277,7 @@ function GamesPage() {
         const tonOnly = isTonOnlyBox(info.tier);
         const cost = boxCost(info.tier);
         const ton = boxTonCost(info.tier);
-        const credits = paidBoxCount(state, info.tier as 'diamond' | 'mythic');
+        const credits = paidBoxCount(state, info.tier);
         const affordTickets = !tonOnly && state.tickets >= cost;
         const shaking = opening && openingTier === info.tier;
         const maxPrize = info.ranges.Legendary[1];
@@ -310,19 +310,19 @@ function GamesPage() {
               {credits > 0 && <p className="mt-1.5 text-xs font-bold text-accent">{credits} paid open{credits === 1 ? '' : 's'} ready</p>}
               <div className="shop8-pay">
                 {tonOnly ? (
-                  <BigButton disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
+                  <BigButton className="luck7-pay-btn" disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
                     {buyingThis ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
                     {buyingThis ? 'Confirming…' : shaking ? 'Opening…' : credits > 0 ? `Open ${info.name}` : `Buy · ${ton} TON`}
                   </BigButton>
                 ) : (
                   <>
-                    <BigButton disabled={!signed || !affordTickets || opening} onClick={() => doOpen(info.tier, 'tickets')}>
+                    <BigButton className="luck7-pay-btn" disabled={!signed || !affordTickets || opening} onClick={() => doOpen(info.tier, 'tickets')}>
                       {shaking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <PackageOpen className="mr-2 inline size-5" />}
-                      {shaking ? 'Opening…' : !affordTickets ? `Need ${cost} ticket${cost === 1 ? '' : 's'}` : `Open · ${cost} ticket${cost === 1 ? '' : 's'}`}
+                      {shaking ? 'Opening…' : !affordTickets ? `Need ${cost} ticket${cost === 1 ? '' : 's'}` : 'Open'}
                     </BigButton>
-                    <BigButton variant="cream" disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
+                    <BigButton className="luck7-pay-btn" variant="cream" disabled={!signed || opening || buying !== null} onClick={() => (credits > 0 ? void doOpen(info.tier, 'ton') : void buyAndOpen(info.tier))}>
                       {buyingThis ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <Zap className="mr-2 inline size-5" />}
-                      {buyingThis ? 'Confirming…' : credits > 0 ? `Open · paid (${credits} ready)` : `Buy with TON · ${ton}`}
+                      {buyingThis ? 'Confirming…' : credits > 0 ? 'Open · paid' : `Buy · ${ton} TON`}
                     </BigButton>
                   </>
                 )}
@@ -369,14 +369,14 @@ function GamesPage() {
         </div>
       </div>
       <div className="mt-5 grid grid-cols-3 gap-2">
-        <BigButton variant="cream" disabled={!signed || spinning || !freeSpinAvailable} onClick={() => doSpin('free')}>
+        <BigButton className="luck7-pay-btn" variant="cream" disabled={!signed || spinning || !freeSpinAvailable} onClick={() => doSpin('free')}>
           {spinning ? <LoaderCircle className="mr-1 inline size-4 animate-spin" /> : <Gift className="mr-1 inline size-4" />}
           {freeSpinAvailable ? 'Free spin' : 'Free used'}
         </BigButton>
-        <BigButton disabled={!signed || spinning || state.tickets < SPIN_TICKET_COST} onClick={() => doSpin('tickets')}>
+        <BigButton className="luck7-pay-btn" disabled={!signed || spinning || state.tickets < SPIN_TICKET_COST} onClick={() => doSpin('tickets')}>
           <Ticket className="mr-1 inline size-4" />{SPIN_TICKET_COST} tickets
         </BigButton>
-        <BigButton disabled={!signed || spinning || buying !== null} onClick={() => doSpin('ton')}>
+        <BigButton className="luck7-pay-btn" disabled={!signed || spinning || buying !== null} onClick={() => doSpin('ton')}>
           {buying === 'spin' ? <LoaderCircle className="mr-1 inline size-4 animate-spin" /> : <Zap className="mr-1 inline size-4" />}
           {buying === 'spin' ? 'Paying…' : `${SPIN_TON_COST} TON`}
         </BigButton>
