@@ -8,7 +8,10 @@ export const syncReferrals = createServerFn({ method: "POST" })
   .handler(async ({ data }) => {
     setResponseHeader("Cache-Control", "no-store");
     const token = process.env["TELEGRAM_BOT_TOKEN"];
-    if (!token) throw new Error("Telegram is temporarily unavailable.");
+    if (!token) {
+      console.error("TELEGRAM_BOT_TOKEN is not configured; cannot verify Telegram identity");
+      throw new Error("Telegram sign-in is not set up on the server yet.");
+    }
     const { verifyTelegramInitData } = await import("./telegram-auth.server");
     const verified = await verifyTelegramInitData(data.initData, token);
     // Admin access is necessary for Telegram-owned rows; ownership comes ONLY from the verified signature.

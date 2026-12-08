@@ -1,6 +1,7 @@
 import { afterEach, describe, expect, it, vi } from "vitest";
 import {
   applyTelegramFullscreen,
+  applyTelegramViewportVars,
   getTelegramUser,
   initTelegramFullscreen,
   TG_BACKGROUND,
@@ -15,6 +16,12 @@ type MockWebApp = {
   setBackgroundColor: ReturnType<typeof vi.fn<(c: string) => void>>;
   isVersionAtLeast: (v: string) => boolean;
   initDataUnsafe?: { user?: { id: number; first_name: string } };
+  viewportHeight?: number;
+  viewportStableHeight?: number;
+  safeAreaInset?: { top?: number; bottom?: number; left?: number; right?: number };
+  contentSafeAreaInset?: { top?: number; bottom?: number; left?: number; right?: number };
+  onEvent: ReturnType<typeof vi.fn<(event: string, cb: () => void) => void>>;
+  offEvent: ReturnType<typeof vi.fn<(event: string, cb: () => void) => void>>;
 };
 
 const mockWebApp = (version = "8.0"): MockWebApp => ({
@@ -25,7 +32,28 @@ const mockWebApp = (version = "8.0"): MockWebApp => ({
   setHeaderColor: vi.fn<(c: string) => void>(),
   setBackgroundColor: vi.fn<(c: string) => void>(),
   isVersionAtLeast: (v: string) => version >= v,
+  onEvent: vi.fn<(event: string, cb: () => void) => void>(),
+  offEvent: vi.fn<(event: string, cb: () => void) => void>(),
 });
+
+const VIEWPORT_VARS = [
+  "--tg-viewport-stable-height",
+  "--tg-viewport-height",
+  "--tg-safe-area-inset-top",
+  "--tg-safe-area-inset-bottom",
+  "--tg-safe-area-inset-left",
+  "--tg-safe-area-inset-right",
+  "--tg-content-safe-area-inset-top",
+  "--tg-content-safe-area-inset-bottom",
+  "--tg-content-safe-area-inset-left",
+  "--tg-content-safe-area-inset-right",
+];
+
+const clearViewportVars = () => {
+  for (const name of VIEWPORT_VARS) document.documentElement.style.removeProperty(name);
+};
+
+const readVar = (name: string) => document.documentElement.style.getPropertyValue(name);
 
 const setTelegram = (app: MockWebApp | null) => {
   Object.defineProperty(window, "Telegram", {
@@ -36,6 +64,7 @@ const setTelegram = (app: MockWebApp | null) => {
 
 afterEach(() => {
   Object.defineProperty(window, "Telegram", { configurable: true, value: undefined });
+  clearViewportVars();
   vi.useRealTimers();
 });
 
@@ -91,5 +120,56 @@ describe("telegram fullscreen", () => {
     app.initDataUnsafe = { user: { id: 42, first_name: "Hamza" } };
     setTelegram(app);
     expect(getTelegramUser()).toEqual({ id: 42, first_name: "Hamza" });
+  });
+});
+
+describe("telegram viewport vars", () => {
+  it("returns false without a WebApp object", () => {
+    expect(applyTelegramViewportVars(null)).toBe(false);
+  });
+
+  it("mirrors viewport height and both safe areas into CSS vars", () => {
+    const app = mockWebApp("8.0");
+    app.viewportHeight = 800;
+    app.viewportStableHeight = 740;
+    app.safeAreaInset = { top: 48, bottom: 34, left: 0, right: 0 };
+    app.contentSafeAreaInset = { top: 96, bottom: 0, left: 0, right: 0 };
+    expect(applyTelegramViewportVars(app)).toBe(true);
+    expect(readVar("--tg-viewport-height")).toBe("800px");
+    expect(readVar("--tg-viewport-stable-height")).toBe("740px");
+    expect(readVar("--tg-safe-area-inset-top")).toBe("48px");
+    expect(readVar("--tg-safe-area-inset-bottom")).toBe("34px");
+    expect(readVar("--tg-content-safe-area-inset-top")).toBe("96px");
+    expect(readVar("--tg-content-safe-area-inset-bottom")).toBe("0px");
+  });
+
+  it("ignores missing insets instead of throwing or writing junk", () => {
+    const app = mockWebApp("7.7");
+    expect(applyTelegramViewportVars(app)).toBe(true);
+    for (const name of VIEWPORT_VARS) expect(readVar(name)).toBe("");
+  });
+
+  it("syncs the vars when fullscreen is applied", () => {
+    const app = mockWebApp("8.0");
+    app.viewportStableHeight = 700;
+    app.contentSafeAreaInset = { top: 80 };
+    expect(applyTelegramFullscreen(app)).toBe(true);
+    expect(readVar("--tg-viewport-stable-height")).toBe("700px");
+    expect(readVar("--tg-content-safe-area-inset-top")).toBe("80px");
+  });
+
+  it("re-applies the vars when Telegram fires viewportChanged", () => {
+    const app = mockWebApp("8.0");
+    app.viewportStableHeight = 700;
+    app.contentSafeAreaInset = { top: 80 };
+    applyTelegramFullscreen(app);
+    expect(app.onEvent).toHaveBeenCalledWith("viewportChanged", expect.any(Function));
+    const handler = app.onEvent.mock.calls.find((c) => c[0] === "viewportChanged")?.[1];
+    expect(handler).toBeDefined();
+    app.viewportStableHeight = 620;
+    app.contentSafeAreaInset = { top: 40 };
+    handler?.();
+    expect(readVar("--tg-viewport-stable-height")).toBe("620px");
+    expect(readVar("--tg-content-safe-area-inset-top")).toBe("40px");
   });
 });

@@ -6,8 +6,7 @@ import {
   completeTask,
   convertCoins,
   creditGameScore,
-  usdToCoins,
-  TASK_USD,
+  TASK_REWARD_FLNT,
   type GameId,
 } from "./mining";
 import { replayDrop, replayMemory } from "./arcade";
@@ -87,8 +86,7 @@ export async function performMiningAction(data: {
       )
         throw new Error("Join the community first, then try again.");
     }
-    reward = usdToCoins(TASK_USD, (await fetchPrices()).coin);
-    if (!reward) throw new Error("Live prices are unavailable. Try again.");
+    reward = TASK_REWARD_FLNT;
   }
   const prices = data.action === "convert" ? await fetchPrices() : null;
   for (let attempt = 0; attempt < 4; attempt++) {

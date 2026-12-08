@@ -19,7 +19,11 @@ export const FREE_GIFT_FLNT = 100;
 export const MIN_WELCOME_USD = 20;
 export const DEFAULT_ACCOUNT_YEARS = 4;
 export const WELCOME_USD = 44; // Default 4-year account reward; actual reward scales by Telegram account age (> $20).
-export const TASK_USD = 5;
+/** Flat FLNT paid per completed mission. The old $5-per-mission price
+ * (TASK_USD) converted at the live coin price into ~1265 FLNT — over 500
+ * days of mining (0.5 FLNT per 2h session, 2.5/day cap) for one tap. All
+ * six missions together pay 18 FLNT, about a week of mining. */
+export const TASK_REWARD_FLNT = 3;
 export const REFERRAL_USD = 7;
 
 export const MIN_WITHDRAWAL = 150; // FLNT only; GRAM needs just a positive balance.
