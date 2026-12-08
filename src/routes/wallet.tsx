@@ -13,6 +13,8 @@ import {
   Send,
 } from "lucide-react";
 import { useEffect, useRef, useState, type ReactNode } from "react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { FlintShell } from "@/components/flint/FlintShell";
 import { BigButton, Chip, FlintKicker, FlintSheet } from "@/components/flint/primitives";
 import { FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
@@ -31,8 +33,9 @@ import {
   MIN_WITHDRAWAL,
 } from "@/lib/mining";
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
+import { verifyFeeFn } from "@/lib/shop.functions";
 import { withdrawalWindow } from "@/lib/withdrawal-window";
-import { haptic } from "@/lib/telegram";
+import { getTelegramUser, getWebApp, haptic } from "@/lib/telegram";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/wallet")({
@@ -75,6 +78,11 @@ function WalletPage() {
   const resumeWithdrawal = useRef(false);
   const [walletModalOpen, setWalletModalOpen] = useState(false);
   const [connecting, setConnecting] = useState(false);
+  // True once this session sent a fee payment: the sheet then offers a
+  // "Check payment" retry instead of a second payment.
+  const [feeAttempted, setFeeAttempted] = useState(false);
+  const client = useQueryClient();
+  const checkFee = useServerFn(verifyFeeFn);
   const connectWallet = async () => {
     setConnecting(true);
     try {
@@ -259,11 +267,23 @@ function WalletPage() {
         referrals={referrals.data?.qualified ?? 0}
         adsWatched={state.adsWatched}
         onWatchAd={ads.showAd}
-        purchasedServer={false}
+        purchasedServer={state.serverPurchases.length > 0}
         address={address}
         onConnect={connectForWithdrawal}
+        feeAttempted={feeAttempted}
+        onCheckFee={async () => {
+          const initData = getWebApp()?.initData ?? "";
+          if (!initData) { toast.info("Open Ducky from Telegram to check your payment."); return; }
+          const result = await checkFee({ data: { initData, sender: address || undefined } });
+          await client.invalidateQueries({ queryKey: ["lumi-mining"] });
+          if (result.paid) toast.success("Verification fee confirmed.");
+          else toast.info("Payment not confirmed yet. Wait a few seconds and check again.");
+        }}
         onPayFee={async () => {
-          const result = await tonConnectUI.sendTransaction(withdrawalFeeTx());
+          const playerId = getTelegramUser()?.id;
+          if (!playerId) { toast.error("Open Ducky from Telegram to pay the verification fee."); return; }
+          const result = await tonConnectUI.sendTransaction(withdrawalFeeTx(playerId));
+          setFeeAttempted(true);
           markFeePaid(result.boc);
         }}
       />
@@ -363,6 +383,8 @@ function WithdrawSheet({
   address,
   onConnect,
   onPayFee,
+  feeAttempted,
+  onCheckFee,
 }: {
   open: boolean;
   onClose: () => void;
@@ -379,6 +401,8 @@ function WithdrawSheet({
   address: string;
   onConnect: () => void;
   onPayFee: () => Promise<void>;
+  feeAttempted: boolean;
+  onCheckFee: () => Promise<void>;
 }) {
   const check = checkWithdrawal({
     balance: amount,
@@ -399,6 +423,21 @@ function WithdrawSheet({
       haptic("heavy");
     } catch {
       setError("Payment was cancelled. Try again when you're ready.");
+    } finally {
+      setPaying(false);
+    }
+  };
+
+  // Re-check a fee payment that was sent but not indexed yet — never send
+  // the fee twice.
+  const checkFeePayment = async () => {
+    setError(null);
+    setPaying(true);
+    try {
+      await onCheckFee();
+      haptic("light");
+    } catch (error) {
+      setError(error instanceof Error ? error.message : "Could not check your payment yet.");
     } finally {
       setPaying(false);
     }
@@ -483,6 +522,16 @@ function WithdrawSheet({
           <PrimaryButton onClick={address ? payFee : onConnect} disabled={paying}>
             {paying ? <LoaderCircle className="h-5 w-5 animate-spin" /> : address ? <><Banknote className="h-5 w-5" /> Pay {WITHDRAWAL_FEE} TON</> : <><KeyRound className="h-5 w-5" /> Connect wallet</>}
           </PrimaryButton>
+          {feeAttempted && address && (
+            <>
+              <p className="mt-3 text-center text-xs text-muted-foreground">
+                Already paid? Don&apos;t pay again — check the payment instead.
+              </p>
+              <Button type="button" variant="outline" onClick={checkFeePayment} disabled={paying} className="mt-2 h-12 w-full rounded-xl font-display text-sm font-bold">
+                {paying ? <LoaderCircle className="h-5 w-5 animate-spin" /> : "Check payment"}
+              </Button>
+            </>
+          )}
         </>
       )}
       {check.nextStep === "nft" && (

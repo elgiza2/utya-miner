@@ -141,7 +141,23 @@ function GamesPage() {
       const order = await createOrder({ data: { initData, product } });
       await tonConnectUI.sendTransaction(order.transaction);
       toast.info('Transfer submitted. Confirming on-chain…');
-      const result = await verifyLuck({ data: { initData, orderId: order.id } });
+      // Indexing lags a few seconds: retry the check instead of failing on
+      // the first not-yet-indexed attempt.
+      let result: Awaited<ReturnType<typeof verifyLuck>> | null = null;
+      let lastError: unknown = null;
+      for (let attempt = 0; attempt < 3; attempt++) {
+        try {
+          result = await verifyLuck({ data: { initData, orderId: order.id } });
+          lastError = null;
+          if (result.paid) break;
+        } catch (e) {
+          lastError = e;
+          result = null;
+        }
+        if (attempt < 2) await new Promise((resolve) => setTimeout(resolve, 4000));
+      }
+      if (lastError) throw lastError;
+      if (!result) throw new Error('Purchase not completed.');
       if (!result.paid) { toast.info('Waiting for blockchain confirmation. Check again shortly.'); return false; }
       await refreshMining();
       return true;

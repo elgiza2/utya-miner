@@ -57,7 +57,7 @@ function ShopPage() {
   const boosted = now > 0 && (state.boostUntil ?? 0) > now;
   const boostHours = Math.ceil(Math.max(0, (state.boostUntil ?? 0) - now) / 3600000);
   const orders = useQuery({ queryKey: ['utya-shop-orders'], queryFn: () => read({ data: { initData } }), enabled: !!initData, retry: false });
-  const check = async (id: string) => {
+  const check = async (id: string, attempts = 1) => {
     setBusy(id);
     try {
       const order = orders.data?.find((o) => o.id === id);
@@ -65,11 +65,29 @@ function ShopPage() {
       // starter bundle) each use their own verify path — the frozen shop RPC
       // only understands attempts and a hardcoded 24h boost and must never
       // see them.
-      const result = order && isLuckProduct(order.product)
-        ? await verifyLuck({ data: { initData, orderId: id } })
-        : order && isCustomProduct(order.product)
-          ? await verifyCustom({ data: { initData, orderId: id } })
-          : await verify({ data: { initData, orderId: id } });
+      const runOnce = () =>
+        order && isLuckProduct(order.product)
+          ? verifyLuck({ data: { initData, orderId: id } })
+          : order && isCustomProduct(order.product)
+            ? verifyCustom({ data: { initData, orderId: id } })
+            : verify({ data: { initData, orderId: id } });
+      // The transfer needs a few seconds to be indexed: retry before telling
+      // the player to check again manually.
+      let result: Awaited<ReturnType<typeof runOnce>> | null = null;
+      let lastError: unknown = null;
+      for (let attempt = 0; attempt < attempts; attempt++) {
+        try {
+          result = await runOnce();
+          lastError = null;
+          if (result.paid) break;
+        } catch (e) {
+          lastError = e;
+          result = null;
+        }
+        if (attempt + 1 < attempts) await new Promise((resolve) => setTimeout(resolve, 4000));
+      }
+      if (lastError) throw lastError;
+      if (!result) throw new Error('Purchase not completed');
       if (result.paid) {
         // Ticket orders need one extra step: the on-chain RPC still grants
         // legacy attempts, so convert them into state.tickets server-side.
@@ -97,7 +115,9 @@ function ShopPage() {
       await orders.refetch();
       await ton.sendTransaction(order.transaction);
       toast.info('Transfer submitted. Your upgrade unlocks after blockchain confirmation.');
-      await check(order.id);
+      // Indexing lags a few seconds: retry the check instead of failing on
+      // the first not-yet-indexed attempt.
+      await check(order.id, 3);
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Purchase not completed'); }
     finally { setBusy(null); }
   };

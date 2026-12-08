@@ -49,6 +49,32 @@ export const grantShopTicketsFn = createServerFn({ method: 'POST' })
     const { grantShopTickets } = await import('./shop.server');
     return grantShopTickets(user.id, data.orderId);
   });
+/**
+ * Re-check a wallet verification fee payment without sending another
+ * transaction: matches the `utya-fee:<playerId>` transfer (or, for a legacy
+ * comment-less payment, a 0.5 TON transfer from the caller's own wallet) and
+ * sets feePaid. The fee button uses this after a payment that was not
+ * indexed yet, so the player never pays the fee twice.
+ */
+export const verifyFeeFn = createServerFn({ method: 'POST' })
+  .inputValidator(identity.extend({ sender: z.string().max(64).optional() }))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { telegramIdentity } = await import('./lumi-identity.server');
+    const user = await telegramIdentity(data.initData);
+    const { confirmFeePayment } = await import('./shop.server');
+    return confirmFeePayment(user.id, data.sender);
+  });
+/** Re-check an NFT (server) purchase the same way, without a new transaction. */
+export const verifyNftFn = createServerFn({ method: 'POST' })
+  .inputValidator(identity.extend({ serverId: z.string().min(1).max(40), sender: z.string().max(64).optional() }))
+  .handler(async ({ data }) => {
+    setResponseHeader('Cache-Control', 'no-store');
+    const { telegramIdentity } = await import('./lumi-identity.server');
+    const user = await telegramIdentity(data.initData);
+    const { confirmNftPayment } = await import('./shop.server');
+    return confirmNftPayment(user.id, data.serverId, data.sender);
+  });
 export const readShopOrders = createServerFn({ method: 'POST' })
   .inputValidator(identity)
   .handler(async ({ data }) => {
