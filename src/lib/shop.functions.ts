@@ -12,33 +12,33 @@ export const createShopOrder = createServerFn({ method: 'POST' })
     return createOrder(user.id, data.product);
   });
 export const verifyShopOrder = createServerFn({ method: 'POST' })
-  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .inputValidator(identity.extend({ orderId: z.string().uuid(), sender: z.string().max(68).optional() }))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
     const { telegramIdentity } = await import('./lumi-identity.server');
     const user = await telegramIdentity(data.initData);
     const { verifyOrder } = await import('./shop.server');
-    return verifyOrder(user.id, data.orderId);
+    return verifyOrder(user.id, data.orderId, data.sender);
   });
 /** Verify a luck-product order (TON box / spin) — never routes through the frozen shop RPC. */
 export const verifyLuckOrderFn = createServerFn({ method: 'POST' })
-  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .inputValidator(identity.extend({ orderId: z.string().uuid(), sender: z.string().max(68).optional() }))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
     const { telegramIdentity } = await import('./lumi-identity.server');
     const user = await telegramIdentity(data.initData);
     const { verifyLuckOrder } = await import('./shop.server');
-    return verifyLuckOrder(user.id, data.orderId);
+    return verifyLuckOrder(user.id, data.orderId, data.sender);
   });
 /** Verify a custom-product order (12h/48h boost, starter bundle) — also never routes through the frozen shop RPC. */
 export const verifyCustomOrderFn = createServerFn({ method: 'POST' })
-  .inputValidator(identity.extend({ orderId: z.string().uuid() }))
+  .inputValidator(identity.extend({ orderId: z.string().uuid(), sender: z.string().max(68).optional() }))
   .handler(async ({ data }) => {
     setResponseHeader('Cache-Control', 'no-store');
     const { telegramIdentity } = await import('./lumi-identity.server');
     const user = await telegramIdentity(data.initData);
     const { verifyCustomOrder } = await import('./shop.server');
-    return verifyCustomOrder(user.id, data.orderId);
+    return verifyCustomOrder(user.id, data.orderId, data.sender);
   });
 export const grantShopTicketsFn = createServerFn({ method: 'POST' })
   .inputValidator(identity.extend({ orderId: z.string().uuid() }))
