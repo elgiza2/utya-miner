@@ -8,45 +8,24 @@ export interface GramTask {
 
 export const TASKS: GramTask[] = [
   {
-    id: "join-community",
-    title: "Join UTYA community",
-    handle: "@lumaeio",
-    url: "https://t.me/lumaeio",
+    id: "join-ceyo-community",
+    title: "Join Ceyo Community",
+    handle: "@ceyomini",
+    url: "https://t.me/ceyomini",
     kind: "channel",
   },
   {
-    id: "mikasa-community",
-    title: "Join Mikasa community",
+    id: "join-ceyo-app",
+    title: "Join Ceyo App",
+    handle: "@Ceyominibot",
+    url: "https://t.me/Ceyominibot?startapp",
+    kind: "app",
+  },
+  {
+    id: "join-oraien-community",
+    title: "Join Oraien community",
     handle: "@oraien",
     url: "https://t.me/oraien",
-    kind: "channel",
-  },
-  {
-    id: "mikasa-app",
-    title: "Open Mikasa app",
-    handle: "@micaxabot",
-    url: "https://t.me/micaxabot?startapp",
-    kind: "app",
-  },
-  {
-    id: "mikasa-group",
-    title: "Join Mikasa group",
-    handle: "Telegram Group",
-    url: "https://t.me/+k5_D5woQkGdkYzI0",
-    kind: "group",
-  },
-  {
-    id: "nors-app",
-    title: "Open Nors app",
-    handle: "@sramaibot",
-    url: "https://t.me/sramaibot?startapp",
-    kind: "app",
-  },
-  {
-    id: "nors-community",
-    title: "Join Nors community",
-    handle: "@norsiio",
-    url: "https://t.me/norsiio",
     kind: "channel",
   },
 ];
