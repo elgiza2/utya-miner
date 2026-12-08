@@ -50,6 +50,25 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
+  // A new production deploy ships new hashed JS chunks; a Telegram WebView
+  // holding cached pre-deploy HTML can then fail to load a route chunk and
+  // land on this page ("This page didn't load"). That failure is transient
+  // — a single hard reload fetches the new chunks — so reload once instead
+  // of stranding the player here. The session flag prevents reload loops
+  // if the chunk keeps failing for another reason.
+  useEffect(() => {
+    const message = error instanceof Error ? error.message : String(error);
+    if (/loading chunk|failed to fetch dynamically imported module|importing a module script failed/i.test(message)) {
+      try {
+        if (!sessionStorage.getItem("ducky-chunk-reload")) {
+          sessionStorage.setItem("ducky-chunk-reload", "1");
+          window.location.reload();
+        }
+      } catch {
+        /* storage unavailable — fall through to the manual buttons below */
+      }
+    }
+  }, [error]);
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
