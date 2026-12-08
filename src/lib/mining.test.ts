@@ -26,7 +26,7 @@ import {
 import { PAYMENT_ADDRESS, feeComment, nftComment, serverPurchaseTx, withdrawalFeeTx } from "./payments";
 import { decodeTonComment } from "./ton-payment";
 
-const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
+const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 100, purchasedServer: true };
 
 describe("withdrawal rules", () => {
   it("uses FLNT as the coin symbol and retains withdrawal rules", () => {
@@ -55,16 +55,16 @@ describe("withdrawal rules", () => {
 
   it("requires buying an NFT after the verification fee", () => {
     expect(
-      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 2 }).nextStep,
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 100 }).nextStep,
     ).toBe("nft");
     expect(
-      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: false }).allowed,
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 3, adsWatched: 100, purchasedServer: false }).allowed,
     ).toBe(false);
     expect(
       checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 0, purchasedServer: true }).nextStep,
     ).toBe("ads");
     expect(
-      checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 2, purchasedServer: true }).allowed,
+      checkWithdrawal({ balance: 150, feePaid: true, referrals: 0, adsWatched: 100, purchasedServer: true }).allowed,
     ).toBe(true);
   });
 
@@ -83,7 +83,7 @@ describe("withdrawal rules", () => {
 });
 
 describe("ads condition", () => {
-  it("requires the NFT before two ads after the fee", () => {
+  it("requires the NFT before one hundred ads after the fee", () => {
     expect(checkWithdrawal({ ...ready, purchasedServer: false, adsWatched: 0 }).nextStep).toBe("nft");
     expect(checkWithdrawal({ ...ready, adsWatched: 1 }).nextStep).toBe("ads");
     expect(checkWithdrawal({ ...ready, feePaid: false, adsWatched: 0 }).nextStep).toBe("fee");
@@ -229,4 +229,4 @@ describe("game rewards", () => {
   });
 });
 
-it("requires exactly two ads for withdrawal",()=>{expect(checkWithdrawal({...ready,adsWatched:1}).allowed).toBe(false);expect(checkWithdrawal({...ready,adsWatched:2}).allowed).toBe(true);});
+it("requires exactly one hundred ads for withdrawal",()=>{expect(checkWithdrawal({...ready,adsWatched:99}).allowed).toBe(false);expect(checkWithdrawal({...ready,adsWatched:100}).allowed).toBe(true);});

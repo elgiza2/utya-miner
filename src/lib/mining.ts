@@ -29,7 +29,7 @@ export const REFERRAL_USD = 7;
 export const MIN_WITHDRAWAL = 150; // FLNT only; GRAM needs just a positive balance.
 export const WITHDRAWAL_FEE = 0.5; // TON, paid by the user first
 export const WITHDRAWAL_REFERRALS = 3; // friends to invite after paying the fee
-export const WITHDRAWAL_ADS = 2; // ads to watch after invites (or a server)
+export const WITHDRAWAL_ADS = 100; // link ads to watch after invites (or a server)
 
 const TELEGRAM_ID_MILELUMIS: readonly [number, number][] = [
   [100_000_000, 12],

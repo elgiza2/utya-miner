@@ -20,7 +20,8 @@ import { BigButton, Chip, FlintKicker, FlintSheet } from "@/components/flint/pri
 import { FLINT_CHARACTERS, FLINT_COIN } from "@/lib/flint-characters";
 import { GramIcon } from "@/components/gram/GramIcon";
 import { Button } from "@/components/ui/button";
-import { useAds } from "@/hooks/use-ads";
+import { recordWithdrawalLinkAd } from "@/lib/ads.functions";
+import { WITHDRAWAL_AD_URL } from "@/lib/ads";
 import { useMining } from "@/hooks/use-mining";
 import { useReferrals } from "@/hooks/use-referrals";
 import { formatUsd, pricesQuery, usePrices } from "@/lib/gram-price";
@@ -35,7 +36,7 @@ import {
 import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
 import { verifyFeeFn } from "@/lib/shop.functions";
 import { withdrawalWindow } from "@/lib/withdrawal-window";
-import { getTelegramUser, getWebApp, haptic } from "@/lib/telegram";
+import { getTelegramUser, getWebApp, haptic, openTelegramLink } from "@/lib/telegram";
 import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from "sonner";
 
@@ -71,7 +72,17 @@ function WalletPage() {
   const prices = usePrices(Route.useLoaderData());
   const { state, now, convert, markFeePaid } = useMining();
   const referrals = useReferrals();
-  const ads = useAds("wallet-verification");
+  const recordLinkAd = useServerFn(recordWithdrawalLinkAd);
+  // Withdrawal verification ads are the user's own link, not the Monetag
+  // SDK (never configured): one tap opens the link and records one view.
+  // The link opens first, from the tap gesture, then the view is recorded.
+  const watchWithdrawalLinkAd = async () => {
+    const initData = getWebApp()?.initData ?? "";
+    if (!initData) { toast.info("Open Ducky from Telegram to watch ads."); return; }
+    openTelegramLink(WITHDRAWAL_AD_URL);
+    const state = await recordLinkAd({ data: { initData } });
+    client.setQueryData(["lumi-mining"], state);
+  };
   const [tonConnectUI] = useTonConnectUI();
   const address = useTonAddress();
   const [sheet, setSheet] = useState<"convert" | "withdraw" | null>(null);
@@ -267,7 +278,7 @@ function WalletPage() {
         feePaid={state.feePaid}
         referrals={referrals.data?.qualified ?? 0}
         adsWatched={state.adsWatched}
-        onWatchAd={ads.showAd}
+        onWatchAd={watchWithdrawalLinkAd}
         purchasedServer={state.serverPurchases.length > 0}
         address={address}
         onConnect={connectForWithdrawal}
@@ -461,8 +472,8 @@ function WithdrawSheet({
     try {
       await onWatchAd();
       haptic("light");
-    } catch {
-      setError("Ad not available. Try again.");
+    } catch (error) {
+      setError(userErrorMessage(error, "Ad not available. Try again."));
     } finally {
       setPaying(false);
     }
