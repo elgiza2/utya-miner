@@ -62,7 +62,7 @@ export async function createOrder(playerId: number, product: ProductId | LuckPro
   // while a boost is active — buying another would waste the boost hours.
   if(isBoostProduct(product) && (state.boostUntil ?? 0)>Date.now()) throw new Error('Your boost is already active. Wait until it expires before buying another.');
   const {data:pending,error:pendingError}=await supabaseAdmin.from('lumi_shop_orders').select('id,ton_nano').eq('player_id',playerId).eq('product',product).eq('status','pending').order('created_at',{ascending:false}).limit(1).maybeSingle();
-  if(pendingError) throw new Error('Could not check pending purchases');
+  if(pendingError) { console.error('createOrder: pending lookup failed', { playerId, product, code: pendingError.code, message: pendingError.message }); throw new Error('Could not check pending purchases'); }
   if(pending) return orderTransaction(pending);
   const random = (crypto.getRandomValues(new Uint32Array(1))[0] ?? 0) / 4294967296;
   // Reward JSON shape is frozen: lumi_deliver_ton_shop grants extraAttempts from
@@ -86,7 +86,11 @@ export async function createOrder(playerId: number, product: ProductId | LuckPro
           : { attempts: 10, hours: 12, box: 'silver', count: 1 }
       : product === 'boost' ? { hours:24 } : { attempts:product === 'box' ? boxAttempts(random) : productTicketCount(product) };
   const { data: order, error } = await supabaseAdmin.from('lumi_shop_orders').insert({player_id:playerId,product,ton_nano:Math.round(item.ton * 1e9),reward}).select('id,ton_nano').single();
-  if (error || !order) throw new Error('Could not create purchase');
+  // Log the underlying DB error: the user-facing toast stays generic, but a
+  // failed insert is otherwise invisible — server functions log nothing and
+  // Vercel shows no error group. A CHECK violation here (e.g. a product the
+  // table's allowlist does not know) is exactly what this log is for.
+  if (error || !order) { console.error('createOrder: insert failed', { playerId, product, ton_nano: Math.round(item.ton * 1e9), code: error?.code, message: error?.message, details: error?.details }); throw new Error('Could not create purchase'); }
   return orderTransaction(order);
 }
 export async function verifyOrder(playerId:number, orderId:string, sender?: string) {
