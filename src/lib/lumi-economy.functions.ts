@@ -42,11 +42,9 @@ export const readMining = createServerFn({ method: "POST" })
 export const miningAction = createServerFn({ method: "POST" })
   .inputValidator(
     identity.extend({
-      action: z.enum(["start", "claim", "task", "convert", "ad", "fee", "purchase", "game", "withdraw"]),
+      action: z.enum(["start", "claim", "task", "convert", "ad", "fee", "purchase", "game"]),
       taskId: z.string().max(80).optional(),
       amount: z.number().finite().positive().max(1e12).optional(),
-      asset: z.enum(["FLNT", "GRAM"]).optional(),
-      address: z.string().min(1).max(128).optional(),
       game: z.enum(["flight", "g2048", "drop", "memory"]).optional(),
       score: z.number().int().min(0).max(100000).optional(),
       reference: z.string().min(1).max(16384).optional(),

@@ -6,13 +6,9 @@ import {
   completeTask,
   convertCoins,
   creditGameScore,
-  checkWithdrawal,
-  isPayoutAddress,
-  requestWithdrawal,
   TASK_REWARD_FLNT,
   type GameId,
 } from "./mining";
-import { WITHDRAWAL_OPEN_LABEL, withdrawalWindow } from "./withdrawal-window";
 import { replayDrop, replayMemory } from "./arcade";
 import { fetchPrices } from "./gram-price";
 import { telegramCall } from "./lumi-bot.server";
@@ -22,8 +18,6 @@ export async function performMiningAction(data: {
   action: string;
   taskId?: string | undefined;
   amount?: number | undefined;
-  asset?: "FLNT" | "GRAM" | undefined;
-  address?: string | undefined;
   game?: GameId | undefined;
   score?: number | undefined;
   reference?: string | undefined;
@@ -81,32 +75,6 @@ export async function performMiningAction(data: {
     return (await readPlayer(user.id)).state;
   }
   if (data.action === "ad") throw new Error("Ad verification is not available yet.");
-  // Withdrawal requests are recorded, not paid out: the balance is deducted
-  // here and the Ducky team pays manually after review. Check every gate
-  // with a specific error before the save loop, so a rejected request never
-  // looks like a silent success.
-  if (data.action === "withdraw") {
-    if (!data.asset || !data.address || !(data.amount != null && data.amount > 0))
-      throw new Error("Choose an amount and connect your wallet first.");
-    const { state } = await readPlayer(user.id);
-    const available = data.asset === "GRAM" ? state.gram : state.coins;
-    const check = checkWithdrawal({
-      balance: data.amount,
-      asset: data.asset,
-      feePaid: state.feePaid,
-      referrals: state.referrals,
-      purchasedServer: state.serverPurchases.length > 0,
-      adsWatched: state.adsWatched,
-    });
-    if (!withdrawalWindow(now).open)
-      throw new Error(`Withdrawals open ${WITHDRAWAL_OPEN_LABEL}.`);
-    if (!check.allowed) throw new Error("Complete all withdrawal steps first.");
-    if (data.amount > available) throw new Error("Amount is more than your balance.");
-    if (!isPayoutAddress(data.address))
-      throw new Error("That wallet address doesn't look right. Reconnect your wallet and try again.");
-    if ((state.withdrawals ?? []).some((w) => w.asset === data.asset && w.status === "pending"))
-      throw new Error(`You already have a pending ${data.asset} withdrawal.`);
-  }
   let reward = 0;
   if (data.action === "task") {
     const { data: task } = await supabaseAdmin
@@ -143,22 +111,10 @@ export async function performMiningAction(data: {
             ? completeTask(state, data.taskId ?? "", reward)
             : data.action === "convert"
               ? convertCoins(state, data.amount ?? 0, prices?.coin ?? null, prices?.gram ?? null)
-              : data.action === "withdraw"
-                ? requestWithdrawal(state, {
-                    asset: data.asset ?? "GRAM",
-                    amount: data.amount ?? 0,
-                    address: data.address ?? "",
-                    now,
-                  })
               : data.action === "game" && data.game
                 ? creditGameScore(state, data.game, verifiedScore, now)
                 : state;
-    if (next === state && data.action !== "game") {
-      // A withdrawal that no longer applies (balance moved between the
-      // pre-check and the save) must fail loudly, never silently succeed.
-      if (data.action === "withdraw") throw new Error("Balance changed. Please try again.");
-      return state;
-    }
+    if (next === state && data.action !== "game") return state;
     const { data: saved, error } =
       data.action === "game" && data.proof
         ? await supabaseAdmin.rpc("lumi_finish_game", {
