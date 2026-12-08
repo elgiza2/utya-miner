@@ -1,3 +1,9 @@
+// MUST stay first, and MUST be a call, not a bare side-effect import:
+// the repo sets "sideEffects": false, which tree-shakes a bare import out
+// of the bundle. This defines the browser `Buffer` global (see
+// ./buffer-polyfill) before any lazy route chunk can evaluate `@ton/core`.
+import { ensureBuffer } from "../lib/buffer-polyfill";
+ensureBuffer();
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import {
   Outlet,
