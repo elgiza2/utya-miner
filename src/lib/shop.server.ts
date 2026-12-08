@@ -2,26 +2,41 @@ import { Address, beginCell } from '@ton/core';
 import { supabaseAdmin } from '@/integrations/supabase/client.server';
 import { PAYMENT_ADDRESS } from './payments';
 import { LUCK_PRODUCTS, SHOP_PRODUCTS, boxAttempts, isBoostProduct, isCustomProduct, isLuckProduct, luckProductBox, luckProductBoxCount, productTicketCount, type LuckProductId, type ProductId } from './shop';
-import { matchTonPayment } from './ton-payment';
+import { matchChargeOnChain } from './ton-payment';
+import { WITHDRAWAL_FEE, SERVERS, recordServerPurchase } from './mining';
 import { readPlayer } from './lumi-identity.server';
 function orderTransaction(order: {id:string;ton_nano:number}) {
   const comment = `utya-shop:${order.id}`;
   return { id:order.id, transaction:{validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:PAYMENT_ADDRESS,amount:String(order.ton_nano),payload:beginCell().storeUint(0,32).storeStringTail(comment).endCell().toBoc().toString('base64')}]}};
 }
-/** Find the matching TON payment for an order on TonAPI (null = not paid yet). */
+/** Find the matching TON payment for an order: TonCenter first, TonAPI fallback. Null = not paid yet. */
 async function matchCharge(order: {id:string;ton_nano:number;created_at:string}) {
   const destination=Address.parse(PAYMENT_ADDRESS).toRawString();
-  let charge:string|null=null, before:string|null=null;
   const after=Math.floor(new Date(order.created_at).getTime()/1000)-30;
-  for(let page=0;page<20;page++) {
-    const response=await fetch(`https://tonapi.io/v2/accounts/${encodeURIComponent(destination)}/events?limit=100&start_date=${after}${before ? `&before_lt=${before}` : ''}`);
-    if(!response.ok) throw new Error(`TON confirmation unavailable (${response.status}). Your purchase remains pending.`);
-    const body=await response.json() as {events?:unknown[];next_from?:number};
-    charge=matchTonPayment(body,destination,order.ton_nano,`utya-shop:${order.id}`,after);
-    if(charge || !body.next_from || (body.events?.length ?? 0)<100) break;
-    before=String(body.next_from);
-  }
-  return charge;
+  return matchChargeOnChain({destination, nano: order.ton_nano, comment: `utya-shop:${order.id}`, after});
+}
+
+/**
+ * Verify a direct (non-order) payment: the wallet fee and NFT purchases.
+ * Matches by exact comment first; when `sender` is given, a comment-less
+ * transfer from that wallet also counts (legacy payments sent before the
+ * comment payload existed). Returns the charge id or null. Throws only when
+ * both confirmation providers are unusable.
+ */
+export async function verifyDirectPayment(opts: {
+  nano: number;
+  comment: string;
+  sender?: string | undefined;
+  windowSeconds?: number;
+}): Promise<string | null> {
+  const after = Math.floor(Date.now() / 1000) - (opts.windowSeconds ?? 900);
+  return matchChargeOnChain({
+    destination: Address.parse(PAYMENT_ADDRESS).toRawString(),
+    nano: opts.nano,
+    comment: opts.comment,
+    after,
+    sender: opts.sender,
+  });
 }
 export async function createOrder(playerId: number, product: ProductId | LuckProductId) {
   const item = SHOP_PRODUCTS.find(p => p.id === product) ?? LUCK_PRODUCTS.find(p => p.id === product);
@@ -159,10 +174,62 @@ export async function verifyLuckOrder(playerId:number, orderId:string) {
   return {paid:true,reward:order.reward};
 }
 /**
- * Convert a paid ticket order into state.tickets. Call after verifyOrder
- * reports paid. Idempotent: an order id already in shopTicketsGranted grants
- * nothing a second time. Boost orders grant no tickets.
+ * Confirm the 0.5 TON wallet verification fee for a player: match the
+ * `utya-fee:<playerId>` transfer (or, for a legacy comment-less payment, a
+ * 0.5 TON transfer from the player's own wallet) and set feePaid in state.
+ * Idempotent: an already-paid fee returns paid without touching state.
+ * A provider outage surfaces as an error — the fee stays pending and the
+ * Check button retries it later; the player is never charged twice.
  */
+export async function confirmFeePayment(playerId: number, sender?: string) {
+  const { state } = await readPlayer(playerId);
+  if (state.feePaid) return { paid: true, charge: null as string | null };
+  const charge = await verifyDirectPayment({
+    nano: Math.round(WITHDRAWAL_FEE * 1e9),
+    comment: `utya-fee:${playerId}`,
+    sender,
+  });
+  if (!charge) return { paid: false, charge: null };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { state: current, version } = await readPlayer(playerId);
+    if (current.feePaid) return { paid: true, charge };
+    const next = { ...current, feePaid: true };
+    const { data: saved, error } = await supabaseAdmin.rpc('lumi_save_state', { p_id: playerId, p_version: version, p_state: JSON.parse(JSON.stringify(next)) });
+    if (error) throw new Error('Could not save your payment.');
+    if (saved) return { paid: true, charge };
+  }
+  throw new Error('Balance changed. Please try again.');
+}
+
+/**
+ * Confirm an NFT (server) purchase: match the `utya-nft:<playerId>:<serverId>`
+ * transfer (or a legacy comment-less transfer from the player's wallet) and
+ * record the server in state, which unlocks its mining boost and the owned
+ * badge. This grants the in-app benefit only — on-chain NFT delivery is a
+ * separate feature and is not claimed here.
+ */
+export async function confirmNftPayment(playerId: number, serverId: string, sender?: string) {
+  const server = SERVERS.find((s) => s.id === serverId);
+  if (!server) throw new Error('Unknown server');
+  const { state } = await readPlayer(playerId);
+  if (state.serverPurchases.some((p) => p.serverId === serverId)) return { paid: true, charge: null as string | null };
+  const charge = await verifyDirectPayment({
+    nano: Math.round(server.priceTon * 1e9),
+    comment: `utya-nft:${playerId}:${serverId}`,
+    sender,
+  });
+  if (!charge) return { paid: false, charge: null };
+  for (let attempt = 0; attempt < 4; attempt++) {
+    const { state: current, version } = await readPlayer(playerId);
+    // The charge id doubles as the payment reference stored on the purchase.
+    const next = recordServerPurchase(current, { serverId, boc: charge, submittedAt: Date.now() });
+    if (next === current) return { paid: true, charge };
+    const { data: saved, error } = await supabaseAdmin.rpc('lumi_save_state', { p_id: playerId, p_version: version, p_state: JSON.parse(JSON.stringify(next)) });
+    if (error) throw new Error('Could not save your purchase.');
+    if (saved) return { paid: true, charge };
+  }
+  throw new Error('Balance changed. Please try again.');
+}
 export async function grantShopTickets(playerId:number, orderId:string) {
   const { data:order,error }=await supabaseAdmin.from('lumi_shop_orders').select('*').eq('id',orderId).eq('player_id',playerId).single();
   if(error || !order) throw new Error('Purchase not found');

@@ -23,7 +23,8 @@ import {
   creditGameScore,
   gameRewardFor,
 } from "./mining";
-import { PAYMENT_ADDRESS, serverPurchaseTx, withdrawalFeeTx } from "./payments";
+import { PAYMENT_ADDRESS, feeComment, nftComment, serverPurchaseTx, withdrawalFeeTx } from "./payments";
+import { decodeTonComment } from "./ton-payment";
 
 const ready = { balance: 150, feePaid: true, referrals: 3, adsWatched: 2, purchasedServer: true };
 
@@ -38,11 +39,14 @@ describe("withdrawal rules", () => {
     expect(WITHDRAWAL_REFERRALS).toBe(3);
   });
 
-  it("charges exactly 0.5 TON for verification", () => {
+  it("charges exactly 0.5 TON for verification, with a matchable comment", () => {
     expect(WITHDRAWAL_FEE).toBe(0.5);
-    expect(withdrawalFeeTx().messages).toEqual([
-      { address: PAYMENT_ADDRESS, amount: "500000000" },
-    ]);
+    const tx = withdrawalFeeTx(123);
+    expect(tx.messages).toHaveLength(1);
+    expect(tx.messages[0]?.address).toBe(PAYMENT_ADDRESS);
+    expect(tx.messages[0]?.amount).toBe("500000000");
+    expect(decodeTonComment(tx.messages[0]?.payload ?? "")).toBe(feeComment(123));
+    expect(() => withdrawalFeeTx(0)).toThrow("Open Ducky from Telegram");
   });
 
   it("asks for the fee first", () => {
@@ -108,12 +112,15 @@ describe("purchased servers", () => {
     });
     expect(serverSessionReward(second)).toBe(1.5);
   });
-  it("sends exactly 1 TON to the payment address for the first server", () => {
-    expect(serverPurchaseTx("server-1").messages).toEqual([
-      { address: PAYMENT_ADDRESS, amount: "1000000000" },
-    ]);
-    expect(serverPurchaseTx("server-2").messages[0]?.amount).toBe("3000000000");
-    expect(() => serverPurchaseTx("unknown")).toThrow();
+  it("sends exactly 1 TON to the payment address for the first server, with a matchable comment", () => {
+    const tx = serverPurchaseTx("server-1", 123);
+    expect(tx.messages).toHaveLength(1);
+    expect(tx.messages[0]?.address).toBe(PAYMENT_ADDRESS);
+    expect(tx.messages[0]?.amount).toBe("1000000000");
+    expect(decodeTonComment(tx.messages[0]?.payload ?? "")).toBe(nftComment(123, "server-1"));
+    expect(serverPurchaseTx("server-2", 123).messages[0]?.amount).toBe("3000000000");
+    expect(() => serverPurchaseTx("unknown", 123)).toThrow();
+    expect(() => serverPurchaseTx("server-1", 0)).toThrow("Open Ducky from Telegram");
   });
   it("does not record cancelled or duplicated purchases", () => {
     const state = initialMiningState(0);

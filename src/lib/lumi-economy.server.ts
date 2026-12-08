@@ -60,7 +60,18 @@ export async function performMiningAction(data: {
         reference: data.reference,
       });
     if (error && error.code !== "23505") throw new Error("Could not save payment.");
-    // A wallet submission is pending, never proof of an on-chain payment.
+    // Verify the transfer on-chain (fast provider first) and grant it: the
+    // fee sets feePaid, an NFT purchase records the server in state. A
+    // transfer that is not indexed yet stays pending — the Check button
+    // re-verifies it later without sending another payment. A provider
+    // outage must not fail the recorded submission either.
+    try {
+      const { confirmFeePayment, confirmNftPayment } = await import("./shop.server");
+      if (data.action === "fee") await confirmFeePayment(user.id);
+      else if (data.serverId) await confirmNftPayment(user.id, data.serverId);
+    } catch {
+      // Recorded as pending; confirmation is retried from the Check button.
+    }
     return (await readPlayer(user.id)).state;
   }
   if (data.action === "ad") throw new Error("Ad verification is not available yet.");

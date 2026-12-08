@@ -1,5 +1,7 @@
 import { createFileRoute } from "@tanstack/react-router";
 import { useTonAddress, useTonConnectUI } from "@tonconnect/ui-react";
+import { useQueryClient } from "@tanstack/react-query";
+import { useServerFn } from "@tanstack/react-start";
 import { BadgeCheck, Bolt, KeyRound, LoaderCircle } from "lucide-react";
 import { useEffect, useState } from "react";
 import { FlintShell } from "@/components/flint/FlintShell";
@@ -9,6 +11,8 @@ import { useMining } from "@/hooks/use-mining";
 import { COIN_SYMBOL, SERVERS } from "@/lib/mining";
 import { serverImages } from "@/lib/server-images";
 import { serverPurchaseTx, shortAddress } from "@/lib/payments";
+import { verifyNftFn } from "@/lib/shop.functions";
+import { getTelegramUser, getWebApp } from "@/lib/telegram";
 
 const POSTER_WORDS = ["NOIR", "ORBIT", "SCARLET", "GOLD", "COBALT", "CHROME", "FOLD", "EMBER", "ICON"];
 
@@ -33,6 +37,9 @@ function ServersPage() {
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState<string | null>(null);
   const [submitted, setSubmitted] = useState(false);
+  const [checking, setChecking] = useState(false);
+  const client = useQueryClient();
+  const checkNft = useServerFn(verifyNftFn);
   useEffect(() => tonConnectUI.onModalStateChange((modal) => setModalOpen(modal.status === "opened")), [tonConnectUI]);
   const selected = SERVERS.find((s) => s.id === selectedId);
   const owned = (id: string) => state.serverPurchases.some((p) => p.serverId === id);
@@ -40,6 +47,8 @@ function ServersPage() {
   const buy = async () => {
     if (!selected || busy || owned(selected.id)) return;
     setError(null);
+    const playerId = getTelegramUser()?.id;
+    if (!playerId) { setError("Open Ducky from Telegram to buy an NFT."); return; }
     if (!address) {
       setModalOpen(true);
       try { await tonConnectUI.openModal(); } catch { setModalOpen(false); setError("Could not open your wallet. Please try again."); }
@@ -47,13 +56,31 @@ function ServersPage() {
     }
     setBusy(true);
     try {
-      const result = await tonConnectUI.sendTransaction(serverPurchaseTx(selected.id));
+      const result = await tonConnectUI.sendTransaction(serverPurchaseTx(selected.id, playerId));
       if (!result.boc) throw new Error("Wallet did not return a transaction");
       recordPurchase(selected.id, result.boc);
       setSubmitted(true);
     } catch {
       setError("Purchase not completed. Your wallet may have cancelled the transaction. Try again when ready.");
     } finally { setBusy(false); }
+  };
+
+  // Re-check a purchase that was sent but not indexed yet — never pay twice.
+  const checkPurchase = async () => {
+    if (!selected || checking) return;
+    const initData = getWebApp()?.initData ?? "";
+    if (!initData) { setError("Open Ducky from Telegram to check your purchase."); return; }
+    setError(null);
+    setChecking(true);
+    try {
+      const result = await checkNft({ data: { initData, serverId: selected.id, sender: address || undefined } });
+      await client.invalidateQueries({ queryKey: ["lumi-mining"] });
+      if (!result.paid) setError("Payment not confirmed yet. Wait a few seconds and check again.");
+    } catch (e) {
+      setError(e instanceof Error ? e.message : "Could not check your purchase yet.");
+    } finally {
+      setChecking(false);
+    }
   };
 
   return <FlintShell>
@@ -117,6 +144,14 @@ function ServersPage() {
         {error && <p role="alert" className="mt-3 text-sm text-destructive">{error}</p>}
         <div className="mt-5">
           {submitted ? <BigButton variant="dark" onClick={() => setSelectedId(null)}><BadgeCheck className="mr-2 inline size-5" /> Done</BigButton> : <BigButton variant="red" disabled={busy} onClick={() => void buy()}>{busy ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : <KeyRound className="mr-2 inline size-5" />}{busy ? "Waiting for wallet…" : address ? `Pay ${selected.priceTon} TON` : "Connect wallet"}</BigButton>}
+          {submitted && !owned(selected.id) && (
+            <>
+              <p className="mt-3 text-center text-xs text-muted-foreground">Already paid? Don&apos;t pay again — check the payment instead.</p>
+              <Button type="button" variant="outline" onClick={() => void checkPurchase()} disabled={checking} className="mt-2 h-12 w-full rounded-xl font-display text-sm font-bold">
+                {checking ? <LoaderCircle className="mr-2 inline size-5 animate-spin" /> : null} Check payment
+              </Button>
+            </>
+          )}
         </div>
       </>}
     </FlintSheet>
