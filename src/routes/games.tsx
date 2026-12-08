@@ -147,7 +147,10 @@ function GamesPage() {
       let lastError: unknown = null;
       for (let attempt = 0; attempt < 3; attempt++) {
         try {
-          result = await verifyLuck({ data: { initData, orderId: order.id } });
+          // Pass the connected wallet so the server can also confirm a
+          // transfer whose comment payload never reached the chain (sender
+          // + exact amount + order window).
+          result = await verifyLuck({ data: { initData, orderId: order.id, sender: address || undefined } });
           lastError = null;
           if (result.paid) break;
         } catch (e) {

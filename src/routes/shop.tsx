@@ -57,20 +57,26 @@ function ShopPage() {
   const boosted = now > 0 && (state.boostUntil ?? 0) > now;
   const boostHours = Math.ceil(Math.max(0, (state.boostUntil ?? 0) - now) / 3600000);
   const orders = useQuery({ queryKey: ['utya-shop-orders'], queryFn: () => read({ data: { initData } }), enabled: !!initData, retry: false });
-  const check = async (id: string, attempts = 1) => {
+  const check = async (id: string, attempts = 1, product?: string) => {
     setBusy(id);
     try {
       const order = orders.data?.find((o) => o.id === id);
-      // Luck orders (TON boxes / spins) and custom orders (12h/48h boosts,
-      // starter bundle) each use their own verify path — the frozen shop RPC
-      // only understands attempts and a hardcoded 24h boost and must never
-      // see them.
+      // Route by the product the caller already knows, not only by the
+      // orders query: right after buy() creates the order, this closure
+      // still holds the pre-buy query data (the new order is not in it),
+      // so a lookup-only route sent luck/custom orders to the plain verify
+      // path, which always throws "different confirmation path".
+      const kind = product ?? order?.product;
+      // The buyer's connected wallet: the server can then also confirm a
+      // transfer whose comment payload never reached the chain (sender +
+      // exact amount + order window), which is how real payments arrive.
+      const sender = address || undefined;
       const runOnce = () =>
-        order && isLuckProduct(order.product)
-          ? verifyLuck({ data: { initData, orderId: id } })
-          : order && isCustomProduct(order.product)
-            ? verifyCustom({ data: { initData, orderId: id } })
-            : verify({ data: { initData, orderId: id } });
+        kind && isLuckProduct(kind)
+          ? verifyLuck({ data: { initData, orderId: id, sender } })
+          : kind && isCustomProduct(kind)
+            ? verifyCustom({ data: { initData, orderId: id, sender } })
+            : verify({ data: { initData, orderId: id, sender } });
       // The transfer needs a few seconds to be indexed: retry before telling
       // the player to check again manually.
       let result: Awaited<ReturnType<typeof runOnce>> | null = null;
@@ -92,7 +98,10 @@ function ShopPage() {
         // Ticket orders need one extra step: the on-chain RPC still grants
         // legacy attempts, so convert them into state.tickets server-side.
         // Custom orders (starter bundle) already grant their tickets.
-        if (order && (order.product === 'box' || productTicketCount(order.product) > 0)) {
+        // Use `kind` (the product the caller passed), not the query lookup:
+        // at buy time the fresh order is not in the query data yet, so the
+        // lookup is empty and the ticket grant would silently be skipped.
+        if (kind && (kind === 'box' || productTicketCount(kind) > 0)) {
           try {
             const granted = await grantTickets({ data: { initData, orderId: id } });
             if (granted.granted > 0) toast.success(`+${granted.granted} tickets added to your balance.`);
@@ -117,7 +126,7 @@ function ShopPage() {
       toast.info('Transfer submitted. Your upgrade unlocks after blockchain confirmation.');
       // Indexing lags a few seconds: retry the check instead of failing on
       // the first not-yet-indexed attempt.
-      await check(order.id, 3);
+      await check(order.id, 3, product);
     } catch (e) { toast.error(e instanceof Error ? e.message : 'Purchase not completed'); }
     finally { setBusy(null); }
   };
@@ -258,7 +267,7 @@ function ShopPage() {
         <div className="flint-card flint-receipt">
           {orders.data.map(order => <div key={order.id} className="flint-receipt-row">
             <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{SHOP_PRODUCTS.find(p => p.id === order.product)?.name ?? LUCK_PRODUCTS.find(p => p.id === order.product)?.name ?? 'Purchase'}</p><p className="mt-0.5 text-xs text-muted-foreground">{order.ton_nano / 1e9} TON</p><p className={`mt-1 flex items-center gap-1 text-xs ${order.status === 'paid' ? 'text-success' : 'text-muted-foreground'}`}>{order.status === 'paid' ? <BadgeCheck className="size-3" /> : <Hourglass className="size-3" />}{order.status === 'paid' ? 'Delivered' : order.status === 'pending' ? 'Awaiting payment confirmation' : order.status}</p></div>
-            {order.status === 'pending' && <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => check(order.id)}><RotateCw className={busy === order.id ? 'animate-spin' : ''} />Check</Button>}
+            {order.status === 'pending' && <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => check(order.id, 1, order.product)}><RotateCw className={busy === order.id ? 'animate-spin' : ''} />Check</Button>}
           </div>)}
         </div>
       )}
