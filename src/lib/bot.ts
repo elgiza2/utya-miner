@@ -1,6 +1,5 @@
 export const BOT_USERNAME = "Flntiobot";
 export const BOT_URL = `https://t.me/${BOT_USERNAME}`;
-export const COMMUNITY_URL = "https://t.me/lumaeio";
 /** Telegram chat that receives the daily post. */
 export const COMMUNITY_CHAT = "@lumaeio";
 

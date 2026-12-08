@@ -3,7 +3,7 @@
  * Kept as pure data so the wording can be tested without a Telegram call.
  */
 
-import { APP_LINK, COMMUNITY_URL, MINI_APP_URL, inviteLink } from "./bot";
+import { APP_LINK, MINI_APP_URL, inviteLink } from "./bot";
 import { referralId } from "./referrals";
 import heroArt from "@/assets/flint-characters/hero.webp";
 import { serverImages } from "./server-images";
@@ -108,7 +108,6 @@ export const buildStartMessage = (
   if (referrerId != null) lines.push("", "You joined through a friend's invite.");
   const keyboard: BotKeyboard = [
     [{ text: "Open the app", style: "success", url: APP_LINK }],
-    [{ text: "Join the community", style: "primary", url: COMMUNITY_URL }],
     [
       {
         text: "Invite friends",
