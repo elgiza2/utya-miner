@@ -9,11 +9,27 @@ function orderTransaction(order: {id:string;ton_nano:number}) {
   const comment = `utya-shop:${order.id}`;
   return { id:order.id, transaction:{validUntil:Math.floor(Date.now()/1000)+600,messages:[{address:PAYMENT_ADDRESS,amount:String(order.ton_nano),payload:beginCell().storeUint(0,32).storeStringTail(comment).endCell().toBoc().toString('base64')}]}};
 }
-/** Find the matching TON payment for an order: TonCenter first, TonAPI fallback. Null = not paid yet. */
-async function matchCharge(order: {id:string;ton_nano:number;created_at:string}) {
+/**
+ * Find the matching TON payment for an order: TonCenter first, TonAPI fallback. Null = not paid yet.
+ * The comment (`utya-shop:<orderId>`) is tried first; when the buyer's
+ * wallet is known, a comment-less transfer from that wallet with the exact
+ * amount inside the order window also counts — comment payloads do not
+ * always reach the chain. Charges already spent by another paid order of
+ * this player are excluded, so one transfer can never pay for two orders.
+ */
+async function matchCharge(order: {id:string;ton_nano:number;created_at:string}, playerId: number, sender?: string) {
   const destination=Address.parse(PAYMENT_ADDRESS).toRawString();
   const after=Math.floor(new Date(order.created_at).getTime()/1000)-30;
-  return matchChargeOnChain({destination, nano: order.ton_nano, comment: `utya-shop:${order.id}`, after});
+  const { data: paid, error: paidError } = await supabaseAdmin.from('lumi_shop_orders').select('charge_id').eq('player_id',playerId).eq('status','paid');
+  if (paidError) throw new Error('Could not check previous purchases');
+  const excludeChargeIds = (paid ?? []).map((row) => row.charge_id).filter((c): c is string => typeof c === 'string' && c.length > 0);
+  return matchChargeOnChain({destination, nano: order.ton_nano, comment: `utya-shop:${order.id}`, after, sender, excludeChargeIds});
+}
+/** True when another paid order of this player already spent this charge — guards the concurrent-verify race. */
+async function chargeAlreadySpent(playerId: number, orderId: string, charge: string) {
+  const { data, error } = await supabaseAdmin.from('lumi_shop_orders').select('id').eq('player_id',playerId).eq('status','paid').eq('charge_id',charge).neq('id',orderId).limit(1);
+  if (error) throw new Error('Could not check previous purchases');
+  return (data ?? []).length > 0;
 }
 
 /**
@@ -73,14 +89,15 @@ export async function createOrder(playerId: number, product: ProductId | LuckPro
   if (error || !order) throw new Error('Could not create purchase');
   return orderTransaction(order);
 }
-export async function verifyOrder(playerId:number, orderId:string) {
+export async function verifyOrder(playerId:number, orderId:string, sender?: string) {
   const { data:order,error }=await supabaseAdmin.from('lumi_shop_orders').select('*').eq('id',orderId).eq('player_id',playerId).single();
   if(error || !order) throw new Error('Purchase not found');
   if(isLuckProduct(order.product as string) || isCustomProduct(order.product as string)) throw new Error('This purchase uses a different confirmation path. Please check it from the shop again.');
   if(order.status==='paid') return { paid:true,reward:order.reward };
   if(order.status!=='pending') throw new Error('Purchase is not pending');
-  const charge=await matchCharge(order);
+  const charge=await matchCharge(order, playerId, sender);
   if(!charge) return {paid:false,reward:null};
+  if(await chargeAlreadySpent(playerId, order.id, charge)) return {paid:false,reward:null};
   const {data:saved,error:saveError}=await supabaseAdmin.rpc('lumi_deliver_ton_shop',{p_order:order.id,p_player:playerId,p_nano:order.ton_nano,p_charge:charge});
   if(saveError || !saved) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
   return {paid:true,reward:order.reward};
@@ -92,7 +109,7 @@ export async function verifyOrder(playerId:number, orderId:string) {
  * The order is marked paid directly and the reward is granted into state
  * idempotently (one grant per order id).
  */
-export async function verifyCustomOrder(playerId:number, orderId:string) {
+export async function verifyCustomOrder(playerId:number, orderId:string, sender?: string) {
   const { data:order,error }=await supabaseAdmin.from('lumi_shop_orders').select('*').eq('id',orderId).eq('player_id',playerId).single();
   if(error || !order) throw new Error('Purchase not found');
   if(!isCustomProduct(order.product as string)) throw new Error('Not a custom purchase');
@@ -101,8 +118,9 @@ export async function verifyCustomOrder(playerId:number, orderId:string) {
     return { paid:true,reward:order.reward };
   }
   if(order.status!=='pending') throw new Error('Purchase is not pending');
-  const charge=await matchCharge(order);
+  const charge=await matchCharge(order, playerId, sender);
   if(!charge) return {paid:false,reward:null};
+  if(await chargeAlreadySpent(playerId, order.id, charge)) return {paid:false,reward:null};
   const { error:markError }=await supabaseAdmin.from('lumi_shop_orders').update({status:'paid',charge_id:charge}).eq('id',order.id).eq('status','pending');
   if(markError) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
   await grantCustomReward(playerId, order.id, order.reward as { attempts?: number; hours?: number; box?: string; count?: number });
@@ -155,7 +173,7 @@ export async function grantCustomReward(
  * and would corrupt the reward. The order is marked paid directly and the
  * credit is granted into state idempotently (one grant per order id).
  */
-export async function verifyLuckOrder(playerId:number, orderId:string) {
+export async function verifyLuckOrder(playerId:number, orderId:string, sender?: string) {
   const { data:order,error }=await supabaseAdmin.from('lumi_shop_orders').select('*').eq('id',orderId).eq('player_id',playerId).single();
   if(error || !order) throw new Error('Purchase not found');
   if(!isLuckProduct(order.product as string)) throw new Error('Not a luck purchase');
@@ -165,8 +183,9 @@ export async function verifyLuckOrder(playerId:number, orderId:string) {
     return { paid:true,reward:order.reward };
   }
   if(order.status!=='pending') throw new Error('Purchase is not pending');
-  const charge=await matchCharge(order);
+  const charge=await matchCharge(order, playerId, sender);
   if(!charge) return {paid:false,reward:null};
+  if(await chargeAlreadySpent(playerId, order.id, charge)) return {paid:false,reward:null};
   const { error:markError }=await supabaseAdmin.from('lumi_shop_orders').update({status:'paid',charge_id:charge}).eq('id',order.id).eq('status','pending');
   if(markError) throw new Error('Could not confirm purchase. Try again; you will not be charged again.');
   const { grantLuckCredit } = await import('./luckbox.server');
