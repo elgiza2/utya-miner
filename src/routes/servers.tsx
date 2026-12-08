@@ -13,6 +13,7 @@ import { serverImages } from "@/lib/server-images";
 import { serverPurchaseTx, shortAddress } from "@/lib/payments";
 import { verifyNftFn } from "@/lib/shop.functions";
 import { getTelegramUser, getWebApp } from "@/lib/telegram";
+import { userErrorMessage } from "@/lib/user-errors";
 
 const POSTER_WORDS = ["NOIR", "ORBIT", "SCARLET", "GOLD", "COBALT", "CHROME", "FOLD", "EMBER", "ICON"];
 
@@ -77,7 +78,9 @@ function ServersPage() {
       await client.invalidateQueries({ queryKey: ["lumi-mining"] });
       if (!result.paid) setError("Payment not confirmed yet. Wait a few seconds and check again.");
     } catch (e) {
-      setError(e instanceof Error ? e.message : "Could not check your purchase yet.");
+      setError(
+        userErrorMessage(e, "Could not check your purchase yet. Wait a few seconds and try again."),
+      );
     } finally {
       setChecking(false);
     }

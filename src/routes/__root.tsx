@@ -14,6 +14,8 @@ import { Toaster } from "sonner";
 
 import appCss from "../styles.css?url";
 import { reportLovableError } from "../lib/lovable-error-reporting";
+import { reportClientErrorToServer } from "../lib/client-error-report";
+import { chunkReloadUrl, isChunkLoadError, reloadForChunkError } from "../lib/chunk-recovery";
 import { initTelegramFullscreen } from "../lib/telegram";
 import { tonManifestUrl } from "../lib/tonconnect";
 import { TonConnectUIProvider } from "@tonconnect/ui-react";
@@ -47,28 +49,35 @@ function NotFoundComponent() {
 function ErrorComponent({ error, reset }: ErrorComponentProps) {
   console.error(error);
   const router = useRouter();
+  const chunkError = isChunkLoadError(error);
   useEffect(() => {
     reportLovableError(error, { boundary: "tanstack_root_error_component" });
+    // Production has no Lovable editor hooks, so without this beacon the
+    // real error behind this screen is invisible anywhere. It logs to the
+    // server console (Vercel logs) — never shown to the user.
+    reportClientErrorToServer(error, { boundary: "tanstack_root_error_component" });
   }, [error]);
   // A new production deploy ships new hashed JS chunks; a Telegram WebView
   // holding cached pre-deploy HTML can then fail to load a route chunk and
-  // land on this page ("This page didn't load"). That failure is transient
-  // — a single hard reload fetches the new chunks — so reload once instead
-  // of stranding the player here. The session flag prevents reload loops
-  // if the chunk keeps failing for another reason.
+  // land on this page. That failure is transient — a fresh load fixes it —
+  // so reload to a cache-busted URL instead of stranding the player here.
+  // The budget (a few attempts close together) stops a genuinely broken
+  // deploy from looping forever; the manual button below always reloads.
   useEffect(() => {
-    const message = error instanceof Error ? error.message : String(error);
-    if (/loading chunk|failed to fetch dynamically imported module|importing a module script failed/i.test(message)) {
-      try {
-        if (!sessionStorage.getItem("ducky-chunk-reload")) {
-          sessionStorage.setItem("ducky-chunk-reload", "1");
-          window.location.reload();
-        }
-      } catch {
-        /* storage unavailable — fall through to the manual buttons below */
-      }
+    if (chunkError) reloadForChunkError();
+  }, [error, chunkError]);
+
+  // "Try again" used to retry the same dead import inside the SPA
+  // (router.invalidate), which can never succeed for a 404 chunk. For chunk
+  // errors, go back to the server for fresh files instead.
+  const tryAgain = () => {
+    if (chunkError) {
+      window.location.href = chunkReloadUrl(window.location.href);
+      return;
     }
-  }, [error]);
+    router.invalidate();
+    reset();
+  };
 
   return (
     <div className="flex min-h-screen items-center justify-center bg-background px-4">
@@ -77,14 +86,16 @@ function ErrorComponent({ error, reset }: ErrorComponentProps) {
           This page didn't load
         </h1>
         <p className="mt-2 text-sm text-muted-foreground">
-          Something went wrong on our end. You can try refreshing or head back home.
+          {chunkError
+            ? "The app was just updated, so this page is still using old files. We're loading the new version now."
+            : "Something went wrong while opening this page."}
+        </p>
+        <p className="mt-1 text-sm text-muted-foreground">
+          If it still doesn't open, close the app completely and open it again from Telegram.
         </p>
         <div className="mt-6 flex flex-wrap justify-center gap-2">
           <button
-            onClick={() => {
-              router.invalidate();
-              reset();
-            }}
+            onClick={tryAgain}
             className="inline-flex items-center justify-center rounded-md bg-primary px-4 py-2 text-sm font-medium text-primary-foreground transition-colors hover:bg-primary/90"
           >
             Try again
@@ -156,6 +167,21 @@ function RootComponent() {
   const { queryClient } = Route.useRouteContext();
   useEffect(() => initTelegramFullscreen(), []);
   useEffect(() => persistQueries(queryClient), [queryClient]);
+  // Uncaught client errors (including failed chunk loads that never reach
+  // the router boundary) used to be invisible in production. Forward them
+  // to the server log, throttled inside the reporter.
+  useEffect(() => {
+    const onError = (event: ErrorEvent) =>
+      reportClientErrorToServer(event.error ?? event.message, { boundary: "window.onerror" });
+    const onRejection = (event: PromiseRejectionEvent) =>
+      reportClientErrorToServer(event.reason, { boundary: "window.unhandledrejection" });
+    window.addEventListener("error", onError);
+    window.addEventListener("unhandledrejection", onRejection);
+    return () => {
+      window.removeEventListener("error", onError);
+      window.removeEventListener("unhandledrejection", onRejection);
+    };
+  }, []);
 
   return (
     <QueryClientProvider client={queryClient}>

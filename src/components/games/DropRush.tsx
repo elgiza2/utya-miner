@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { DROP_TICKS, dropTargets, replayDrop } from '@/lib/arcade';
 import type { GameProof, GameSession } from '@/lib/game-replay';
 import { haptic } from '@/lib/telegram';
+import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from 'sonner';
 
 export function DropRush({ onStart, onFinish }: { onStart: () => Promise<GameSession>; onFinish: (score: number, proof: GameProof) => void }) {
@@ -27,7 +28,7 @@ export function DropRush({ onStart, onFinish }: { onStart: () => Promise<GameSes
   const start = async () => {
     setBusy(true);
     try { const run = await onStart(); input.current = []; setHits([]); setTick(0); completed.current = false; began.current = performance.now(); setSession(run); }
-    catch (error) { toast.error(error instanceof Error ? error.message : 'Could not start game'); }
+    catch (error) { toast.error(userErrorMessage(error, 'Could not start the game. Please try again.')); }
     finally { setBusy(false); }
   };
   const hit = (id: number) => {

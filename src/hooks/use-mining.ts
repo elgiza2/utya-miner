@@ -6,6 +6,7 @@ import { initialMiningState, type GameId } from "@/lib/mining";
 import { readMining, miningAction, beginGame } from "@/lib/lumi-economy.functions";
 import type { GameProof } from "@/lib/game-replay";
 import { getWebApp } from "@/lib/telegram";
+import { userErrorMessage } from "@/lib/user-errors";
 export const useMining = () => {
   const [ready, setReady] = useState(false);
   const [now, setNow] = useState(0);
@@ -35,12 +36,13 @@ export const useMining = () => {
     mutationFn: (data: Omit<Parameters<typeof miningAction>[0]["data"], "initData">) =>
       act({ data: { ...data, initData } }),
     onSuccess: (state) => client.setQueryData(["lumi-mining"], state),
-    onError: (error) => toast.error(error.message),
+    onError: (error) =>
+      toast.error(userErrorMessage(error, "Something went wrong. Please try again.")),
   });
   const run = useCallback(
     (data: Omit<Parameters<typeof miningAction>[0]["data"], "initData">) => {
       if (!initData) {
-        toast.error("Open Utya from Telegram to save your rewards.");
+        toast.error("Open Ducky from Telegram to save your rewards.");
         return;
       }
       mutation.mutate(data);
@@ -60,12 +62,14 @@ export const useMining = () => {
       run({ action: "convert", amount }),
     markFeePaid: (reference?: string) => {
       if (reference) run({ action: "fee", reference });
-      else toast.info("Payment is pending on-chain verification.");
+      else toast.info("Payment sent. We're checking it now — this usually takes a few seconds.");
     },
     watchAd: () => run({ action: "ad" }),
     recordPurchase: (serverId: string, reference: string) => {
       run({ action: "purchase", serverId, reference });
-      toast.info("NFT payment submitted for verification.");
+      toast.info(
+        "Payment sent. We're checking it now — your item will unlock once it's confirmed.",
+      );
     },
     startGame: async (game: GameId) => {
       const launch = getWebApp()?.initData ?? "";

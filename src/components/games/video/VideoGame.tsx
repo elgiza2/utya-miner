@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react';
 import { Play, RotateCcw, Loader2, Trophy, Pause, Heart, ArrowLeft } from 'lucide-react';
 import { toast } from 'sonner';
+import { userErrorMessage } from "@/lib/user-errors";
 import { Button } from '@/components/ui/button';
 import { ENGINES, W, H, C, type S } from './engines';
 import { VIDEO_TICKS, advanceVideo, tickInput, type VideoProof } from '@/lib/video-replay';
@@ -100,7 +101,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
       setNewBest(score > 0 && score > (Number.isFinite(savedBest) ? savedBest : 0));
       localStorage.setItem(`utya-video-best-${game}`, String(next)); setBest(next);
       setSaving(true);
-      void onFinish(score, { runId: session.id, inputs: [...input.current], ticks: Math.min(tick, VIDEO_TICKS) }).catch(e => toast.error(e instanceof Error ? e.message : 'Could not save result')).finally(() => setSaving(false));
+      void onFinish(score, { runId: session.id, inputs: [...input.current], ticks: Math.min(tick, VIDEO_TICKS) }).catch(e => toast.error(userErrorMessage(e, 'Could not save your result. Please try again.'))).finally(() => setSaving(false));
     };
     frame = requestAnimationFrame(loop); return () => cancelAnimationFrame(frame);
     // Deliberately [session, game] only: re-running on onFinish (an inline
@@ -110,7 +111,7 @@ export function VideoGame({ game, onStart, onFinish, rewardAvailable, onExit }: 
   const start = async () => {
     setBusy(true);
     try { const run = await onStart(); input.current = []; pending.current = { px: null, tap: null }; setPoints(0); setOver(false); setLevel(1); setLives(3); setNewBest(false); setPaused(false); pausedRef.current = false; prevLevelRef.current = 1; prevLivesRef.current = 3; overHapticRef.current = false; setLevelFlash(false); setSession(run); }
-    catch (e) { toast.error(e instanceof Error ? e.message : 'Could not start game'); }
+    catch (e) { toast.error(userErrorMessage(e, 'Could not start the game. Please try again.')); }
     finally { setBusy(false); }
   };
   const pointer = (e: React.PointerEvent<HTMLCanvasElement>, tap: boolean) => {

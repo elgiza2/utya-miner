@@ -10,6 +10,7 @@ import {
   type GameProof,
 } from "@/lib/game-replay";
 import { toast } from "sonner";
+import { userErrorMessage } from "@/lib/user-errors";
 export function LumiFlight({
   onStart,
   onFinish,
@@ -50,7 +51,7 @@ export function LumiFlight({
       setScore(0);
       setStatus("play");
     } catch (error) {
-      toast.error(String(error));
+      toast.error(userErrorMessage(error, "Could not start the game. Please try again."));
       setStatus("idle");
     }
   };

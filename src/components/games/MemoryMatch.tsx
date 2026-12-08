@@ -4,6 +4,7 @@ import { Button } from '@/components/ui/button';
 import { memoryDeck, memoryResult, MEMORY_TICKS } from '@/lib/arcade';
 import type { GameProof, GameSession } from '@/lib/game-replay';
 import { haptic } from '@/lib/telegram';
+import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from 'sonner';
 const symbols = ['◆','★','☾','♟','✿','⚡','♥','✦'];
 export function MemoryMatch({ onStart, onFinish }: { onStart: () => Promise<GameSession>; onFinish: (score: number, proof: GameProof) => void }) {
@@ -13,7 +14,7 @@ export function MemoryMatch({ onStart, onFinish }: { onStart: () => Promise<Game
   useEffect(() => { if (!session || done) return; const id = setInterval(() => setTick(Math.min(MEMORY_TICKS, Math.floor((performance.now() - began.current) * .06))), 100); return () => clearInterval(id); }, [session, done]);
   useEffect(() => { if (done && session && !delivered.current) { delivered.current = true; onFinish(result.score, { runId: session.id, inputs, ticks: tick }); } }, [done, session, inputs, tick, result.score]);
   useEffect(() => () => { if (timer.current) clearTimeout(timer.current); }, []);
-  const start = async () => { setBusy(true); try { const run = await onStart(); if (timer.current) clearTimeout(timer.current); setInputs([]); setVisible([]); setTick(0); delivered.current = false; began.current = performance.now(); setSession(run); } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not start game'); } finally { setBusy(false); } };
+  const start = async () => { setBusy(true); try { const run = await onStart(); if (timer.current) clearTimeout(timer.current); setInputs([]); setVisible([]); setTick(0); delivered.current = false; began.current = performance.now(); setSession(run); } catch (error) { toast.error(userErrorMessage(error, 'Could not start the game. Please try again.')); } finally { setBusy(false); } };
   const flip = (i: number) => {
     if (!session || done || result.matched.has(i) || visible.includes(i) || visible.length === 2) return;
     haptic(); const next = [...visible, i]; setVisible(next); setInputs([...inputs, i]);

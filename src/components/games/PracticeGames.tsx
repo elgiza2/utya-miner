@@ -4,6 +4,7 @@ import { Play, RotateCcw, Target, Trophy, Eraser, Lightbulb } from 'lucide-react
 import { Button } from '@/components/ui/button';
 import { isSudokuComplete, reactionPoints, savePracticeBest } from '@/lib/practice-games';
 import { haptic } from '@/lib/telegram';
+import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from 'sonner';
 
 function useBest(game: string) {
@@ -27,7 +28,7 @@ export function SignalTap({ onStart }: { onStart: () => Promise<void> }) {
     const timer = setTimeout(() => { appeared.current = performance.now(); setTarget(Math.floor(Math.random() * 9)); }, 500 + Math.random() * 600);
     return () => clearTimeout(timer);
   }, [running, target, round]);
-  const start = async () => { setBusy(true); try { await onStart(); setRound(0); setScore(0); setReaction(null); setDone(false); setTarget(null); setRunning(true); } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not start game'); } finally { setBusy(false); } };
+  const start = async () => { setBusy(true); try { await onStart(); setRound(0); setScore(0); setReaction(null); setDone(false); setTarget(null); setRunning(true); } catch (error) { toast.error(userErrorMessage(error, 'Could not start the game. Please try again.')); } finally { setBusy(false); } };
   const hit = (index: number) => {
     if (!running || target !== index) return;
     const elapsed = Math.round(performance.now() - appeared.current);
@@ -53,7 +54,7 @@ export function NumberGrid({ onStart }: { onStart: () => Promise<void> }) {
   const [hints, setHints] = useState(0);
   const best = useBest('sudoku');
   const done = !!puzzle && isSudokuComplete(cells, puzzle.solution);
-  const start = async () => { setBusy(true); try { await onStart(); const next = getSudoku('easy'); setPuzzle(next); setCells(next.puzzle.split('')); setSelected(null); setMistakes(0); setHints(0); } catch (error) { toast.error(error instanceof Error ? error.message : 'Could not start game'); } finally { setBusy(false); } };
+  const start = async () => { setBusy(true); try { await onStart(); const next = getSudoku('easy'); setPuzzle(next); setCells(next.puzzle.split('')); setSelected(null); setMistakes(0); setHints(0); } catch (error) { toast.error(userErrorMessage(error, 'Could not start the game. Please try again.')); } finally { setBusy(false); } };
   const enter = (value: string, hint = false) => {
     if (!puzzle || selected === null || puzzle.puzzle[selected] !== '-' || done) return;
     const expected = puzzle.solution[selected];

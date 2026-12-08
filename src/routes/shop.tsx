@@ -10,6 +10,7 @@ import { Chip, FlintKicker } from '@/components/flint/primitives';
 import { Button } from '@/components/ui/button';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
+import { userErrorMessage } from "@/lib/user-errors";
 import { createShopOrder, verifyShopOrder, verifyLuckOrderFn, verifyCustomOrderFn, readShopOrders, grantShopTicketsFn } from '@/lib/shop.functions';
 import { SHOP_PRODUCTS, LUCK_PRODUCTS, isBoostProduct, isCustomProduct, isLuckProduct, productTicketCount, type LuckProductId, type ProductId } from '@/lib/shop';
 import shopMystery from '@/assets/shop/shop-mystery.webp';
@@ -109,25 +110,38 @@ function ShopPage() {
         }
         toast.success('Purchase confirmed. Your upgrade is ready.');
       } else {
-        toast.info('Waiting for blockchain confirmation. Check again shortly.');
+        toast.info("Payment sent. We're checking it now — this usually takes a few seconds.");
       }
       await Promise.all([orders.refetch(), client.invalidateQueries({ queryKey: ['lumi-mining'] })]);
-    } catch (e) { toast.error(e instanceof Error ? e.message : 'Purchase not completed'); }
+    } catch (e) {
+      toast.error(
+        userErrorMessage(e, "Something went wrong with your purchase. Please try again."),
+      );
+    }
     finally { setBusy(null); }
   };
   const buy = async (product: ProductId | LuckProductId) => {
     setBusy(product);
     try {
       if (!address) { await ton.openModal(); return; }
-      if (!initData) { toast.info('Open UTYA from Telegram to associate your purchase with your account.'); return; }
+      if (!initData) {
+        toast.info("Open Ducky from Telegram so we can link this purchase to your account.");
+        return;
+      }
       const order = await create({ data: { initData, product } });
       await orders.refetch();
       await ton.sendTransaction(order.transaction);
-      toast.info('Transfer submitted. Your upgrade unlocks after blockchain confirmation.');
+      toast.info(
+        "Payment sent. Your upgrade unlocks once we've confirmed it — usually a few seconds.",
+      );
       // Indexing lags a few seconds: retry the check instead of failing on
       // the first not-yet-indexed attempt.
       await check(order.id, 3, product);
-    } catch (e) { toast.error(e instanceof Error ? e.message : 'Purchase not completed'); }
+    } catch (e) {
+      toast.error(
+        userErrorMessage(e, "Something went wrong with your purchase. Please try again."),
+      );
+    }
     finally { setBusy(null); }
   };
 
@@ -256,7 +270,7 @@ function ShopPage() {
     {/* ===== HOW IT WORKS ===== */}
     <section className="shop8-steps" data-flint-enter>
       <div className="shop8-step"><Wallet /><b>1 · Pay with TON</b><span>Send the exact amount to the store wallet.</span></div>
-      <div className="shop8-step"><ShieldCheck /><b>2 · Verified on-chain</b><span>We match your transfer before anything is delivered.</span></div>
+      <div className="shop8-step"><ShieldCheck /><b>2 · Payment checked</b><span>We confirm your payment before anything is delivered.</span></div>
       <div className="shop8-step"><Gift /><b>3 · Delivered</b><span>Tickets, boosts and box opens land in your account.</span></div>
     </section>
     <p className="mb-6 mt-4 text-xs leading-relaxed text-muted-foreground">Digital items · delivered after verified payment. Network fees may apply. Rewards and withdrawals are not guaranteed.</p>
@@ -266,7 +280,7 @@ function ShopPage() {
       {!initData ? <p className="text-sm text-muted-foreground">Telegram account not connected.</p> : orders.isPending ? <p role="status" className="text-sm text-muted-foreground">Loading purchases…</p> : orders.isError ? <p role="alert" className="text-sm text-destructive">Could not load purchases.</p> : !orders.data?.length ? <p className="text-sm text-muted-foreground">No purchases yet.</p> : (
         <div className="flint-card flint-receipt">
           {orders.data.map(order => <div key={order.id} className="flint-receipt-row">
-            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{SHOP_PRODUCTS.find(p => p.id === order.product)?.name ?? LUCK_PRODUCTS.find(p => p.id === order.product)?.name ?? 'Purchase'}</p><p className="mt-0.5 text-xs text-muted-foreground">{order.ton_nano / 1e9} TON</p><p className={`mt-1 flex items-center gap-1 text-xs ${order.status === 'paid' ? 'text-success' : 'text-muted-foreground'}`}>{order.status === 'paid' ? <BadgeCheck className="size-3" /> : <Hourglass className="size-3" />}{order.status === 'paid' ? 'Delivered' : order.status === 'pending' ? 'Awaiting payment confirmation' : order.status}</p></div>
+            <div className="min-w-0 flex-1"><p className="truncate text-sm font-bold">{SHOP_PRODUCTS.find(p => p.id === order.product)?.name ?? LUCK_PRODUCTS.find(p => p.id === order.product)?.name ?? 'Purchase'}</p><p className="mt-0.5 text-xs text-muted-foreground">{order.ton_nano / 1e9} TON</p><p className={`mt-1 flex items-center gap-1 text-xs ${order.status === 'paid' ? 'text-success' : 'text-muted-foreground'}`}>{order.status === 'paid' ? <BadgeCheck className="size-3" /> : <Hourglass className="size-3" />}{order.status === 'paid' ? 'Delivered' : order.status === 'pending' ? 'Waiting for payment check' : order.status}</p></div>
             {order.status === 'pending' && <Button variant="outline" size="sm" disabled={busy !== null} onClick={() => check(order.id, 1, order.product)}><RotateCw className={busy === order.id ? 'animate-spin' : ''} />Check</Button>}
           </div>)}
         </div>

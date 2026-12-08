@@ -10,6 +10,7 @@ import { lovable } from "@/integrations/lovable";
 import { LovableMark } from "@lovable.dev/cloud-auth-js/react";
 import { supabase } from "@/integrations/supabase/client";
 import { getWebApp } from "@/lib/telegram";
+import { userErrorMessage } from "@/lib/user-errors";
 import {
   adminOverview,
   verifyAdminAccount,
@@ -73,7 +74,7 @@ function AdminPage() {
       await refresh();
       toast.success("Task saved for all users.");
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : "Could not save task.");
+      toast.error(userErrorMessage(error, "Could not save task. Please try again."));
     } finally {
       setBusy(false);
     }
@@ -97,7 +98,8 @@ function AdminPage() {
               const result = await lovable.auth.signInWithOAuth("lovable", {
                 redirect_uri: window.location.origin + "/101",
               });
-              if (result.error) toast.error(result.error.message);
+              if (result.error)
+                toast.error(userErrorMessage(result.error, "Could not sign in. Please try again."));
             }}
           >
             <LovableMark /> Continue with Lovable
@@ -109,7 +111,8 @@ function AdminPage() {
               const result = await lovable.auth.signInWithOAuth("google", {
                 redirect_uri: window.location.origin + "/101",
               });
-              if (result.error) toast.error(result.error.message);
+              if (result.error)
+                toast.error(userErrorMessage(result.error, "Could not sign in. Please try again."));
             }}
           >
             <svg aria-hidden="true" viewBox="0 0 24 24">
@@ -137,7 +140,9 @@ function AdminPage() {
       {query.isLoading && <p role="status">Loading admin…</p>}
       {query.error && (
         <div role="alert" className="space-y-3 py-6">
-          <p className="text-destructive">{query.error.message}</p>
+          <p className="text-destructive">
+            Couldn't load the admin page. Check your connection and try again.
+          </p>
           <Button variant="outline" onClick={() => query.refetch()}>
             <RefreshCw /> Retry
           </Button>
@@ -177,7 +182,9 @@ function AdminPage() {
                   toast.success(`${result.sent} sent · ${result.failed} failed`);
                   await refresh();
                 } catch (error) {
-                  toast.error(String(error));
+                  toast.error(
+                    userErrorMessage(error, "Could not publish the post. Please try again."),
+                  );
                 } finally {
                   setBusy(false);
                 }
@@ -188,8 +195,10 @@ function AdminPage() {
           </div>
           <section className="border-y border-border py-5 mb-6">
             <h2 className="text-xl font-bold">Account verification</h2>
-            <ul className="divide-y divide-border">{query.data.pendingAccounts.map(player=><li key={player.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{player.first_name}</p><p className="text-xs text-muted-foreground">{player.id}</p></div><Button variant="outline" disabled={busy} onClick={async()=>{if(!window.confirm(`Confirm account verification for ${player.first_name}?`))return;setBusy(true);try{await verifyAccount({data:{initData,playerId:player.id}});await refresh();toast.success("Account verified.");}catch(error){toast.error(error instanceof Error?error.message:"Could not verify account.");}finally{setBusy(false);}}}><ShieldCheck/>Verify</Button></li>)}</ul>
-            <p className="mt-4 text-sm text-muted-foreground">Ad confirmation · {query.data.adsConfigured?"configured":"Monetag postback setup required"}</p>
+            <ul className="divide-y divide-border">{query.data.pendingAccounts.map(player=><li key={player.id} className="flex items-center justify-between gap-3 py-3"><div className="min-w-0"><p className="truncate text-sm font-semibold">{player.first_name}</p><p className="text-xs text-muted-foreground">{player.id}</p></div><Button variant="outline" disabled={busy} onClick={async()=>{if(!window.confirm(`Confirm account verification for ${player.first_name}?`))return;setBusy(true);try{await verifyAccount({data:{initData,playerId:player.id}});await refresh();toast.success("Account verified.");}catch(error){toast.error(userErrorMessage(error,"Could not verify this account. Please try again."));}finally{setBusy(false);}}}><ShieldCheck/>Verify</Button></li>)}</ul>
+            <p className="mt-4 text-sm text-muted-foreground">
+              Ad confirmation · {query.data.adsConfigured ? "ready" : "ad setup needed"}
+            </p>
           </section>
           <div className="mb-4 flex items-center justify-between">
             <h2 className="text-xl font-bold">Tasks</h2>
@@ -289,7 +298,9 @@ function AdminPage() {
                       await remove({ data: { initData, id: task.id } });
                       await refresh();
                     } catch (error) {
-                      toast.error(String(error));
+                      toast.error(
+                        userErrorMessage(error, "Could not delete the task. Please try again."),
+                      );
                     } finally {
                       setBusy(false);
                     }
