@@ -4,6 +4,7 @@ import { Button } from "@/components/ui/button";
 import { addTile, canMove, move, newBoard, type Board, type Dir } from "@/lib/game2048";
 import { seededRandom, directions, type GameSession, type GameProof } from "@/lib/game-replay";
 import { haptic } from "@/lib/telegram";
+import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from "sonner";
 const tone = (value: number) =>
   !value
@@ -42,7 +43,7 @@ export function Game2048({
       paid.current = false;
       setState({ board: newBoard(random.current), score: 0 });
     } catch (error) {
-      toast.error(String(error));
+      toast.error(userErrorMessage(error, "Could not start the game. Please try again."));
     } finally {
       setBusy(false);
     }

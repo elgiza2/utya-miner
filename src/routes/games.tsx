@@ -14,6 +14,7 @@ import { BOX_ODDS, BOX_TIERS, SPIN_SEGMENTS, SPIN_TICKET_COST, SPIN_TON_COST, bo
 import { type LuckProductId } from '@/lib/shop';
 import { useMining } from '@/hooks/use-mining';
 import { getWebApp } from '@/lib/telegram';
+import { userErrorMessage } from "@/lib/user-errors";
 import { FLINT_CHARACTERS, FLINT_COIN } from '@/lib/flint-characters';
 import { GramIcon } from '@/components/gram/GramIcon';
 
@@ -126,7 +127,7 @@ function GamesPage() {
       client.setQueryData(['lumi-mining'], next);
       toast.success('Daily ticket claimed. Come back tomorrow for another.');
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Could not claim your ticket.');
+      toast.error(userErrorMessage(error, "Could not claim your ticket. Please try again."));
     } finally {
       setClaiming(false);
     }
@@ -140,7 +141,7 @@ function GamesPage() {
     try {
       const order = await createOrder({ data: { initData, product } });
       await tonConnectUI.sendTransaction(order.transaction);
-      toast.info('Transfer submitted. Confirming on-chain…');
+      toast.info("Payment sent. We're checking it now…");
       // Indexing lags a few seconds: retry the check instead of failing on
       // the first not-yet-indexed attempt.
       let result: Awaited<ReturnType<typeof verifyLuck>> | null = null;
@@ -161,11 +162,16 @@ function GamesPage() {
       }
       if (lastError) throw lastError;
       if (!result) throw new Error('Purchase not completed.');
-      if (!result.paid) { toast.info('Waiting for blockchain confirmation. Check again shortly.'); return false; }
+      if (!result.paid) {
+        toast.info("Payment sent. We're checking it now — check again in a few seconds.");
+        return false;
+      }
       await refreshMining();
       return true;
     } catch (error) {
-      toast.error(error instanceof Error ? error.message : 'Purchase not completed.');
+      toast.error(
+        userErrorMessage(error, "Something went wrong with your purchase. Please try again."),
+      );
       return false;
     } finally {
       setBuying(null);
@@ -190,7 +196,7 @@ function GamesPage() {
     } catch (error) {
       setOpening(false);
       setOpeningTier(null);
-      toast.error(error instanceof Error ? error.message : 'Could not open the box.');
+      toast.error(userErrorMessage(error, "Could not open the box. Please try again."));
     }
   };
 
@@ -223,7 +229,7 @@ function GamesPage() {
       }, 3400);
     } catch (error) {
       setSpinning(false);
-      toast.error(error instanceof Error ? error.message : 'Could not spin the wheel.');
+      toast.error(userErrorMessage(error, "Could not spin the wheel. Please try again."));
     }
   };
 

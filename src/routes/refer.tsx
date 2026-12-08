@@ -109,7 +109,7 @@ function ReferPage() {
       </section>
 
       {!referrals.inTelegram && <Button variant="outline" className="mt-4 h-12 w-full rounded-xl" onClick={() => openTelegramLink(BOT_URL)}>Open Telegram bot <Share2 className="h-4 w-4" /></Button>}
-      {referrals.error && <div role="alert" className="mt-4 text-sm text-destructive">{referrals.error.message}<Button variant="ghost" onClick={() => void referrals.refetch()}>Retry</Button></div>}
+      {referrals.error && <div role="alert" className="mt-4 text-sm text-destructive">Couldn't load your invites. Check your connection and try again.<Button variant="ghost" onClick={() => void referrals.refetch()}>Retry</Button></div>}
       {(referrals.data?.awaitingPriceUsd ?? 0) > 0 && <p className="mt-4 text-sm text-muted-foreground">${referrals.data?.awaitingPriceUsd} awaiting {COIN_SYMBOL} market price.</p>}
       {referrals.data && referrals.data.friends.length > 0 && <section className="flint-card mt-4 p-5" data-flint-enter>
         <h2 className="font-display text-xl">RECENT FRIENDS · {referrals.data.total}</h2>

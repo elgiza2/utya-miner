@@ -36,6 +36,7 @@ import { shortAddress, withdrawalFeeTx } from "@/lib/payments";
 import { verifyFeeFn } from "@/lib/shop.functions";
 import { withdrawalWindow } from "@/lib/withdrawal-window";
 import { getTelegramUser, getWebApp, haptic } from "@/lib/telegram";
+import { userErrorMessage } from "@/lib/user-errors";
 import { toast } from "sonner";
 
 export const Route = createFileRoute("/wallet")({
@@ -437,7 +438,12 @@ function WithdrawSheet({
       await onCheckFee();
       haptic("light");
     } catch (error) {
-      setError(error instanceof Error ? error.message : "Could not check your payment yet.");
+      setError(
+        userErrorMessage(
+          error,
+          "Could not check your payment yet. Wait a few seconds and try again.",
+        ),
+      );
     } finally {
       setPaying(false);
     }
